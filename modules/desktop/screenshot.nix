@@ -5,9 +5,9 @@
 }:
 {
   environment.systemPackages = with pkgs; [
-    grim
+    #grim
     slurp
-    grimblast
+    #grimblast
     wf-recorder
     cliphist
     ksnip
