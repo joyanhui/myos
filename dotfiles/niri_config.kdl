@@ -78,6 +78,12 @@ window-rule {
     open-floating true
 }
 
+window-rule {
+    match app-id=r#"^com\.github\.hluk\.copyq$"#
+    open-floating true
+    open-maximized-to-edges false
+}
+
 screenshot-path "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
 // bar 的选择和配置  start
 // spawn-at-startup "dms" "run"
