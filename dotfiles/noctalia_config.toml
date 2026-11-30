@@ -197,12 +197,12 @@ type = "sysmon"
 visualization = "none"
 
 [widget.disk]
-command = "bar-disk --noctalia"
+command = '"${REPO_DIR:?REPO_DIR is required}/script/bar_disk.py" --noctalia'
 interval = 60
 type = "local/bar-scripts:cmd"
 
     [widget.disk.actions]
-    left = "exec bar-disk --detail"
+    left = 'exec "${REPO_DIR:?REPO_DIR is required}/script/bar_disk.py" --detail'
 
 [widget.launcher]
 capsule_fill = "primary"
@@ -212,12 +212,12 @@ glyph = "rocket"
 type = "launcher"
 
 [widget.lunar]
-command = "bar-lunar --noctalia"
+command = '"${REPO_DIR:?REPO_DIR is required}/script/bar_lunar.py" --noctalia'
 interval = 60
 type = "local/bar-scripts:cmd"
 
     [widget.lunar.actions]
-    left = "exec bar-lunar --calendar"
+    left = 'exec "${REPO_DIR:?REPO_DIR is required}/script/bar_lunar.py" --calendar'
 
 [widget.media]
 art_size = 26.0
@@ -237,12 +237,12 @@ hide_when_no_unread = true
 type = "notifications"
 
 [widget.power]
-command = "bar-power --noctalia"
+command = '"${REPO_DIR:?REPO_DIR is required}/script/bar_power_status.py" --noctalia'
 interval = 30
 type = "local/bar-scripts:cmd"
 
     [widget.power.actions]
-    left = "exec bar-power --detail"
+    left = 'exec "${REPO_DIR:?REPO_DIR is required}/script/bar_power_status.py" --detail'
 
 [widget.ram]
 capsule_fill = "secondary"
@@ -265,13 +265,13 @@ hide_passive = false
 type = "tray"
 
 [widget.wx]
-command = "bar-weather --noctalia"
+command = '"${REPO_DIR:?REPO_DIR is required}/script/bar_weather.py" --noctalia'
 interval = 300
 type = "local/bar-scripts:cmd"
 
     [widget.wx.actions]
-    left = "exec bar-weather --detail"
-    right = "exec bar-weather --next"
+    left = 'exec "${REPO_DIR:?REPO_DIR is required}/script/bar_weather.py" --detail'
+    right = 'exec "${REPO_DIR:?REPO_DIR is required}/script/bar_weather.py" --next'
 
 [widget.workspaces]
 capsule = false

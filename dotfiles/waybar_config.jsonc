@@ -6,12 +6,10 @@
   "margin": "0 10",
   "fixed-center": true,
   "modules-left": [
-    "niri/workspaces",
-    "hyprland/workspaces"
+    "niri/workspaces"
   ],
   "modules-center": [
-    "niri/window",
-    "hyprland/window"
+    "niri/window"
   ],
   "modules-right": [
     "tray",
@@ -35,14 +33,6 @@
     "all-outputs": false,
     "format": "{value}",
     "disable-scroll": true
-  },
-  "hyprland/workspaces": {
-    "disable-scroll": true,
-    "format": "{name}"
-  },
-  "hyprland/window": {
-    "format": "{title}",
-    "max-length": 80
   },
   "cpu": {
     "interval": 2,
@@ -99,34 +89,34 @@
     "on-click-right": "pavucontrol"
   },
   "custom/weather": {
-    "exec": "bar-weather --waybar",
+    "exec": "\"${REPO_DIR:?REPO_DIR is required}/script/bar_weather.py\" --waybar",
     "interval": 300,
     "return-type": "json",
     "tooltip": true,
-    "on-click": "bar-weather --detail",
-    "on-click-middle": "bar-weather --picker",
-    "on-scroll-up": "bar-weather --prev",
-    "on-scroll-down": "bar-weather --next"
+    "on-click": "\"${REPO_DIR:?REPO_DIR is required}/script/bar_weather.py\" --detail",
+    "on-click-middle": "\"${REPO_DIR:?REPO_DIR is required}/script/bar_weather.py\" --picker",
+    "on-scroll-up": "\"${REPO_DIR:?REPO_DIR is required}/script/bar_weather.py\" --prev",
+    "on-scroll-down": "\"${REPO_DIR:?REPO_DIR is required}/script/bar_weather.py\" --next"
   },
   "custom/power": {
-    "exec": "bar-power --waybar",
+    "exec": "\"${REPO_DIR:?REPO_DIR is required}/script/bar_power_status.py\" --waybar",
     "interval": 30,
     "return-type": "json",
     "tooltip": true,
-    "on-click": "bar-power --detail"
+    "on-click": "\"${REPO_DIR:?REPO_DIR is required}/script/bar_power_status.py\" --detail"
   },
   "custom/disk": {
-    "exec": "bar-disk --waybar",
+    "exec": "\"${REPO_DIR:?REPO_DIR is required}/script/bar_disk.py\" --waybar",
     "interval": 60,
     "return-type": "json",
     "tooltip": true,
-    "on-click": "bar-disk --detail"
+    "on-click": "\"${REPO_DIR:?REPO_DIR is required}/script/bar_disk.py\" --detail"
   },
   "custom/lunar": {
-    "exec": "bar-lunar --waybar",
+    "exec": "\"${REPO_DIR:?REPO_DIR is required}/script/bar_lunar.py\" --waybar",
     "interval": 60,
     "return-type": "json",
     "tooltip": true,
-    "on-click": "bar-lunar --calendar"
+    "on-click": "\"${REPO_DIR:?REPO_DIR is required}/script/bar_lunar.py\" --calendar"
   }
 }

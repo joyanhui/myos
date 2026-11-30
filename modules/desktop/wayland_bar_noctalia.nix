@@ -6,7 +6,10 @@
 }:
 {
   home-manager.users.${username} = { config, ... }: {
-    home.packages = [ pkgs.noctalia ];
+    home.packages = with pkgs; [
+      noctalia
+      smartmontools
+    ];
     xdg.configFile."noctalia/config.toml".source =
       config.lib.file.mkOutOfStoreSymlink "${global_settings.repoDir}/dotfiles/noctalia_config.toml";
     home.file.".local/share/noctalia/plugins/bar-scripts/plugin.toml".source =

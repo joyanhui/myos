@@ -1,0 +1,265 @@
+diff --git a/src/config.c b/src/config.c
+index 3557fb0..577b3cf 100644
+--- a/src/config.c
++++ b/src/config.c
+@@ -73,6 +73,7 @@ static struct {
+ 		ARG_LAYOUT,
+ 		ARG_TIMEOUT,
+ 		ARG_SENSITIVITY,
++		ARG_DISTANCE,
+ 		ARG_KEYSEQUENCE_DESCRIPTOR,
+ 		ARG_DESCRIPTOR,
+ 	} args[MAX_DESCRIPTOR_ARGS];
+@@ -98,6 +99,9 @@ static struct {
+ 	{ "overloadi",	NULL,	OP_OVERLOAD_IDLE_TIMEOUT, { ARG_DESCRIPTOR, ARG_DESCRIPTOR, ARG_TIMEOUT } },
+ 	{ "timeout", 	NULL,	OP_TIMEOUT,	{ ARG_DESCRIPTOR, ARG_TIMEOUT, ARG_DESCRIPTOR } },
+ 
++	{ "taphold",	NULL,	OP_TAPHOLD,		{ ARG_DESCRIPTOR, ARG_TIMEOUT, ARG_DESCRIPTOR } },
++	{ "mousemove",	NULL,	OP_MOUSEMOVE,		{ ARG_DISTANCE, ARG_DISTANCE } },
++
+ 	{ "macro2", 	NULL,	OP_MACRO2,	{ ARG_TIMEOUT, ARG_TIMEOUT, ARG_MACRO } },
+ 	{ "setlayout", 	NULL,	OP_LAYOUT,	{ ARG_LAYOUT } },
+ 
+@@ -780,6 +784,18 @@ static int parse_descriptor(char *s,
+ 					case ARG_SENSITIVITY:
+ 						arg->sensitivity = atoi(argstr);
+ 						break;
++					case ARG_DISTANCE: {
++						char *end;
++						long distance = strtol(argstr, &end, 10);
++
++						if (end == argstr || *end || distance < INT16_MIN || distance > INT16_MAX) {
++							err("%s is not a valid mouse offset", argstr);
++							return -1;
++						}
++
++						arg->distance = distance;
++						break;
++					}
+ 					case ARG_TIMEOUT:
+ 						arg->timeout = atoi(argstr);
+ 						break;
+diff --git a/src/config.h b/src/config.h
+index f09f800..8a3d5f6 100644
+--- a/src/config.h
++++ b/src/config.h
+@@ -51,6 +51,8 @@ enum op {
+ 	OP_MACRO2,
+ 	OP_COMMAND,
+ 	OP_TIMEOUT,
++	OP_TAPHOLD,
++	OP_MOUSEMOVE,
+ 
+ /* Experimental */
+ 	OP_SCROLL_TOGGLE_ON,
+@@ -66,6 +68,7 @@ union descriptor_arg {
+ 	uint16_t sz;
+ 	uint16_t timeout;
+ 	int16_t sensitivity;
++	int16_t distance;
+ };
+ 
+ /* Describes the intended purpose of a key (corresponds to an 'action' in user parlance). */
+diff --git a/src/daemon.c b/src/daemon.c
+index c70fbab..74f9db3 100644
+--- a/src/daemon.c
++++ b/src/daemon.c
+@@ -73,6 +73,11 @@ static void send_key(uint8_t code, uint8_t state)
+ 	}
+ }
+ 
++static void move_mouse(int x, int y)
++{
++	vkbd_mouse_move(vkbd, x, y);
++}
++
+ static void send_key_macro_wrapper(void *ctx, uint8_t code, uint8_t state)
+ {
+ 	send_key(code, state);
+@@ -212,6 +217,7 @@ static void load_configs(void)
+ 			if (config_parse(&ent->config, path) >= 0) {
+ 				struct output output = {
+ 					.send_key = send_key,
++					.move_mouse = move_mouse,
+ 					.on_layer_change = on_layer_change,
+ 				};
+ 				ent->kbd = new_keyboard(&ent->config, &output);
+@@ -296,6 +302,7 @@ static void reload(void)
+ {
+ 	size_t i;
+ 
++	active_kbd = NULL;
+ 	free_configs();
+ 	load_configs();
+ 
+@@ -588,6 +595,9 @@ static int event_handler(struct event *ev)
+ 		manage_device(ev->dev);
+ 		break;
+ 	case EV_DEV_REMOVE:
++		if (ev->dev->data)
++			kbd_stop_mousemove(ev->dev->data);
++
+ 		keyd_log("DEVICE: r{removed}\t%s %s\n", ev->dev->id, ev->dev->name);
+ 
+ 		break;
+diff --git a/src/keyboard.c b/src/keyboard.c
+index 97797c3..ee92838 100644
+--- a/src/keyboard.c
++++ b/src/keyboard.c
+@@ -6,6 +6,8 @@
+ 
+ #include "keyd.h"
+ 
++#define MOUSEMOVE_INTERVAL 20
++
+ static long process_event(struct keyboard *kbd, uint8_t code, int pressed, long time);
+ 
+ /*
+@@ -56,6 +58,59 @@ static struct cache_entry *cache_get(struct keyboard *kbd, uint8_t code)
+ 	return NULL;
+ }
+ 
++void kbd_stop_mousemove(struct keyboard *kbd)
++{
++	for (size_t i = 0; i < CACHE_SIZE; i++)
++		if (kbd->cache[i].code && kbd->cache[i].d.op == OP_MOUSEMOVE)
++			kbd->cache[i].d.op = 0;
++
++	kbd->mousemove_timeout = 0;
++}
++
++static int mousemove_layer_active(const struct keyboard *kbd, int idx)
++{
++	const struct layer *layer = &kbd->config.layers[idx];
++
++	if (layer->type != LT_COMPOSITE)
++		return kbd->layer_state[idx].active;
++
++	for (size_t i = 0; i < layer->nr_constituents; i++)
++		if (!kbd->layer_state[layer->constituents[i]].active)
++			return 0;
++
++	return 1;
++}
++
++static void update_mousemove(struct keyboard *kbd, long time)
++{
++	int moving = 0;
++	int x = 0, y = 0;
++
++	for (size_t i = 0; i < CACHE_SIZE; i++) {
++		struct cache_entry *entry = &kbd->cache[i];
++
++		if (!entry->code || entry->d.op != OP_MOUSEMOVE)
++			continue;
++
++		if (!mousemove_layer_active(kbd, entry->dl)) {
++			entry->d.op = 0;
++			continue;
++		}
++
++		moving = 1;
++		x += entry->d.args[0].distance;
++		y += entry->d.args[1].distance;
++	}
++
++	if (!moving) {
++		kbd->mousemove_timeout = 0;
++	} else if (time >= kbd->mousemove_timeout) {
++		if (x || y)
++			kbd->output.move_mouse(x, y);
++		kbd->mousemove_timeout = time + MOUSEMOVE_INTERVAL;
++	}
++}
++
+ static void reset_keystate(struct keyboard *kbd)
+ {
+ 	size_t i;
+@@ -438,6 +493,7 @@ static void clear(struct keyboard *kbd)
+ 	}
+ 
+ 	kbd->active_macro = NULL;
++	kbd_stop_mousemove(kbd);
+ 
+ 	reset_keystate(kbd);
+ }
+@@ -473,7 +529,7 @@ static void schedule_timeout(struct keyboard *kbd, long timeout)
+ static long calculate_main_loop_timeout(struct keyboard *kbd, long time)
+ {
+ 	size_t i;
+-	long timeout = 0;
++	long timeout = kbd->mousemove_timeout;
+ 	size_t n = 0;
+ 
+ 	for (i = 0; i < kbd->nr_timeouts; i++)
+@@ -547,6 +603,13 @@ static long process_descriptor(struct keyboard *kbd, uint8_t code,
+ 		if (!mods || mods == MOD_SHIFT)
+ 			kbd->last_simple_key_time = time;
+ 
++		break;
++	case OP_MOUSEMOVE:
++		if (pressed && kbd->output.move_mouse) {
++			kbd->output.move_mouse(d->args[0].distance, d->args[1].distance);
++			if (!kbd->mousemove_timeout)
++				kbd->mousemove_timeout = time + MOUSEMOVE_INTERVAL;
++		}
+ 		break;
+ 	case OP_SCROLL:
+ 		kbd->scroll.sensitivity = d->args[0].sensitivity;
+@@ -587,6 +650,18 @@ static long process_descriptor(struct keyboard *kbd, uint8_t code,
+ 			}
+ 		}
+ 		break;
++	case OP_TAPHOLD:
++		if (pressed) {
++			kbd->pending_overload.code = code;
++			kbd->pending_overload.resolve_on_interrupt = 0;
++			kbd->pending_overload.dl = dl;
++			kbd->pending_overload.action1 = kbd->config.descriptors[d->args[0].idx];
++			kbd->pending_overload.action2 = kbd->config.descriptors[d->args[2].idx];
++			kbd->pending_overload.expiration = time + d->args[1].timeout;
++
++			schedule_timeout(kbd, kbd->pending_overload.expiration);
++		}
++		break;
+ 	case OP_OVERLOAD_TIMEOUT_TAP:
+ 	case OP_OVERLOAD_TIMEOUT:
+ 		if (pressed) {
+@@ -1247,6 +1322,9 @@ static long process_event(struct keyboard *kbd, uint8_t code, int pressed, long
+ 
+ 
+ exit:
++	if (kbd->mousemove_timeout)
++		update_mousemove(kbd, time);
++
+ 	return calculate_main_loop_timeout(kbd, time);
+ }
+ 
+diff --git a/src/keyboard.h b/src/keyboard.h
+index ed1b200..65d3815 100644
+--- a/src/keyboard.h
++++ b/src/keyboard.h
+@@ -32,6 +32,7 @@ struct key_event {
+ 
+ struct output {
+ 	void (*send_key) (uint8_t code, uint8_t state);
++	void (*move_mouse) (int x, int y);
+ 	void (*on_layer_change) (const struct keyboard *kbd, const struct layer *layer, uint8_t active);
+ };
+ 
+@@ -60,6 +61,7 @@ struct keyboard {
+ 
+ 	long macro_timeout;
+ 	long oneshot_timeout;
++	long mousemove_timeout;
+ 
+ 	long macro_repeat_interval;
+ 
+@@ -141,6 +143,7 @@ struct keyboard {
+ 	} scroll;
+ };
+ 
++void kbd_stop_mousemove(struct keyboard *kbd);
+ struct keyboard *new_keyboard(struct config *config, const struct output *output);
+ 
+ long kbd_process_events(struct keyboard *kbd, const struct key_event *events, size_t n);

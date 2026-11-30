@@ -47,18 +47,18 @@ in
     ++ importIf (hasTag "dev") (extract ./modules/apps/rclone_kopia.nix)
     ++ importIf (hasTag "dev") (extract ./modules/apps/filemanager_yazi.nix)
     ++ importIf (hasTag "dev") (extract ./modules/term/term_kitty.nix)
-    ++ importIf (hasTag "dev") (extract ./modules/term/term_rio.nix)
+    # ++ importIf (hasTag "dev") (extract ./modules/term/term_rio.nix)
     ++ importIf (hasTag "dev") (extract ./modules/term/term_ghostty.nix)
     ++ importIf (hasTag "dev") (extract ./modules/term/term_vte.nix)
     ++ importIf (hasTag "dev") (extract ./modules/term/tool_xclip.nix)
     ++ importIf (hasTag "dev") ./modules/system/font_i18n.nix
     ++ importIf (hasTag "dev") ./modules/apps/gfw_mihomo.nix
     ++ importIf (hasTag "dev") ./modules/dev/dev_base_and_import_all.nix
-    ++ importIf (hasTag "dev")
-      (
-        (import ./modules/pkg_locks_loader.nix { inherit pkgs lib global_settings; }).updaterModule
-        { hmStandalone = true; }
-      )
+    ++ importIf (hasTag "dev") (
+      (import ./modules/pkg_locks_loader.nix { inherit pkgs lib global_settings; }).updaterModule {
+        hmStandalone = true;
+      }
+    )
     ++ importIf (hasTag "editor") ./modules/dev/dev_editor_extras.nix
 
     ++ importIf (hasTag "editor") (extract ./modules/dev/ide_helix.nix)
