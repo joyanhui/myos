@@ -1,0 +1,176 @@
+[general]
+mod_key = "Alt"
+show_cheatsheet = false
+autostart = [
+    "waybar",
+    "copyq --start-server",
+    '''wallpaper=$(find "${REPO_DIR:?REPO_DIR is required}/static_file/wallpaper" -maxdepth 1 -type f \( -name '*.jpg' -o -name '*.png' \) | shuf -n 1); [ -n "$wallpaper" ] && exec swaybg -i "$wallpaper" -m fill''',
+    "systemctl --user restart fcitx5",
+    "swayidle -w timeout 1800 'swaylock -f' timeout 2700 'umbriel msg dpms-off' resume 'umbriel msg dpms-on' before-sleep 'swaylock -f'",
+]
+
+[environment]
+NIXOS_OZONE_WL = "1"
+ELECTRON_OZONE_PLATFORM_HINT = "auto"
+QT_QPA_PLATFORM = "wayland;xcb"
+
+[output."AU Optronics 0xC391 Unknown"]
+scale = 1.1
+
+[layout]
+mode = "master"
+gap = 8
+extent_presets = [0.33333, 0.4, 0.5, 0.66667]
+
+[layout.master]
+default_width_fraction = 0.5
+
+[appearance]
+prefer_no_csd = true
+border_width = 3
+corner_radius = 5
+
+[appearance.shadow]
+enabled = true
+softness = 20
+offset_x = 0
+offset_y = 4
+
+[colors]
+shadow = "#00000077"
+
+[colors.border]
+focused = "#89b4faff"
+unfocused = "#45475aff"
+
+[[workspace]]
+name = "1"
+
+[[workspace]]
+name = "2"
+
+[[workspace]]
+name = "3"
+
+[[workspace]]
+name = "4"
+
+[[workspace]]
+name = "5"
+
+[[workspace]]
+name = "6"
+
+[[workspace]]
+name = "7"
+
+[[workspace]]
+name = "8"
+
+[[workspace]]
+name = "9"
+
+[[workspace]]
+name = "0"
+
+[[window_rule]]
+match.app_id = '^brave-.*-Default$'
+default_floating = true
+
+[[window_rule]]
+match.app_id = '^brave-browser$'
+match.title = '^pro\.lceda\.cn/editor\?entry=dummy - Brave$'
+default_floating = true
+
+[[window_rule]]
+match.app_id = '^Tk$'
+default_floating = true
+
+[[window_rule]]
+match.app_id = '^com\.github\.hluk\.copyq$'
+default_floating = true
+default_maximize_to_edges = false
+
+[keybinds]
+"Mod+Shift+Slash" = "cheatsheet-open"
+
+"Mod+Return" = "spawn ghostty"
+"Mod+Shift+Return" = "spawn ghostty-random-bg"
+"Mod+Shift+E" = "spawn thunar"
+"Mod+Shift+B" = "spawn brave"
+"Mod+Ctrl+Shift+Return" = "spawn kitty"
+"Mod+Shift+R" = "spawn rofi -show drun"
+"Mod+Ctrl+Shift+R" = "spawn systemctl --user restart fcitx5"
+"Mod+Shift+Q" = { action = "window-close", repeat = false }
+"Mod+Ctrl+Shift+E" = "session-quit"
+
+"Mod+Shift+1" = "workspace-switch --name 1"
+"Mod+Shift+2" = "workspace-switch --name 2"
+"Mod+Shift+3" = "workspace-switch --name 3"
+"Mod+Shift+4" = "workspace-switch --name 4"
+"Mod+Shift+5" = "workspace-switch --name 5"
+"Mod+Shift+6" = "workspace-switch --name 6"
+"Mod+Shift+7" = "workspace-switch --name 7"
+"Mod+Shift+8" = "workspace-switch --name 8"
+"Mod+Shift+9" = "workspace-switch --name 9"
+"Mod+Shift+0" = "workspace-switch --name 0"
+"Mod+Ctrl+Shift+1" = "column-move-to-workspace --name 1"
+"Mod+Ctrl+Shift+2" = "column-move-to-workspace --name 2"
+"Mod+Ctrl+Shift+3" = "column-move-to-workspace --name 3"
+"Mod+Ctrl+Shift+4" = "column-move-to-workspace --name 4"
+"Mod+Ctrl+Shift+5" = "column-move-to-workspace --name 5"
+"Mod+Ctrl+Shift+6" = "column-move-to-workspace --name 6"
+"Mod+Ctrl+Shift+7" = "column-move-to-workspace --name 7"
+"Mod+Ctrl+Shift+8" = "column-move-to-workspace --name 8"
+"Mod+Ctrl+Shift+9" = "column-move-to-workspace --name 9"
+"Mod+Ctrl+Shift+0" = "column-move-to-workspace --name 0"
+"Mod+Shift+A" = "spawn rofi -show window"
+
+"Mod+Shift+Left" = "window-focus-left"
+"Mod+Shift+Right" = "window-focus-right"
+"Super+Shift+Left" = "output-focus-left"
+"Super+Shift+Right" = "output-focus-right"
+"Mod+Shift+Up" = "window-focus-up"
+"Mod+Shift+Down" = "window-focus-down"
+"Mod+Shift+WheelUp" = "window-focus-left"
+"Mod+Shift+WheelDown" = "window-focus-right"
+"Mod+Ctrl+Left" = "column-move-to-output-left"
+"Mod+Ctrl+Right" = "column-move-to-output-right"
+"Mod+Ctrl+Shift+Left" = "column-move-left"
+"Mod+Ctrl+Shift+Right" = "column-move-right"
+"Mod+Ctrl+Shift+Up" = "window-move-up"
+"Mod+Ctrl+Shift+Down" = "window-move-down"
+
+"Mod+Shift+F" = "window-toggle-floating"
+"Mod+Ctrl+Shift+M" = "window-toggle-maximize"
+"Mod+Ctrl+Shift+F" = "window-toggle-fullscreen"
+"Mod+Shift+M" = "window-toggle-maximize-to-edges"
+"Mod+Shift+V" = "spawn copyq toggle"
+"Mod+Ctrl+Shift+V" = "window-focus-switch-floating"
+"Mod+Shift+W" = "column-toggle-tabbed"
+"Mod+Ctrl+Shift+W" = "window-cycle-primary-extent"
+"Super+Alt+Left" = "window-modify-primary-extent -0.1"
+"Super+Alt+Right" = "window-modify-primary-extent +0.1"
+"Super+Alt+Up" = "window-modify-secondary-extent +0.1"
+"Super+Alt+Down" = "window-modify-secondary-extent -0.1"
+"Mod+Comma" = "window-consume-from-right"
+"Mod+Period" = "layout-master-count-decrease"
+"Mod+Shift+BracketLeft" = "window-consume-or-expel-left"
+"Mod+Shift+BracketRight" = "window-consume-or-expel-right"
+"Mod+Shift+C" = "window-center"
+
+"Mod+Shift+O" = { action = "overview-toggle", repeat = false }
+"Mod+Ctrl+Shift+X" = "spawn flameshot gui"
+"Mod+Shift+X" = { action = '''spawn region=$(slurp) && dir="$HOME/Pictures/Screenshots" && file="$dir/Screenshot from $(date '+%Y-%m-%d %H-%M-%S').png" && mkdir -p "$dir" && grim -c -g "$region" "$file" && wl-copy --type image/png < "$file"''', repeat = false }
+
+"XF86AudioRaiseVolume" = { action = "spawn wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+", allow_when_locked = true }
+"XF86AudioLowerVolume" = { action = "spawn wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-", allow_when_locked = true }
+"XF86AudioMute" = { action = "spawn wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle", allow_when_locked = true }
+"XF86AudioMicMute" = { action = "spawn wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle", allow_when_locked = true }
+"XF86MonBrightnessUp" = { action = "spawn brightnessctl -e4 -n2 set 5%+", allow_when_locked = true }
+"XF86MonBrightnessDown" = { action = "spawn brightnessctl -e4 -n2 set 5%-", allow_when_locked = true }
+"XF86AudioPlay" = "spawn playerctl play-pause"
+"XF86AudioPause" = "spawn playerctl play-pause"
+"XF86AudioNext" = "spawn playerctl next"
+"XF86AudioPrev" = "spawn playerctl previous"
+"XF86AudioStop" = "spawn playerctl stop"
