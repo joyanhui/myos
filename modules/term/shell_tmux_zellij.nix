@@ -84,15 +84,13 @@ let
     浮动命令窗口：tmux P
 
     会话管理命令
-    列出会话：tmux ls；Zellij list-sessions（简写 zellij ls）
+    列出会话：tmux ls；zellij ls
     进入会话：tmux attach 或 tmux a；按名称进入 tmux attach -t <会话名>；Zellij attach -c <会话名>（没有则创建）/ attach <会话名>（没有则报错）
     新建并进入命名会话：tmux new -s <会话名>；Zellij -s <会话名>
     后台创建会话：tmux new -d -s <会话名>；Zellij attach -b <会话名>
     后台创建并运行命令：tmux new -d -s <会话名> '<命令>'
     创建或进入会话：tmux new -A -s <会话名>
     在指定会话中运行命令：tmux send-keys -t <会话名> '<命令>' Enter
-    在 Zellij 会话中新开分屏运行命令：zellij run -- <命令>
-    在 Zellij 当前分屏运行命令：zellij run --in-place -- <命令>
     切换到指定会话：tmux switch-client -t <会话名>
     关闭指定会话：tmux kill-session -t <会话名>；Zellij kill-session <会话名>
     关闭全部 Zellij 会话：zellij kill-all-sessions
