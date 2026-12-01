@@ -44,4 +44,10 @@ keybinds clear-defaults=true {
         bind "Enter" { SwitchToMode "Normal"; }
         bind "Esc" { UndoRenameTab; SwitchToMode "Tmux"; }
     }
+    locked {
+        bind "Ctrl g" { SwitchToMode "Normal"; }
+    }
+    shared_except "locked" {
+        bind "Ctrl g" { SwitchToMode "Locked"; }
+    }
 }
