@@ -2,7 +2,7 @@
   description = "<项目名> —— Rust + Tauri (Linux x86) + Android APK + Bun 前端 开发编译环境";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
   };
 
   outputs =

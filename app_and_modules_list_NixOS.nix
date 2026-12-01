@@ -84,11 +84,11 @@ in
 
     ++ importIf (hasTag "editor") ./modules/dev/ide_helix.nix
     ++ importIf (hasTag "editor") ./modules/dev/ide_nvim.nix
-    ++ importIf (hasTag "editor" && !hasTag "wsl") ./modules/dev/ide_antigravity.nix
+    # ++ importIf (hasTag "editor" && !hasTag "wsl") ./modules/dev/ide_antigravity.nix
     ++ importIf (hasTag "gui") ./modules/dev/ide_thonny.nix
     ++ importIf (hasTag "editor") ./modules/dev/ide_common.nix
     ++ importIf (hasTag "editor") ./modules/dev/tool_lazygit.nix
-    ++ importIf (hasTag "dev") ./modules/dev/tool_easy_eda.nix
+    # ++ importIf (hasTag "dev") ./modules/dev/tool_easy_eda.nix
 
     ++ importIf (hasTag "input-method") ./modules/input-method/fcitx5_rime.nix
     ++ importIf (hasTag "wsl") ./modules/input-method/fcitx5_rime_wsl.nix
@@ -112,7 +112,7 @@ in
     # ++ importIf (hasTag "dailyPC") ./modules/apps/im/wechat_devtools.nix
     ## ++ importIf (hasTag "dailyPC") ./modules/apps/android_mobile_connect.nix
     ++ importIf (hasTag "dailyPC") ./modules/apps/compat_wine_bottles.nix
-    ++ importIf (hasTag "gui") ./modules/apps/download_motrix.nix
+    ++ importIf (hasTag "gui") ./modules/apps/download_motrix_rayburst.nix
     ++ importIf (hasTag "gui") ./modules/apps/media_vlc.nix
     # ++ importIf (hasTag "gui") ./modules/apps/music_musicfree.nix
     # ++ importIf (hasTag "dailyPC") ./modules/apps/office_trilium_next_desktop.nix

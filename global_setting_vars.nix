@@ -1,7 +1,7 @@
 rec {
   username = "nixos";
   repoDir = "/home/nixos/myws/myos";
-  stateVersion = "26.05";
+  stateVersion = "26.11";
 
   editor = "hx";
 

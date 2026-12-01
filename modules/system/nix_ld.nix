@@ -85,7 +85,6 @@
     graphite2
     fribidi
     pcre2
-    pcre
 
     libsecret
     libgcrypt
@@ -130,7 +129,6 @@
     gdk-pixbuf
     atk
     gtk3
-    gtk2
     glib
     glib-networking
     dbus

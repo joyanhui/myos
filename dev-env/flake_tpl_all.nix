@@ -2,7 +2,7 @@
   description = "<项目名> —— 全量开发编译环境（Rust / Tauri / Flutter / Android / ESP32 / Bun / Go / Zig / Python / Hugo / Ruby / CF）";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
   };
 
   outputs =

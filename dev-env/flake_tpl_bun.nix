@@ -2,7 +2,7 @@
   description = "<项目名> —— Bun / TypeScript + Cloudflare Worker 开发环境";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
   };
 
   outputs =

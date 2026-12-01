@@ -2,7 +2,7 @@
   description = "<项目名> —— Hugo (Go) 文档 / 博客开发环境";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
   };
 
   outputs =

@@ -2,7 +2,7 @@
 {
   home-manager = {
     users.${username} = {
-      home.packages = with pkgs; [ motrix-next ];
+      home.packages = with pkgs; [ rayburst ];
     };
   };
 }
