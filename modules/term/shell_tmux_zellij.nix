@@ -4,141 +4,12 @@
   ...
 }:
 let
-  sharedKeys = {
-    prefix = {
-      tmux = "C-b";
-      zellij = "Ctrl b";
-    };
-    splitHorizontal = {
-      tmux = "%";
-      zellij = "%";
-    };
-    splitVertical = {
-      tmux = "\"";
-      zellij = "\\\"";
-    };
-    newTab = {
-      tmux = "c";
-      zellij = "c";
-    };
-    nextTab = {
-      tmux = "n";
-      zellij = "n";
-    };
-    previousTab = {
-      tmux = "p";
-      zellij = "p";
-    };
-    renameTab = {
-      tmux = ",";
-      zellij = ",";
-    };
-    closePane = {
-      tmux = "x";
-      zellij = "x";
-    };
-    closeTab = {
-      tmux = "&";
-      zellij = "&";
-    };
-    fullscreen = {
-      tmux = "z";
-      zellij = "z";
-    };
-    focusLeft = {
-      tmux = "h";
-      zellij = "h";
-    };
-    focusDown = {
-      tmux = "j";
-      zellij = "j";
-    };
-    focusUp = {
-      tmux = "k";
-      zellij = "k";
-    };
-    focusRight = {
-      tmux = "l";
-      zellij = "l";
-    };
-    nextPane = {
-      tmux = "o";
-      zellij = "o";
-    };
-    detach = {
-      tmux = "d";
-      zellij = "d";
-    };
-    nextLayout = {
-      tmux = "Space";
-      zellij = "Space";
-    };
-    enterScroll = {
-      tmux = "[";
-      zellij = "[";
-    };
-    scrollDown = {
-      tmux = "j";
-      zellij = "j";
-    };
-    scrollUp = {
-      tmux = "k";
-      zellij = "k";
-    };
-    halfPageDown = {
-      tmux = "d";
-      zellij = "d";
-    };
-    halfPageUp = {
-      tmux = "u";
-      zellij = "u";
-    };
-    pageDown = {
-      tmux = "C-f";
-      zellij = "Ctrl f";
-    };
-    pageUp = {
-      tmux = "C-b";
-      zellij = "Ctrl b";
-    };
-    exitScroll = {
-      tmux = "q";
-      zellij = "q";
-    };
-  };
-
   tmuxConfig = ''
     set -g extended-keys on
     set -g extended-keys-format csi-u
     set -g set-clipboard on
     set -as terminal-features ',*:clipboard'
     set -g mode-keys vi
-
-    bind-key ${sharedKeys.splitHorizontal.tmux} split-window -h
-    bind-key '${sharedKeys.splitVertical.tmux}' split-window -v
-    bind-key ${sharedKeys.newTab.tmux} new-window
-    bind-key ${sharedKeys.nextTab.tmux} next-window
-    bind-key ${sharedKeys.previousTab.tmux} previous-window
-    bind-key ${sharedKeys.renameTab.tmux} command-prompt -I "#W" "rename-window '%%'"
-    bind-key ${sharedKeys.closePane.tmux} confirm-before -p "kill-pane #P? (y/n)" kill-pane
-    bind-key ${sharedKeys.closeTab.tmux} confirm-before -p "kill-window #W? (y/n)" kill-window
-    bind-key ${sharedKeys.fullscreen.tmux} resize-pane -Z
-    bind-key ${sharedKeys.focusLeft.tmux} select-pane -L
-    bind-key ${sharedKeys.focusDown.tmux} select-pane -D
-    bind-key ${sharedKeys.focusUp.tmux} select-pane -U
-    bind-key ${sharedKeys.focusRight.tmux} select-pane -R
-    bind-key ${sharedKeys.nextPane.tmux} select-pane -t :.+
-    bind-key ${sharedKeys.detach.tmux} detach-client
-    bind-key ${sharedKeys.nextLayout.tmux} next-layout
-    bind-key ${sharedKeys.enterScroll.tmux} copy-mode
-    bind-key -T copy-mode-vi ${sharedKeys.scrollDown.tmux} send-keys -X scroll-down
-    bind-key -T copy-mode-vi ${sharedKeys.scrollUp.tmux} send-keys -X scroll-up
-    bind-key -T copy-mode-vi ${sharedKeys.halfPageDown.tmux} send-keys -X halfpage-down
-    bind-key -T copy-mode-vi ${sharedKeys.halfPageUp.tmux} send-keys -X halfpage-up
-    bind-key -T copy-mode-vi ${sharedKeys.pageDown.tmux} send-keys -X page-down
-    bind-key -T copy-mode-vi ${sharedKeys.pageUp.tmux} send-keys -X page-up
-    bind-key -T copy-mode-vi Escape send-keys -X cancel
-    bind-key -T copy-mode-vi ${sharedKeys.exitScroll.tmux} send-keys -X cancel
     bind-key P display-popup -w 80% -h 80% -E
   '';
 
@@ -154,98 +25,84 @@ let
 
     keybinds clear-defaults=true {
         normal {
-            bind "${sharedKeys.prefix.zellij}" { SwitchToMode "Tmux"; }
+            bind "Ctrl b" { SwitchToMode "Tmux"; }
         }
         tmux {
-            bind "${sharedKeys.prefix.zellij}" { Write 2; SwitchToMode "Normal"; }
-            bind "${sharedKeys.splitVertical.zellij}" { NewPane "Down"; SwitchToMode "Normal"; }
-            bind "${sharedKeys.splitHorizontal.zellij}" { NewPane "Right"; SwitchToMode "Normal"; }
-            bind "${sharedKeys.fullscreen.zellij}" { ToggleFocusFullscreen; SwitchToMode "Normal"; }
-            bind "${sharedKeys.newTab.zellij}" { NewTab; SwitchToMode "Normal"; }
-            bind "${sharedKeys.renameTab.zellij}" { SwitchToMode "RenameTab"; }
-            bind "${sharedKeys.previousTab.zellij}" { GoToPreviousTab; SwitchToMode "Normal"; }
-            bind "${sharedKeys.nextTab.zellij}" { GoToNextTab; SwitchToMode "Normal"; }
-            bind "Left" "${sharedKeys.focusLeft.zellij}" { MoveFocus "Left"; SwitchToMode "Normal"; }
-            bind "Down" "${sharedKeys.focusDown.zellij}" { MoveFocus "Down"; SwitchToMode "Normal"; }
-            bind "Up" "${sharedKeys.focusUp.zellij}" { MoveFocus "Up"; SwitchToMode "Normal"; }
-            bind "Right" "${sharedKeys.focusRight.zellij}" { MoveFocus "Right"; SwitchToMode "Normal"; }
-            bind "${sharedKeys.nextPane.zellij}" { FocusNextPane; }
-            bind "${sharedKeys.detach.zellij}" { Detach; }
-            bind "${sharedKeys.nextLayout.zellij}" { NextSwapLayout; }
-            bind "${sharedKeys.closePane.zellij}" { CloseFocus; SwitchToMode "Normal"; }
-            bind "${sharedKeys.closeTab.zellij}" { CloseTab; SwitchToMode "Normal"; }
-            bind "${sharedKeys.enterScroll.zellij}" { SwitchToMode "Scroll"; }
+            bind "Ctrl b" { Write 2; SwitchToMode "Normal"; }
+            bind "\"" { NewPane "Down"; SwitchToMode "Normal"; }
+            bind "%" { NewPane "Right"; SwitchToMode "Normal"; }
+            bind "z" { ToggleFocusFullscreen; SwitchToMode "Normal"; }
+            bind "c" { NewTab; SwitchToMode "Normal"; }
+            bind "," { SwitchToMode "RenameTab"; }
+            bind "p" { GoToPreviousTab; SwitchToMode "Normal"; }
+            bind "n" { GoToNextTab; SwitchToMode "Normal"; }
+            bind "Left" "h" { MoveFocus "Left"; SwitchToMode "Normal"; }
+            bind "Down" "j" { MoveFocus "Down"; SwitchToMode "Normal"; }
+            bind "Up" "k" { MoveFocus "Up"; SwitchToMode "Normal"; }
+            bind "Right" "l" { MoveFocus "Right"; SwitchToMode "Normal"; }
+            bind "o" { FocusNextPane; }
+            bind "d" { Detach; }
+            bind "Space" { NextSwapLayout; }
+            bind "x" { CloseFocus; SwitchToMode "Normal"; }
+            bind "&" { CloseTab; SwitchToMode "Normal"; }
+            bind "[" { SwitchToMode "Scroll"; }
         }
         scroll {
-            bind "Esc" "${sharedKeys.exitScroll.zellij}" { ScrollToBottom; SwitchToMode "Normal"; }
-            bind "${sharedKeys.scrollDown.zellij}" "Down" { ScrollDown; }
-            bind "${sharedKeys.scrollUp.zellij}" "Up" { ScrollUp; }
-            bind "${sharedKeys.pageDown.zellij}" "PageDown" { PageScrollDown; }
-            bind "${sharedKeys.pageUp.zellij}" "PageUp" { PageScrollUp; }
-            bind "${sharedKeys.halfPageDown.zellij}" { HalfPageScrollDown; }
-            bind "${sharedKeys.halfPageUp.zellij}" { HalfPageScrollUp; }
+            bind "Esc" "q" { ScrollToBottom; SwitchToMode "Normal"; }
+            bind "j" "Down" { ScrollDown; }
+            bind "k" "Up" { ScrollUp; }
+            bind "Ctrl f" "PageDown" { PageScrollDown; }
+            bind "Ctrl b" "PageUp" { PageScrollUp; }
+            bind "d" { HalfPageScrollDown; }
+            bind "u" { HalfPageScrollUp; }
         }
         renametab {
             bind "Enter" { SwitchToMode "Normal"; }
             bind "Esc" { UndoRenameTab; SwitchToMode "Tmux"; }
         }
+        locked {
+            bind "Ctrl g" { SwitchToMode "Normal"; }
+        }
+        shared_except "locked" {
+            bind "Ctrl g" { SwitchToMode "Locked"; }
+        }
     }
   '';
 
-  tmuxHelp = pkgs.writeShellScriptBin "tmux-help" ''
+  multiplexerHelp = ''
     cat <<'EOF'
-    tmux 快捷键
+    tmux / Zellij 快捷键
 
-    前缀键：Ctrl+B（先按前缀，再按后续按键）
-
-    分屏：% 左右分屏，" 上下分屏，h/j/k/l 或方向键切换焦点，o 下一个分屏，x 关闭分屏，z 全屏切换
-    标签：c 新建，n 下一个，p 上一个，, 重命名，& 关闭
-    会话：d 断开并保留后台会话
-    布局：Space 切换布局
-    回滚：[ 进入回滚模式；j/k 滚动，d/u 半页滚动，Ctrl+F/Ctrl+B 翻页，Esc/q 返回
-    浮动命令窗口：P
+    前缀：tmux Ctrl+B；Zellij Ctrl+B（进入 Tmux 模式）
+    锁定/解锁：Zellij Ctrl+G
+    分屏：左右 tmux % / Zellij %；上下 tmux " / Zellij "；焦点 tmux 方向键 / Zellij h/j/k/l 或方向键；下一个 tmux o / Zellij o；关闭 tmux x / Zellij x；全屏 tmux z / Zellij z
+    标签：新建 c；下一个 n；上一个 p；重命名 ,；关闭 &
+    会话：断开并保留后台会话 d
+    布局：Space 切换
+    回滚：[ 进入；方向键或 j/k 滚动；d/u 半页滚动；Ctrl+F/Ctrl+B 翻页；Esc/q 返回
+    发送 Ctrl+B：tmux Ctrl+B 后再按 Ctrl+B；Zellij Ctrl+B 后再按 Ctrl+B
+    浮动命令窗口：tmux P
 
     会话管理命令
-    查看所有后台会话：tmux ls
-    重新进入后台会话：tmux attach 或 tmux a
-    重新进入指定会话：tmux attach -t <会话名>
-    创建并进入新会话：tmux new -s <会话名>
-    直接后台创建会话：tmux new -d -s <会话名>
-    直接后台创建会话并运行命令：tmux new -d -s <会话名> '<命令>'
+    列出会话：tmux ls；Zellij list-sessions（简写 zellij ls）
+    进入会话：tmux attach 或 tmux a；按名称进入 tmux attach -t <会话名>；Zellij attach -c <会话名>（没有则创建）/ attach <会话名>（没有则报错）
+    新建并进入命名会话：tmux new -s <会话名>；Zellij -s <会话名>
+    后台创建会话：tmux new -d -s <会话名>；Zellij attach -b <会话名>
+    后台创建并运行命令：tmux new -d -s <会话名> '<命令>'
     创建或进入会话：tmux new -A -s <会话名>
     在指定会话中运行命令：tmux send-keys -t <会话名> '<命令>' Enter
+    在 Zellij 会话中新开分屏运行命令：zellij run -- <命令>
+    在 Zellij 当前分屏运行命令：zellij run --in-place -- <命令>
     切换到指定会话：tmux switch-client -t <会话名>
-    关闭指定会话：tmux kill-session -t <会话名>
+    关闭指定会话：tmux kill-session -t <会话名>；Zellij kill-session <会话名>
+    关闭全部 Zellij 会话：zellij kill-all-sessions
+    删除已复活的 Zellij 会话记录：zellij delete-session <会话名>
+    删除全部 Zellij 会话记录：zellij delete-all-sessions
     EOF
   '';
 
-  zellijHelp = pkgs.writeShellScriptBin "zellij-help" ''
-    cat <<'EOF'
-    Zellij tmux 模式快捷键
-
-    前缀键：Ctrl+B（先按前缀，再按后续按键）
-
-    分屏：% 左右分屏，" 上下分屏，方向键或 h/j/k/l 切换焦点，o 下一个分屏，x 关闭分屏，z 全屏切换
-    标签：c 新建，n 下一个，p 上一个，, 重命名，& 关闭
-    会话：d 断开并保留后台会话
-    布局：Space 切换布局
-    回滚：[ 进入回滚模式；方向键或 j/k 滚动，d/u 半页滚动，Ctrl+F/Ctrl+B 翻页，Esc/q 返回
-    前缀：Ctrl+B 再按 Ctrl+B，向当前程序发送 Ctrl+B
-
-    会话管理命令
-    查看所有会话：zellij list-sessions（简写 zellij ls）
-    进入会话（没有就创建）：zellij attach -c <会话名>
-    进入已有会话（无同名则报错）：zellij attach <会话名>
-    后台创建会话：zellij attach -b <会话名>
-    新开一个命名会话：zellij -s <会话名>
-    在会话内新开分屏运行命令：zellij run -- <命令>
-    在当前分屏内运行命令：zellij run --in-place -- <命令>
-    立即关闭指定会话：zellij kill-session <会话名>
-    关闭全部会话：zellij kill-all-sessions
-    删除已复活的会话记录：zellij delete-session <会话名>
-    删除全部会话记录：zellij delete-all-sessions
-    EOF
-  '';
+  tmuxHelp = pkgs.writeShellScriptBin "tmux-help" multiplexerHelp;
+  zellijHelp = pkgs.writeShellScriptBin "zellij-help" multiplexerHelp;
 in
 {
   home-manager.users.${username} =
@@ -259,8 +116,6 @@ in
 
       programs.tmux = {
         enable = true;
-        mouse = true;
-        prefix = sharedKeys.prefix.tmux;
         extraConfig = tmuxConfig;
       };
 
