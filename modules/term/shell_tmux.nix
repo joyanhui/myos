@@ -68,6 +68,8 @@ in
           set -g extended-keys-format csi-u
           set -s set-clipboard on
           set -as terminal-features ',*:clipboard'
+
+          bind P display-popup -w 80% -h 80% -E
         '';
       };
     };
