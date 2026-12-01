@@ -22,7 +22,7 @@ let
     Ctrl+Shift+T  新建标签页
     Ctrl+Tab      下一个标签页
     Ctrl+Shift+Tab 上一个标签页
-    Ctrl+Shift+R  重新加载配置
+    Ctrl+Shift+,  重新加载配置
     EOF
   '';
   font = global_settings.font;
