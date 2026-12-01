@@ -69,7 +69,9 @@ default_maximize_to_edges = false
 "Mod+Shift+Slash" = "cheatsheet-open"
 
 "Mod+Return" = "spawn ghostty"
+"Mod+Shift+S" = "spawn ghostty +toggle-quick-terminal"
 "Mod+Shift+Return" = "spawn ghostty-random-bg"
+"Mod+Ctrl+Shift+S" = "spawn kitten quick-access-terminal"
 "Mod+Shift+E" = "spawn thunar"
 "Mod+Shift+B" = { action = '''spawn sh -c 'exec "${REPO_DIR:?REPO_DIR is required}/script/wallpaper.sh" image'''', repeat = false }
 "Mod+Ctrl+Shift+B" = { action = '''spawn sh -c 'exec "${REPO_DIR:?REPO_DIR is required}/script/wallpaper.sh" video'''', repeat = false }

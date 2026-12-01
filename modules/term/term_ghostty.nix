@@ -38,7 +38,10 @@ let
     background = ${background}
     background-opacity = 0.88
     background-blur = true
-    command = if command -v tmux >/dev/null 2>&1; then exec tmux; else exec "''${SHELL:-zsh}"; fi
+    quick-terminal-position = top
+    quick-terminal-size = 40%
+    quick-terminal-autohide = true
+    command = shell:if command -v tmux >/dev/null 2>&1; then tmux; fi; exec "''${SHELL:-zsh}"
     term = xterm-256color
     cursor-style = bar
     font-family = "${font.mono}"

@@ -98,7 +98,9 @@ binds {
     Mod+Shift+Slash hotkey-overlay-title="hotkey overlay | 显示快捷键列表" { show-hotkey-overlay; }
 
     Mod+Return hotkey-overlay-title="terminal (ghostty) | 终端 (ghostty)" { spawn "ghostty"; }
+    Mod+Shift+S hotkey-overlay-title="quick terminal (ghostty) | 快捷终端 (ghostty)" { spawn "ghostty" "+toggle-quick-terminal"; }
     Mod+Shift+Return hotkey-overlay-title="random background terminal (ghostty) | 随机背景终端 (ghostty)" { spawn "ghostty-random-bg"; }
+    Mod+Ctrl+Shift+S hotkey-overlay-title="quick terminal (kitty) | 快捷终端 (kitty)" { spawn "kitten" "quick-access-terminal"; }
     Mod+Shift+E hotkey-overlay-title="file manager (thunar) | 文件管理器 (thunar)" { spawn "thunar"; }
     Mod+Shift+B hotkey-overlay-title="random static wallpaper | 随机静态壁纸" { spawn "sh" "-c" "wallpaper_dir=\"${REPO_DIR:?REPO_DIR is required}/static_file/wallpaper\"; wallpaper=$(find \"$wallpaper_dir\" -maxdepth 1 -type f -iname '*.jpg' -print -o -type f -iname '*.png' -print | shuf -n 1); [ -n \"$wallpaper\" ] || exit 1; pkill -x mpvpaper 2>/dev/null || true; pkill -x swaybg 2>/dev/null || true; exec swaybg -i \"$wallpaper\" -m fill"; }
     Mod+Ctrl+Shift+B hotkey-overlay-title="random video wallpaper | 随机动态壁纸" { spawn "sh" "-c" "wallpaper_dir=\"${REPO_DIR:?REPO_DIR is required}/static_file/wallpaper\"; wallpaper=$(find \"$wallpaper_dir\" -maxdepth 1 -type f -iname '*.mp4' -print | shuf -n 1); [ -n \"$wallpaper\" ] || exit 1; pkill -x swaybg 2>/dev/null || true; pkill -x mpvpaper 2>/dev/null || true; exec mpvpaper -o 'no-audio loop' ALL \"$wallpaper\""; }
