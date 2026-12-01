@@ -6,10 +6,12 @@
   "margin": "0 10",
   "fixed-center": true,
   "modules-left": [
-    "niri/workspaces"
+    "niri/workspaces",
+    "umbriel/workspaces"
   ],
   "modules-center": [
-    "niri/window"
+    "niri/window",
+    "umbriel/window"
   ],
   "modules-right": [
     "tray",
@@ -30,6 +32,11 @@
     "format": "<span font='16'>󰥔</span> {:%Y-%m-%d %a %H:%M}"
   },
   "niri/workspaces": {
+    "all-outputs": false,
+    "format": "{value}",
+    "disable-scroll": true
+  },
+  "umbriel/workspaces": {
     "all-outputs": false,
     "format": "{value}",
     "disable-scroll": true
