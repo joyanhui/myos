@@ -77,9 +77,8 @@ assert lib.assertMsg (unknownTags == [ ])
         ++ importIf (hasTag "common") ./modules/services/openssh.nix
         ++ importIf (hasTag "common") ./modules/services/cron.nix
         ++ importIf (hasTag "common" || hasTag "standaloneLinux") (homeModule ./modules/term/shell_bash.nix)
-        ++ importIf (hasTag "common" || hasTag "standaloneLinux") (homeModule ./modules/term/shell_tmux.nix)
         ++ importIf (hasTag "common" || hasTag "standaloneLinux") (
-          homeModule ./modules/term/shell_zellij.nix
+          homeModule ./modules/term/shell_tmux_zellij.nix
         )
         ++ importIf (hasTag "common" || hasTag "standaloneLinux") (homeModule ./modules/term/shell_fish.nix)
         ++ importIf (hasTag "common" || hasTag "standaloneLinux") (homeModule ./modules/term/shell_zsh.nix)
@@ -109,7 +108,7 @@ assert lib.assertMsg (unknownTags == [ ])
         # ++ importIf (hasTag "desktop") ./modules/desktop/wayland_bar_dms.nix
         # ++ importIf (hasTag "desktop") ./modules/desktop/wayland_bar_ashell.nix
         ++ importIf (hasTag "desktop") ./modules/desktop/wayland_bar_waybar.nix
-        # ++ importIf (hasTag "desktop") ./modules/desktop/wayland_bar_noctalia.nix
+         ++ importIf (hasTag "desktop") ./modules/desktop/wayland_bar_noctalia.nix
         ++ importIf (hasTag "desktop" || hasTag "standaloneLinux") (
           homeModule ./modules/desktop/screenshot.nix
         )

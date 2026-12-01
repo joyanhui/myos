@@ -50,8 +50,6 @@ workspace "5"
 workspace "6"
 workspace "7"
 workspace "8"
-workspace "9"
-workspace "0"
 
 prefer-no-csd
    hotkey-overlay {
@@ -102,7 +100,8 @@ binds {
     Mod+Return hotkey-overlay-title="terminal (ghostty) | 终端 (ghostty)" { spawn "ghostty"; }
     Mod+Shift+Return hotkey-overlay-title="random background terminal (ghostty) | 随机背景终端 (ghostty)" { spawn "ghostty-random-bg"; }
     Mod+Shift+E hotkey-overlay-title="file manager (thunar) | 文件管理器 (thunar)" { spawn "thunar"; }
-    Mod+Shift+B hotkey-overlay-title="web browser (brave) | 浏览器 (brave)" { spawn "brave"; }
+    Mod+Shift+B hotkey-overlay-title="random static wallpaper | 随机静态壁纸" { spawn "sh" "-c" "wallpaper_dir=\"${REPO_DIR:?REPO_DIR is required}/static_file/wallpaper\"; wallpaper=$(find \"$wallpaper_dir\" -maxdepth 1 -type f -iname '*.jpg' -print -o -type f -iname '*.png' -print | shuf -n 1); [ -n \"$wallpaper\" ] || exit 1; pkill -x mpvpaper 2>/dev/null || true; pkill -x swaybg 2>/dev/null || true; exec swaybg -i \"$wallpaper\" -m fill"; }
+    Mod+Ctrl+Shift+B hotkey-overlay-title="random video wallpaper | 随机动态壁纸" { spawn "sh" "-c" "wallpaper_dir=\"${REPO_DIR:?REPO_DIR is required}/static_file/wallpaper\"; wallpaper=$(find \"$wallpaper_dir\" -maxdepth 1 -type f -iname '*.mp4' -print | shuf -n 1); [ -n \"$wallpaper\" ] || exit 1; pkill -x swaybg 2>/dev/null || true; pkill -x mpvpaper 2>/dev/null || true; exec mpvpaper -o 'no-audio loop' ALL \"$wallpaper\""; }
     Mod+Ctrl+Shift+Return hotkey-overlay-title="terminal (kitty) | 终端 (kitty)" { spawn "kitty"; }
     Mod+Shift+R hotkey-overlay-title="app launcher | 应用启动器" { spawn "rofi" "-show" "drun"; }
     Mod+Ctrl+Shift+R hotkey-overlay-title="restart input method (fcitx5) | 重启输入法 (fcitx5)" { spawn "systemctl" "--user" "restart" "fcitx5"; }
@@ -117,8 +116,8 @@ binds {
     Mod+Shift+6 hotkey-overlay-title="focus workspace 6 | 聚焦工作区 6" { focus-workspace "6"; }
     Mod+Shift+7 hotkey-overlay-title="focus workspace 7 | 聚焦工作区 7" { focus-workspace "7"; }
     Mod+Shift+8 hotkey-overlay-title="focus workspace 8 | 聚焦工作区 8" { focus-workspace "8"; }
-    Mod+Shift+9 hotkey-overlay-title="focus workspace 9 | 聚焦工作区 9" { focus-workspace "9"; }
-    Mod+Shift+0 hotkey-overlay-title="focus workspace 0 | 聚焦工作区 0" { focus-workspace "0"; }
+    Mod+Shift+9 hotkey-overlay-title="focus workspace 9 | 聚焦工作区 9" { focus-workspace 9; }
+    Mod+Shift+0 hotkey-overlay-title="focus workspace 10 | 聚焦工作区 10" { focus-workspace 10; }
     Mod+Ctrl+Shift+1 hotkey-overlay-title="move column to workspace 1 | 移动列到工作区 1" { move-column-to-workspace "1"; }
     Mod+Ctrl+Shift+2 hotkey-overlay-title="move column to workspace 2 | 移动列到工作区 2" { move-column-to-workspace "2"; }
     Mod+Ctrl+Shift+3 hotkey-overlay-title="move column to workspace 3 | 移动列到工作区 3" { move-column-to-workspace "3"; }
@@ -127,8 +126,8 @@ binds {
     Mod+Ctrl+Shift+6 hotkey-overlay-title="move column to workspace 6 | 移动列到工作区 6" { move-column-to-workspace "6"; }
     Mod+Ctrl+Shift+7 hotkey-overlay-title="move column to workspace 7 | 移动列到工作区 7" { move-column-to-workspace "7"; }
     Mod+Ctrl+Shift+8 hotkey-overlay-title="move column to workspace 8 | 移动列到工作区 8" { move-column-to-workspace "8"; }
-    Mod+Ctrl+Shift+9 hotkey-overlay-title="move column to workspace 9 | 移动列到工作区 9" { move-column-to-workspace "9"; }
-    Mod+Ctrl+Shift+0 hotkey-overlay-title="move column to workspace 0 | 移动列到工作区 0" { move-column-to-workspace "0"; }
+    Mod+Ctrl+Shift+9 hotkey-overlay-title="move column to workspace 9 | 移动列到工作区 9" { move-column-to-workspace 9; }
+    Mod+Ctrl+Shift+0 hotkey-overlay-title="move column to workspace 10 | 移动列到工作区 10" { move-column-to-workspace 10; }
     Mod+Shift+A hotkey-overlay-title="window switcher | 窗口切换" { spawn "rofi" "-show" "window"; }
 
     Mod+Shift+Left hotkey-overlay-title="focus column left | 聚焦左列" { focus-column-left; }

@@ -1,0 +1,47 @@
+mouse_mode true
+copy_clipboard "system"
+copy_on_select true
+support_kitty_keyboard_protocol true
+scroll_mode_sync true
+show_startup_tips false
+show_release_notes false
+default_mode "normal"
+
+keybinds clear-defaults=true {
+    normal {
+        bind "Ctrl b" { SwitchToMode "Tmux"; }
+    }
+    tmux {
+        bind "Ctrl b" { Write 2; SwitchToMode "Normal"; }
+        bind "\"" { NewPane "Down"; SwitchToMode "Normal"; }
+        bind "%" { NewPane "Right"; SwitchToMode "Normal"; }
+        bind "z" { ToggleFocusFullscreen; SwitchToMode "Normal"; }
+        bind "c" { NewTab; SwitchToMode "Normal"; }
+        bind "," { SwitchToMode "RenameTab"; }
+        bind "p" { GoToPreviousTab; SwitchToMode "Normal"; }
+        bind "n" { GoToNextTab; SwitchToMode "Normal"; }
+        bind "Left" "h" { MoveFocus "Left"; SwitchToMode "Normal"; }
+        bind "Down" "j" { MoveFocus "Down"; SwitchToMode "Normal"; }
+        bind "Up" "k" { MoveFocus "Up"; SwitchToMode "Normal"; }
+        bind "Right" "l" { MoveFocus "Right"; SwitchToMode "Normal"; }
+        bind "o" { FocusNextPane; }
+        bind "d" { Detach; }
+        bind "Space" { NextSwapLayout; }
+        bind "x" { CloseFocus; SwitchToMode "Normal"; }
+        bind "&" { CloseTab; SwitchToMode "Normal"; }
+        bind "[" { SwitchToMode "Scroll"; }
+    }
+    scroll {
+        bind "Esc" "q" { ScrollToBottom; SwitchToMode "Normal"; }
+        bind "j" "Down" { ScrollDown; }
+        bind "k" "Up" { ScrollUp; }
+        bind "Ctrl f" "PageDown" { PageScrollDown; }
+        bind "Ctrl b" "PageUp" { PageScrollUp; }
+        bind "d" { HalfPageScrollDown; }
+        bind "u" { HalfPageScrollUp; }
+    }
+    renametab {
+        bind "Enter" { SwitchToMode "Normal"; }
+        bind "Esc" { UndoRenameTab; SwitchToMode "Tmux"; }
+    }
+}
