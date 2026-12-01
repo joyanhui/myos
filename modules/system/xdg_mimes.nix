@@ -21,8 +21,11 @@ let
   mimeMap = {
     text = [ "text/plain" ];
     image = [
+      "image/avif"
       "image/bmp"
       "image/gif"
+      "image/heic"
+      "image/heif"
       "image/jpeg"
       "image/jpg"
       "image/png"

@@ -94,7 +94,6 @@ assert lib.assertMsg (unknownTags == [ ])
         ++ importIf ((hasTag "amd" || hasTag "intel") && hasTag "gui") ./modules/apps/recovery_testdisk.nix
         ++ importIf (hasTag "amd") ./machine/hardware/amd.nix
         ++ importIf (hasTag "intel") ./machine/hardware/intel.nix
-        ++ importIf (hasTag "gui") ./modules/apps/graphics_tools.nix
         ++ importIf (hasTag "common") ./modules/apps/fastfetch.nix
 
         ++ importIf (hasTag "amd") ./modules/services/input_keybord_map.nix
@@ -200,8 +199,7 @@ assert lib.assertMsg (unknownTags == [ ])
         ## ++ importIf (hasTag "dailyPC") ./modules/apps/android_mobile_connect.nix
         ++ importIf (hasTag "dailyPC") ./modules/apps/compat_wine_bottles.nix
         ++ importIf (hasTag "gui") ./modules/apps/download_motrix_rayburst.nix
-        ++ importIf (hasTag "gui" || hasTag "standaloneLinux") (homeModule ./modules/apps/mpv.nix)
-        ++ importIf (hasTag "gui" || hasTag "standaloneLinux") (homeModule ./modules/apps/media_vlc.nix)
+        ++ importIf (hasTag "gui" || hasTag "standaloneLinux") (homeModule ./modules/apps/mpv_imv.nix)
         # ++ importIf (hasTag "gui") ./modules/apps/music_musicfree.nix
         ++ importIf (hasTag "standaloneLinux") (homeModule ./modules/apps/music_musicfree.nix)
         # ++ importIf (hasTag "dailyPC") ./modules/apps/office_trilium_next_desktop.nix
