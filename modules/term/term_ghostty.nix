@@ -39,7 +39,7 @@ let
     background-opacity = 0.88
     background-blur = true
     quick-terminal-position = top
-    quick-terminal-size = 40%
+    quick-terminal-size = 50%
     quick-terminal-autohide = true
     command = shell:if command -v tmux >/dev/null 2>&1; then tmux; fi; exec "''${SHELL:-zsh}"
     term = xterm-256color
