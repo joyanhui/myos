@@ -38,7 +38,7 @@ let
     background = ${background}
     background-opacity = 0.88
     background-blur = true
-    command = if command -v zellij >/dev/null 2>&1; then exec zellij; else exec "''${SHELL:-zsh}"; fi
+    command = if command -v tmux >/dev/null 2>&1; then exec tmux; else exec "''${SHELL:-zsh}"; fi
     term = xterm-256color
     cursor-style = bar
     font-family = "${font.mono}"
@@ -52,13 +52,10 @@ let
         value.text = ghosttyConfig (builtins.elemAt backgroundColors 0);
       }
     ]
-    ++ builtins.genList (
-      index:
-      {
-        name = "ghostty/config_${toString index}";
-        value.text = ghosttyConfig (builtins.elemAt backgroundColors index);
-      }
-    ) (builtins.length backgroundColors)
+    ++ builtins.genList (index: {
+      name = "ghostty/config_${toString index}";
+      value.text = ghosttyConfig (builtins.elemAt backgroundColors index);
+    }) (builtins.length backgroundColors)
   );
   lastConfigIndex = builtins.length backgroundColors - 1;
   ghosttyRandomBg = pkgs.writeShellScriptBin "ghostty-random-bg" ''
