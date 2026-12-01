@@ -171,7 +171,7 @@ assert lib.assertMsg (unknownTags == [ ])
           homeModule ./modules/apps/filemanager_thunar.nix
         )
         ++ importIf (hasTag "gui" || hasTag "standaloneLinux") (
-          homeModule ./modules/apps/graphics_gimp3.nix
+          homeModule ./modules/apps/graphics_photocraft.nix
         )
         ++ importIf (hasTag "gui" || hasTag "standaloneLinux") (
           homeModule ./modules/apps/graphics_freecad.nix
@@ -189,6 +189,9 @@ assert lib.assertMsg (unknownTags == [ ])
         ++ importIf (hasTag "gui" || hasTag "standaloneLinux") (
           homeModule ./modules/apps/office_obsidian.nix
         )
+        ++ importIf (hasTag "gui" || hasTag "standaloneLinux") (
+          homeModule ./modules/apps/office_pdf.nix
+        )
         #++ importIf (hasTag "dailyPC") ./modules/apps/office_wps.nix
         # ++ importIf (hasTag "dailyPC") ./modules/apps/im/qq.nix
         ++ importIf (hasTag "gui" || hasTag "standaloneLinux") (homeModule ./modules/apps/im/telegram.nix)
@@ -197,6 +200,7 @@ assert lib.assertMsg (unknownTags == [ ])
         ## ++ importIf (hasTag "dailyPC") ./modules/apps/android_mobile_connect.nix
         ++ importIf (hasTag "dailyPC") ./modules/apps/compat_wine_bottles.nix
         ++ importIf (hasTag "gui") ./modules/apps/download_motrix_rayburst.nix
+        ++ importIf (hasTag "gui" || hasTag "standaloneLinux") (homeModule ./modules/apps/mpv.nix)
         ++ importIf (hasTag "gui" || hasTag "standaloneLinux") (homeModule ./modules/apps/media_vlc.nix)
         # ++ importIf (hasTag "gui") ./modules/apps/music_musicfree.nix
         ++ importIf (hasTag "standaloneLinux") (homeModule ./modules/apps/music_musicfree.nix)

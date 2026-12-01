@@ -4,6 +4,8 @@
 }:
 
 {
+  environment.pathsToLink = [ "/share/mime" ];
+
   home-manager = {
     users.${username} = {
       home.packages = with pkgs; [

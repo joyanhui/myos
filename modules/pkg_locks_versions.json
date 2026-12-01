@@ -28,22 +28,6 @@
         }
       }
     },
-    "photo-gimp": {
-      "version": "2026-03-28",
-      "version_check": {
-        "type": "github-commit-latest",
-        "owner": "Diolinux",
-        "repo": "PhotoGIMP"
-      },
-      "sources": {
-        "src": {
-          "type": "git-archive",
-          "url": "https://github.com/Diolinux/PhotoGIMP/archive/{rev}.tar.gz",
-          "rev": "21edbbc12e2287e5fdeb7998daf71a3144b78dad",
-          "hash": "sha256-/oUU/BF6d7cwQ3HizpBnt/DXEB7ZBmSTrxFKqjZA7Uk="
-        }
-      }
-    },
     "rime-ice": {
       "version": "2026.06.30",
       "version_check": {

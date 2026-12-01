@@ -12,7 +12,8 @@ let
     video = [ "mpv.desktop" ];
     directory = [ "thunar.desktop" ];
     office = [ "com.wps.Office.desktop" ];
-    pdf = [ "firefox.desktop" ];
+    pdf = [ "ai.storyteller.pdfcraft.desktop" ];
+    psd = [ "ai.storyteller.photocraft.desktop" ];
     terminal = [ "terminator.desktop" ];
     archive = [ "org.gnome.FileRoller.desktop" ];
   };
@@ -40,14 +41,24 @@ let
       "audio/x-matroska"
     ];
     video = [
+      "application/vnd.ms-asf"
+      "application/vnd.rn-realmedia"
+      "video/3gpp"
+      "video/3gpp2"
+      "video/matroska"
+      "video/MP2T"
       "video/mp2t"
       "video/mp4"
       "video/mpeg"
       "video/ogg"
+      "video/quicktime"
+      "video/vnd.avi"
       "video/webm"
       "video/x-flv"
       "video/x-matroska"
+      "video/x-ms-asf"
       "video/x-msvideo"
+      "video/x-ms-wmv"
     ];
     directory = [ "inode/directory" ];
     browser = [
@@ -70,6 +81,7 @@ let
       "application/rtf"
     ];
     pdf = [ "application/pdf" ];
+    psd = [ "image/vnd.adobe.photoshop" ];
     terminal = [ "terminal" ];
     archive = [
       "application/zip"
