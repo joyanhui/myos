@@ -17,6 +17,8 @@ VIDEO_URLS = (
     "https://github.com/joyanhui/public/raw/refs/heads/main/wallpaper/pc-dynamic/竹影浮光中的古风少女.mp4",
     "https://github.com/joyanhui/public/raw/refs/heads/main/wallpaper/pc-dynamic/紫发少女·星辉凝望.mp4",
     "https://github.com/joyanhui/public/raw/refs/heads/main/wallpaper/pc-dynamic/蓝瞳少女·流光轻拂.mp4",
+    "https://github.com/joyanhui/public/raw/refs/heads/main/wallpaper/pc-dynamic/绯光映入星色眼眸.mp4",
+    "https://github.com/joyanhui/public/raw/refs/heads/main/wallpaper/pc-dynamic/彩瞳少女特写_碎光倒影.mp4",
 )
 MAX_CACHED_VIDEOS = 4
 IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
@@ -149,7 +151,7 @@ def play_wallpaper(file, display):
         player = ["swaybg", "-i", str(file), "-m", "fill"]
         message = "图片地址切换成功"
     elif suffix in VIDEO_SUFFIXES:
-        player = ["mpvpaper", "-p", "-o", "no-audio loop", "ALL", str(file)]
+        player = ["mpvpaper", "-p", "-o", "no-audio loop panscan=1", "ALL", str(file)]
         message = "视频壁纸切换成功"
     else:
         raise RuntimeError(f"Unsupported wallpaper: {file}")
