@@ -5,7 +5,7 @@
 with lib;
 let
   defaultApps = {
-    browser = [ "brave-browser.desktop" ];
+    browser = [ "brave-origin.desktop" ];
     text = [ "Helix.desktop" ];
     image = [ "imv.desktop" ];
     audio = [ "mpv.desktop" ];
