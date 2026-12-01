@@ -109,6 +109,7 @@ def cached_video(url, cache_dir):
     request_url = parts._replace(path=quote(parts.path, safe="/%")).geturl()
     partial = cache_dir / "download.part"
     try:
+        notify("正在下载动态壁纸", unquote(Path(parts.path).name))
         with urlopen(request_url, timeout=30) as response, partial.open("wb") as output:
             if (
                 response.status != 200
