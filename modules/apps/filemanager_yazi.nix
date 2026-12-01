@@ -109,7 +109,7 @@ in
           plugin.prepend_previewers = [
             {
               mime = "video/*";
-              run = "ffmpegthumbnailer";
+              run = "video";
             }
           ];
         };
