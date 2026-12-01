@@ -1,36 +1,47 @@
 [bar]
 order = ["default"]
 
-    [bar.default]
-    position = "top"
-    thickness = 44
-    background_opacity = 0.62
-    border = "outline"
-    border_width = 1.0
-    capsule = true
-    capsule_border = "outline"
-    capsule_fill = "surface_variant"
-    capsule_opacity = 0.55
-    capsule_thickness = 0.58
-    capsule_padding = 8
-    capsule_radius = 10
-    concave_edge_corners = false
-    font_scale = 1.1
-    font_weight = 550
-    hover_highlight = true
-    margin_ends = 24
-    margin_edge = 8
-    padding = 14
-    radius = 18
-    radius_top_left = 18
-    radius_top_right = 18
-    radius_bottom_left = 18
-    radius_bottom_right = 18
-    shadow = true
-    widget_spacing = 12
-    start = [ "launcher", "workspaces", "active-window" ]
-    center = [ "media", "clock" ]
-    end = [ "tray", "cpu", "ram", "temp", "wx", "lunar", "notifications", "power", "disk", "control-center" ]
+[bar.default]
+position = "top"
+thickness = 44
+background_opacity = 0.62
+border = "outline_variant"
+border_width = 1.0
+capsule = true
+capsule_border = "outline"
+capsule_fill = "surface_variant"
+capsule_opacity = 0.55
+capsule_thickness = 0.58
+capsule_padding = 8
+capsule_radius = 10
+concave_edge_corners = false
+font_scale = 1.1
+font_weight = 550
+hover_highlight = true
+margin_ends = 24
+margin_edge = 8
+padding = 14
+radius = 18
+radius_top_left = 18
+radius_top_right = 18
+radius_bottom_left = 18
+radius_bottom_right = 18
+shadow = true
+widget_spacing = 12
+start = ["launcher", "workspaces", "active-window"]
+center = ["media", "clock"]
+end = [
+  "tray",
+  "cpu",
+  "ram",
+  "temp",
+  "wx",
+  "lunar",
+  "notifications",
+  "power",
+  "disk",
+  "control-center",
+]
 
 [battery]
 warning_threshold = 35
@@ -39,23 +50,23 @@ warning_threshold = 35
 show_shortcut_labels = true
 width = 700
 
-    [[control_center.shortcuts]]
-    type = "wifi"
+[[control_center.shortcuts]]
+type = "wifi"
 
-    [[control_center.shortcuts]]
-    type = "bluetooth"
+[[control_center.shortcuts]]
+type = "bluetooth"
 
-    [[control_center.shortcuts]]
-    type = "wallpaper"
+[[control_center.shortcuts]]
+type = "wallpaper"
 
-    [[control_center.shortcuts]]
-    type = "notification"
+[[control_center.shortcuts]]
+type = "notification"
 
-    [[control_center.shortcuts]]
-    type = "power_profile"
+[[control_center.shortcuts]]
+type = "power_profile"
 
-    [[control_center.shortcuts]]
-    type = "nightlight"
+[[control_center.shortcuts]]
+type = "nightlight"
 
 [dock]
 enabled = true
@@ -76,7 +87,7 @@ background_opacity = 0.95
 position = "top_right"
 
 [plugins]
-enabled = [ "local/bar-scripts" ]
+enabled = ["local/bar-scripts"]
 
 [osd]
 background_opacity = 1.0
@@ -98,52 +109,52 @@ shell_mode = "follow"
 source = "builtin"
 builtin = "Tokyo-Night"
 
-    [shell.animation]
-    enabled = true
-    speed = 1.0
+[shell.animation]
+enabled = true
+speed = 1.0
 
-    [shell.launcher]
-    categories = true
-    compact = false
-    show_icons = true
-    sort_by_usage = true
+[shell.launcher]
+categories = true
+compact = false
+show_icons = true
+sort_by_usage = true
 
-    [shell.session]
-    grid = false
-    show_shortcuts = true
+[shell.session]
+grid = false
+show_shortcuts = true
 
-        [[shell.session.actions]]
-        action = "lock"
-        shortcut = "1"
+[[shell.session.actions]]
+action = "lock"
+shortcut = "1"
 
-        [[shell.session.actions]]
-        action = "suspend"
-        shortcut = "2"
+[[shell.session.actions]]
+action = "suspend"
+shortcut = "2"
 
-        [[shell.session.actions]]
-        action = "command"
-        command = "systemctl hibernate"
-        label = "Hibernate"
-        shortcut = "3"
+[[shell.session.actions]]
+action = "command"
+command = "systemctl hibernate"
+label = "Hibernate"
+shortcut = "3"
 
-        [[shell.session.actions]]
-        action = "reboot"
-        shortcut = "4"
+[[shell.session.actions]]
+action = "reboot"
+shortcut = "4"
 
-        [[shell.session.actions]]
-        action = "logout"
-        shortcut = "5"
+[[shell.session.actions]]
+action = "logout"
+shortcut = "5"
 
-        [[shell.session.actions]]
-        action = "shutdown"
-        shortcut = "6"
-        variant = "destructive"
+[[shell.session.actions]]
+action = "shutdown"
+shortcut = "6"
+variant = "destructive"
 
-        [[shell.session.actions]]
-        action = "command"
-        command = "systemctl reboot --firmware-setup"
-        label = "Reboot to UEFI"
-        shortcut = "7"
+[[shell.session.actions]]
+action = "command"
+command = "systemctl reboot --firmware-setup"
+label = "Reboot to UEFI"
+shortcut = "7"
 
 [system.monitor]
 cpu_temp_activity_threshold = 80.0
@@ -201,8 +212,8 @@ command = '"${REPO_DIR:?REPO_DIR is required}/script/bar_disk.py" --noctalia'
 interval = 60
 type = "local/bar-scripts:cmd"
 
-    [widget.disk.actions]
-    left = 'exec "${REPO_DIR:?REPO_DIR is required}/script/bar_disk.py" --detail'
+[widget.disk.actions]
+left = 'exec "${REPO_DIR:?REPO_DIR is required}/script/bar_disk.py" --detail'
 
 [widget.launcher]
 capsule_fill = "primary"
@@ -216,8 +227,8 @@ command = '"${REPO_DIR:?REPO_DIR is required}/script/bar_lunar.py" --noctalia'
 interval = 60
 type = "local/bar-scripts:cmd"
 
-    [widget.lunar.actions]
-    left = 'exec "${REPO_DIR:?REPO_DIR is required}/script/bar_lunar.py" --calendar'
+[widget.lunar.actions]
+left = 'exec "${REPO_DIR:?REPO_DIR is required}/script/bar_lunar.py" --calendar'
 
 [widget.media]
 art_size = 26.0
@@ -241,8 +252,8 @@ command = '"${REPO_DIR:?REPO_DIR is required}/script/bar_power_status.py" --noct
 interval = 30
 type = "local/bar-scripts:cmd"
 
-    [widget.power.actions]
-    left = 'exec "${REPO_DIR:?REPO_DIR is required}/script/bar_power_status.py" --detail'
+[widget.power.actions]
+left = 'exec "${REPO_DIR:?REPO_DIR is required}/script/bar_power_status.py" --detail'
 
 [widget.ram]
 capsule_fill = "secondary"
@@ -269,9 +280,9 @@ command = '"${REPO_DIR:?REPO_DIR is required}/script/bar_weather.py" --noctalia'
 interval = 300
 type = "local/bar-scripts:cmd"
 
-    [widget.wx.actions]
-    left = 'exec "${REPO_DIR:?REPO_DIR is required}/script/bar_weather.py" --detail'
-    right = 'exec "${REPO_DIR:?REPO_DIR is required}/script/bar_weather.py" --next'
+[widget.wx.actions]
+left = 'exec "${REPO_DIR:?REPO_DIR is required}/script/bar_weather.py" --detail'
+right = 'exec "${REPO_DIR:?REPO_DIR is required}/script/bar_weather.py" --next'
 
 [widget.workspaces]
 capsule = false
