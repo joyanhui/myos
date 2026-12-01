@@ -25,9 +25,15 @@ in
           ffmpegthumbnailer
           p7zip
           lazygit
+          wl-clipboard
+          xdg-utils
         ];
 
         plugins = {
+          git = {
+            package = yaziPlugins.git;
+            setup = true;
+          };
           lazygit = {
             package = yaziPlugins.lazygit;
             setup = false;
@@ -47,7 +53,7 @@ in
         };
 
         settings = {
-          manager = {
+          mgr = {
             ratio = [
               1
               4
@@ -70,21 +76,7 @@ in
               }
             ];
           };
-          clipboard = {
-            import = [
-              {
-                name = "wl-clipboard";
-                run = "wl-copy";
-                raw = true;
-              }
-              {
-                name = "wl-clipboard";
-                run = "wl-paste";
-                raw = true;
-              }
-            ];
-          };
-          open.rules = [
+          open.prepend_rules = [
             {
               url = "*.txt";
               use = "edit";
@@ -106,6 +98,18 @@ in
               use = "edit";
             }
           ];
+          plugin.prepend_fetchers = [
+            {
+              url = "*";
+              run = "git";
+              group = "git";
+            }
+            {
+              url = "*/";
+              run = "git";
+              group = "git";
+            }
+          ];
           plugin.prepend_previewers = [
             {
               mime = "video/*";
@@ -121,7 +125,7 @@ in
         };
 
         keymap = {
-          manager.prepend_keymap = [
+          mgr.prepend_keymap = [
             {
               on = [
                 "g"
@@ -137,6 +141,22 @@ in
               ];
               run = "plugin mount";
               desc = "挂载管理";
+            }
+            {
+              on = [
+                "c"
+                "y"
+              ];
+              run = [
+                "yank"
+                "plugin clipboard -- --action=copy"
+              ];
+              desc = "复制文件到系统剪贴板";
+            }
+            {
+              on = "<C-p>";
+              run = "plugin clipboard -- --action=paste";
+              desc = "从系统剪贴板粘贴文件";
             }
           ];
         };
