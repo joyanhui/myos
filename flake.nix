@@ -24,21 +24,13 @@
       system = "x86_64-linux";
       global_settings = import ./global_setting_vars.nix;
       mkHost =
-        tags: machineDir:
+        tags: machineModules:
         let
           moduleTags = nixpkgs.lib.splitString "|" tags;
-        in
-        nixpkgs.lib.nixosSystem {
-          inherit system;
-          modules = [
-            {
-              home-manager.useGlobalPkgs = true;
-              home-manager.useUserPackages = true;
-            }
-            home-manager.nixosModules.home-manager
-            machineDir
-            ./app_and_modules_list_NixOS.nix
-          ];
+          dispatch = import ./app_and_modules_list.nix {
+            inherit moduleTags;
+            inherit (nixpkgs) lib;
+          };
           specialArgs = {
             inherit
               moduleTags
@@ -47,15 +39,11 @@
               nixpkgs-unstable
               global_settings
               ;
+            hmStandalone = dispatch.StandaloneLinux;
             username = global_settings.username;
-            hmStandalone = false;
             smallFonts = false;
           };
-        };
-      mkHome =
-        tags:
-        let
-          moduleTags = nixpkgs.lib.splitString "|" tags;
+          modules = machineModules ++ [ dispatch.module ];
           hmPkgs = import inputs.nixpkgs {
             inherit system;
             config = {
@@ -85,22 +73,24 @@
             ];
           };
         in
-        home-manager.lib.homeManagerConfiguration {
-          pkgs = hmPkgs;
-          modules = [ ./app_and_modules_list_OtherLinux.nix ];
-          extraSpecialArgs = {
-            inherit
-              moduleTags
-              self
-              inputs
-              nixpkgs-unstable
-              global_settings
-              ;
-            username = global_settings.username;
-            hmStandalone = true;
-            smallFonts = false;
+        if dispatch.StandaloneLinux then
+          home-manager.lib.homeManagerConfiguration {
+            pkgs = hmPkgs;
+            inherit modules;
+            extraSpecialArgs = specialArgs;
+          }
+        else
+          nixpkgs.lib.nixosSystem {
+            inherit system specialArgs;
+            modules = [
+              {
+                home-manager.useGlobalPkgs = true;
+                home-manager.useUserPackages = true;
+              }
+              home-manager.nixosModules.home-manager
+            ]
+            ++ modules;
           };
-        };
     in
     {
       nixosConfigurations = {
@@ -114,13 +104,17 @@
           modules = [ ./machine/raw_os/raw-os-core-img-creat.nix ];
           specialArgs = { inherit inputs global_settings; };
         };
-        wsl = mkHost "common|wsl|dev|editor|services|ai|input-method|gui" ./machine/wsl.nix;
-        raw_os_work_amd = mkHost "common|raw_os_work_amd|amd|desktop|gui|dev|editor|input-method|dailyPC|services|ai" ./machine/raw_os/raw-os-work.nix;
-        raw_os_work_intel = mkHost "common|intel|desktop|gui|dev|editor|input-method|dailyPC|services|ai" ./machine/raw_os/raw-os-work.nix;
+        wsl = mkHost "common|wsl|dev|editor|services|ai|input-method|gui" [ ./machine/wsl.nix ];
+        raw_os_work_amd =
+          mkHost "common|raw_os_work_amd|amd|desktop|gui|dev|editor|input-method|dailyPC|services|ai"
+            [ ./machine/raw_os/raw-os-work.nix ];
+        raw_os_work_intel = mkHost "common|intel|desktop|gui|dev|editor|input-method|dailyPC|services|ai" [
+          ./machine/raw_os/raw-os-work.nix
+        ];
       };
 
       homeConfigurations = {
-        linux = mkHome "common|dev|editor|ai|input-method|gui|dailyPC";
+        linux = mkHost "otherlinux" [ ];
       };
     };
 }

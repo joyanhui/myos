@@ -40,12 +40,10 @@ Raw OS 的构建、部署和运行时更新命令统一维护在 [Raw OS 主文�
 
 ## 功能调度
 
-使用两个 list 文件，根据 host 关联的 tag 来调度模块。
+`app_and_modules_list.nix` 统一管理模块清单和 tag 白名单。`flake.nix` 使用 `mkHost` 为 NixOS 和传统 Linux 按 tag 加载模块。
 
-- `app_and_modules_list_NixOS.nix`：NixOS 模块调度器；根据 `moduleTags` 按 tag 加载系统模块。
-- `app_and_modules_list_OtherLinux.nix`：standalone home-manager 模块调度器；根据 `moduleTags` 加载用户环境模块。
-- NixOS host 的 tag 在 `flake.nix` 的 `mkHost` 中定义；standalone 的 tag 在 `mkHome` 中定义。
-- tag 白名单、`importIf` 和 `hasTag` 统一由 `module_list_lib.nix` 提供。
+- `homeConfigurations.linux` 只使用 `otherlinux` 一个 tag。各模块在自身加载条件中直接判断 `otherlinux`，不再将其扩展为隐含的功能 tag。
+- `otherlinux` 下的防火墙、sshd、Docker 和驱动等系统配置由目标发行版管理。
 
 <a id="security-secrets"></a>
 
@@ -98,9 +96,7 @@ transcrypt
 ├── .gitattributes             # Git 属性及敏感文件加密规则
 ├── .gitignore                 # Git 忽略规则
 ├── global_setting_vars.nix    # 全局配置变量集中定义（路径、代理、密钥、字体等）
-├── module_list_lib.nix        # tag 白名单及 importIf/hasTag 辅助函数
-├── app_and_modules_list_NixOS.nix      # NixOS 模块调度中心，按 tag 条件加载
-├── app_and_modules_list_OtherLinux.nix # 非 NixOS standalone 模块调度中心
+├── app_and_modules_list.nix  # tag 白名单和统一的模块调度
 ├── dev-env/                   # 项目级开发环境模板
 ├── dotfiles/                  # 集中存放由 Nix 软链接管理的非敏感配置文件
 ├── machine/                   # 机器配置
