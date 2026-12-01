@@ -114,7 +114,7 @@
       };
 
       homeConfigurations = {
-        linux = mkHost "otherlinux" [ ];
+        linux = mkHost "standaloneLinux" [ ];
       };
     };
 }

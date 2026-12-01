@@ -42,8 +42,8 @@ Raw OS 的构建、部署和运行时更新命令统一维护在 [Raw OS 主文�
 
 `app_and_modules_list.nix` 统一管理模块清单和 tag 白名单。`flake.nix` 使用 `mkHost` 为 NixOS 和传统 Linux 按 tag 加载模块。
 
-- `homeConfigurations.linux` 只使用 `otherlinux` 一个 tag。各模块在自身加载条件中直接判断 `otherlinux`，不再将其扩展为隐含的功能 tag。
-- `otherlinux` 下的防火墙、sshd、Docker 和驱动等系统配置由目标发行版管理。
+- `homeConfigurations.linux` 只使用 `standaloneLinux` 一个 tag。各模块在自身加载条件中直接判断 `standaloneLinux`，不再将其扩展为隐含的功能 tag。
+- `standaloneLinux` 下的防火墙、sshd、Docker 和驱动等系统配置由目标发行版管理。
 
 <a id="security-secrets"></a>
 
