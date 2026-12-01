@@ -2,11 +2,11 @@
 mod_key = "Alt"
 show_cheatsheet = false
 autostart = [
-    "waybar",
-    "copyq --start-server",
-    '''wallpaper=$(find "${REPO_DIR:?REPO_DIR is required}/static_file/wallpaper" -maxdepth 1 -type f \( -name '*.jpg' -o -name '*.png' \) | shuf -n 1); [ -n "$wallpaper" ] && exec swaybg -i "$wallpaper" -m fill''',
-    "systemctl --user restart fcitx5",
-    "swayidle -w timeout 1800 'swaylock -f' timeout 2700 'umbriel msg dpms-off' resume 'umbriel msg dpms-on' before-sleep 'swaylock -f'",
+  "waybar",
+  "copyq --start-server",
+  '''exec "${REPO_DIR:?REPO_DIR is required}/script/wallpaper.sh" image''',
+  "systemctl --user restart fcitx5",
+  "swayidle -w timeout 1800 'swaylock -f' timeout 2700 'umbriel msg dpms-off' resume 'umbriel msg dpms-on' before-sleep 'swaylock -f'",
 ]
 
 [environment]
@@ -18,6 +18,9 @@ QT_QPA_PLATFORM = "wayland;xcb"
 scale = 1.1
 workspaces = 10
 
+[output."RTD ASM-156FCT 0x01010101"]
+scale = 1.0
+workspaces = 10
 [layout]
 mode = "master"
 gap = 8
@@ -68,8 +71,8 @@ default_maximize_to_edges = false
 "Mod+Return" = "spawn ghostty"
 "Mod+Shift+Return" = "spawn ghostty-random-bg"
 "Mod+Shift+E" = "spawn thunar"
-"Mod+Shift+B" = '''spawn sh -c 'wallpaper_dir="${REPO_DIR:?REPO_DIR is required}/static_file/wallpaper"; wallpaper=$(find "$wallpaper_dir" -maxdepth 1 -type f \( -iname "*.jpg" -o -iname "*.png" \) -print | shuf -n 1); [ -n "$wallpaper" ] || exit 1; pkill -x mpvpaper 2>/dev/null || true; pkill -x swaybg 2>/dev/null || true; exec swaybg -i "$wallpaper" -m fill''''
-"Mod+Ctrl+Shift+B" = '''spawn sh -c 'wallpaper_dir="${REPO_DIR:?REPO_DIR is required}/static_file/wallpaper"; wallpaper=$(find "$wallpaper_dir" -maxdepth 1 -type f -iname "*.mp4" -print | shuf -n 1); [ -n "$wallpaper" ] || exit 1; pkill -x swaybg 2>/dev/null || true; pkill -x mpvpaper 2>/dev/null || true; exec mpvpaper -o "no-audio loop" ALL "$wallpaper"''''
+"Mod+Shift+B" = { action = '''spawn sh -c 'exec "${REPO_DIR:?REPO_DIR is required}/script/wallpaper.sh" image'''', repeat = false }
+"Mod+Ctrl+Shift+B" = { action = '''spawn sh -c 'exec "${REPO_DIR:?REPO_DIR is required}/script/wallpaper.sh" video'''', repeat = false }
 "Mod+Ctrl+Shift+Return" = "spawn kitty"
 "Mod+Shift+R" = "spawn rofi -show drun"
 "Mod+Ctrl+Shift+R" = "spawn systemctl --user restart fcitx5"
@@ -86,16 +89,18 @@ default_maximize_to_edges = false
 "Mod+Shift+8" = "workspace-switch 8"
 "Mod+Shift+9" = "workspace-switch 9"
 "Mod+Shift+0" = "workspace-switch 10"
-"Mod+Ctrl+Shift+1" = "column-move-to-workspace 1"
-"Mod+Ctrl+Shift+2" = "column-move-to-workspace 2"
-"Mod+Ctrl+Shift+3" = "column-move-to-workspace 3"
-"Mod+Ctrl+Shift+4" = "column-move-to-workspace 4"
-"Mod+Ctrl+Shift+5" = "column-move-to-workspace 5"
-"Mod+Ctrl+Shift+6" = "column-move-to-workspace 6"
-"Mod+Ctrl+Shift+7" = "column-move-to-workspace 7"
-"Mod+Ctrl+Shift+8" = "column-move-to-workspace 8"
-"Mod+Ctrl+Shift+9" = "column-move-to-workspace 9"
-"Mod+Ctrl+Shift+0" = "column-move-to-workspace 10"
+"Mod+Ctrl+Shift+1" = "window-move-to-workspace 1"
+"Mod+Ctrl+Shift+2" = "window-move-to-workspace 2"
+"Mod+Ctrl+Shift+3" = "window-move-to-workspace 3"
+"Mod+Ctrl+Shift+4" = "window-move-to-workspace 4"
+"Mod+Ctrl+Shift+5" = "window-move-to-workspace 5"
+"Mod+Ctrl+Shift+6" = "window-move-to-workspace 6"
+"Mod+Ctrl+Shift+7" = "window-move-to-workspace 7"
+"Mod+Ctrl+Shift+8" = "window-move-to-workspace 8"
+"Mod+Ctrl+Shift+9" = "window-move-to-workspace 9"
+"Mod+Ctrl+Shift+0" = "window-move-to-workspace 10"
+
+
 "Mod+Shift+A" = "spawn rofi -show window"
 
 "Mod+Shift+Left" = "window-focus-left"
@@ -132,6 +137,7 @@ default_maximize_to_edges = false
 "Mod+Shift+C" = "window-center"
 
 "Mod+Shift+O" = { action = "overview-toggle", repeat = false }
+"Mod+Tab" = { action = "overview-toggle", repeat = false }
 "Mod+Ctrl+Shift+X" = "spawn flameshot gui"
 "Mod+Shift+X" = { action = '''spawn region=$(slurp) && dir="$HOME/Pictures/Screenshots" && file="$dir/Screenshot from $(date '+%Y-%m-%d %H-%M-%S').png" && mkdir -p "$dir" && grim -c -g "$region" "$file" && wl-copy --type image/png < "$file"''', repeat = false }
 
