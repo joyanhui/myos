@@ -4,7 +4,7 @@ show_cheatsheet = false
 autostart = [
   "waybar",
   "copyq --start-server",
-  '''exec "${REPO_DIR:?REPO_DIR is required}/script/wallpaper.sh" static''',
+  '''exec "${REPO_DIR:?REPO_DIR is required}/script/wallpaper.py" static''',
   "systemctl --user restart fcitx5",
   "swayidle -w timeout 1800 'swaylock -f' timeout 2700 'umbriel msg dpms-off' resume 'umbriel msg dpms-on' before-sleep 'swaylock -f'",
 ]
@@ -73,8 +73,8 @@ default_maximize_to_edges = false
 "Mod+Shift+Return" = "spawn ghostty-random-bg"
 "Mod+Ctrl+Shift+S" = "spawn kitten quick-access-terminal"
 "Mod+Shift+E" = "spawn thunar"
-"Mod+Shift+B" = { action = '''spawn sh -c 'exec "${REPO_DIR:?REPO_DIR is required}/script/wallpaper.sh" static'''', repeat = false }
-"Mod+Ctrl+Shift+B" = { action = '''spawn sh -c 'exec "${REPO_DIR:?REPO_DIR is required}/script/wallpaper.sh" dynamic'''', repeat = false }
+"Mod+Shift+B" = { action = '''spawn sh -c 'exec "${REPO_DIR:?REPO_DIR is required}/script/wallpaper.py" static'''', repeat = false }
+"Mod+Ctrl+Shift+B" = { action = '''spawn sh -c 'exec "${REPO_DIR:?REPO_DIR is required}/script/wallpaper.py" dynamic'''', repeat = false }
 "Mod+Ctrl+Shift+Return" = "spawn kitty"
 "Mod+Shift+R" = "spawn rofi -show drun"
 "Mod+Ctrl+Shift+R" = "spawn systemctl --user restart fcitx5"
