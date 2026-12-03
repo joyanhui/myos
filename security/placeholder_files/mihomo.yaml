@@ -119,6 +119,7 @@ proxy-groups:
         🇸🇬新加坡,
         🇸🇬自动sky新加坡,
         🇯🇵自动sky日本,
+        🇯🇵🇰🇷🇸🇬自动fn日韩新,
         🇺🇲自动sky美国,
         🇺🇲美国,
         🌍其它地区,
@@ -139,6 +140,7 @@ proxy-groups:
         🇸🇬新加坡,
         🇸🇬自动sky新加坡,
         🇯🇵自动sky日本,
+        🇯🇵🇰🇷🇸🇬自动fn日韩新,
         🇺🇲自动sky美国,
         🇺🇲美国,
         🌍其它地区,
@@ -147,17 +149,12 @@ proxy-groups:
         DIRECT,
       ]
 
-  - name: 自动选择
-    type: url-test
-    include-all: true
-    tolerance: 10
-
-  - name: Copilot
+  - name: AI中转站专用
     type: select
     proxies:
       [
-        AI专用,
         🚀 节点选择,
+        AI专用,
         🇹🇼台湾,
         🇭🇰香港,
         🇯🇵日本,
@@ -165,6 +162,7 @@ proxy-groups:
         🇸🇬新加坡,
         🇸🇬自动sky新加坡,
         🇯🇵自动sky日本,
+        🇯🇵🇰🇷🇸🇬自动fn日韩新,
         🇺🇲自动sky美国,
         🇺🇲美国,
         🌍其它地区,
@@ -173,12 +171,12 @@ proxy-groups:
         DIRECT,
       ]
 
-  - name: Gemini
+  - name: Google+Gemini
     type: select
     proxies:
       [
-        AI专用,
         🚀 节点选择,
+        AI专用,
         🇹🇼台湾,
         🇭🇰香港,
         🇯🇵日本,
@@ -186,6 +184,7 @@ proxy-groups:
         🇸🇬新加坡,
         🇸🇬自动sky新加坡,
         🇯🇵自动sky日本,
+        🇯🇵🇰🇷🇸🇬自动fn日韩新,
         🇺🇲自动sky美国,
         🇺🇲美国,
         🌍其它地区,
@@ -207,6 +206,7 @@ proxy-groups:
         🇸🇬新加坡,
         🇸🇬自动sky新加坡,
         🇯🇵自动sky日本,
+        🇯🇵🇰🇷🇸🇬自动fn日韩新,
         🇺🇲自动sky美国,
         🇺🇲美国,
         🌍其它地区,
@@ -215,10 +215,11 @@ proxy-groups:
         DIRECT,
       ]
 
-  - name: Reddit
+  - name: Copilot
     type: select
     proxies:
       [
+        AI专用,
         🚀 节点选择,
         🇹🇼台湾,
         🇭🇰香港,
@@ -227,125 +228,7 @@ proxy-groups:
         🇸🇬新加坡,
         🇸🇬自动sky新加坡,
         🇯🇵自动sky日本,
-        🇺🇲自动sky美国,
-        🇺🇲美国,
-        🌍其它地区,
-        全部节点,
-        自动选择,
-        DIRECT,
-      ]
-
-  - name: 微软
-    type: select
-    proxies:
-      [
-        🚀 节点选择,
-        🇹🇼台湾,
-        🇭🇰香港,
-        🇯🇵日本,
-        🇰🇷韩国,
-        🇸🇬新加坡,
-        🇸🇬自动sky新加坡,
-        🇯🇵自动sky日本,
-        🇺🇲自动sky美国,
-        🇺🇲美国,
-        🌍其它地区,
-        全部节点,
-        自动选择,
-        DIRECT,
-      ]
-  - name: Google
-    type: select
-    proxies:
-      [
-        🚀 节点选择,
-        🇹🇼台湾,
-        🇭🇰香港,
-        🇯🇵日本,
-        🇰🇷韩国,
-        🇸🇬新加坡,
-        🇸🇬自动sky新加坡,
-        🇯🇵自动sky日本,
-        🇺🇲自动sky美国,
-        🇺🇲美国,
-        🌍其它地区,
-        全部节点,
-        自动选择,
-        DIRECT,
-      ]
-
-  - name: Telegram
-    type: select
-    proxies:
-      [
-        🚀 节点选择,
-        🇹🇼台湾,
-        🇭🇰香港,
-        🇯🇵日本,
-        🇰🇷韩国,
-        🇸🇬新加坡,
-        🇸🇬自动sky新加坡,
-        🇯🇵自动sky日本,
-        🇺🇲自动sky美国,
-        🇺🇲美国,
-        🌍其它地区,
-        全部节点,
-        自动选择,
-        DIRECT,
-      ]
-
-  - name: Twitter
-    type: select
-    proxies:
-      [
-        🚀 节点选择,
-        🇹🇼台湾,
-        🇭🇰香港,
-        🇯🇵日本,
-        🇰🇷韩国,
-        🇸🇬新加坡,
-        🇸🇬自动sky新加坡,
-        🇯🇵自动sky日本,
-        🇺🇲自动sky美国,
-        🇺🇲美国,
-        🌍其它地区,
-        全部节点,
-        自动选择,
-        DIRECT,
-      ]
-
-  - name: 巴哈姆特
-    type: select
-    proxies:
-      [
-        🚀 节点选择,
-        🇹🇼台湾,
-        🇭🇰香港,
-        🇯🇵日本,
-        🇰🇷韩国,
-        🇸🇬新加坡,
-        🇸🇬自动sky新加坡,
-        🇯🇵自动sky日本,
-        🇺🇲自动sky美国,
-        🇺🇲美国,
-        🌍其它地区,
-        全部节点,
-        自动选择,
-        DIRECT,
-      ]
-
-  - name: NETFLIX
-    type: select
-    proxies:
-      [
-        🚀 节点选择,
-        🇹🇼台湾,
-        🇭🇰香港,
-        🇯🇵日本,
-        🇰🇷韩国,
-        🇸🇬新加坡,
-        🇸🇬自动sky新加坡,
-        🇯🇵自动sky日本,
+        🇯🇵🇰🇷🇸🇬自动fn日韩新,
         🇺🇲自动sky美国,
         🇺🇲美国,
         🌍其它地区,
@@ -366,6 +249,7 @@ proxy-groups:
         🇸🇬新加坡,
         🇸🇬自动sky新加坡,
         🇯🇵自动sky日本,
+        🇯🇵🇰🇷🇸🇬自动fn日韩新,
         🇺🇲自动sky美国,
         🇺🇲美国,
         🌍其它地区,
@@ -374,7 +258,7 @@ proxy-groups:
         DIRECT,
       ]
 
-  - name: Github
+  - name: Reddit
     type: select
     proxies:
       [
@@ -386,6 +270,7 @@ proxy-groups:
         🇸🇬新加坡,
         🇸🇬自动sky新加坡,
         🇯🇵自动sky日本,
+        🇯🇵🇰🇷🇸🇬自动fn日韩新,
         🇺🇲自动sky美国,
         🇺🇲美国,
         🌍其它地区,
@@ -394,6 +279,47 @@ proxy-groups:
         DIRECT,
       ]
 
+  - name: NETFLIX
+    type: select
+    proxies:
+      [
+        🚀 节点选择,
+        🇹🇼台湾,
+        🇭🇰香港,
+        🇯🇵日本,
+        🇰🇷韩国,
+        🇸🇬新加坡,
+        🇸🇬自动sky新加坡,
+        🇯🇵自动sky日本,
+        🇯🇵🇰🇷🇸🇬自动fn日韩新,
+        🇺🇲自动sky美国,
+        🇺🇲美国,
+        🌍其它地区,
+        全部节点,
+        自动选择,
+        DIRECT,
+      ]
+
+  - name: 微软
+    type: select
+    proxies:
+      [
+        🚀 节点选择,
+        🇹🇼台湾,
+        🇭🇰香港,
+        🇯🇵日本,
+        🇰🇷韩国,
+        🇸🇬新加坡,
+        🇸🇬自动sky新加坡,
+        🇯🇵自动sky日本,
+        🇯🇵🇰🇷🇸🇬自动fn日韩新,
+        🇺🇲自动sky美国,
+        🇺🇲美国,
+        🌍其它地区,
+        全部节点,
+        自动选择,
+        DIRECT,
+      ]
   - name: 国内
     type: select
     proxies:
@@ -407,12 +333,23 @@ proxy-groups:
         🇸🇬新加坡,
         🇸🇬自动sky新加坡,
         🇯🇵自动sky日本,
+        🇯🇵🇰🇷🇸🇬自动fn日韩新,
         🇺🇲自动sky美国,
         🇺🇲美国,
         🌍其它地区,
         全部节点,
         自动选择,
       ]
+
+  - name: 🌍其它地区
+    type: select
+    include-all: true
+    filter: "(?i)^(?!.*(?:🇭🇰|🇯🇵|🇺🇸|🇸🇬|🇨🇳|港|hk|hongkong|台|tw|日|jp|japan|新|sg|singapore|美|us|unitedstates)).*"
+
+  - name: 自动选择
+    type: url-test
+    include-all: true
+    tolerance: 10
 
   - name: 🇹🇼台湾
     type: select
@@ -456,17 +393,18 @@ proxy-groups:
     filter: "(?i)sky-.*(美|us|unitedstates)"
     tolerance: 10
 
-  - name: 🌍其它地区
-    type: select
-    include-all: true
-    filter: "(?i)^(?!.*(?:🇭🇰|🇯🇵|🇺🇸|🇸🇬|🇨🇳|港|hk|hongkong|台|tw|日|jp|japan|新|sg|singapore|美|us|unitedstates)).*"
-
+  - name: 🇯🇵🇰🇷🇸🇬自动fn日韩新
+    type: url-test
+    use: [fenniao]
+    filter: "(?i)(日|jp|japan|韩|kr|korea|新|sg|singapore)"
+    tolerance: 10
   - name: 全部节点
     type: select
     include-all: true
 
 rules:
   - GEOIP,lan,DIRECT,no-resolve
+  - DOMAIN,aihub.top,AI中转站专用
   - DOMAIN-SUFFIX,bing.com,DIRECT
   - DOMAIN-SUFFIX,bing.net,DIRECT
   # - DOMAIN-SUFFIX,onedrive.live.com,🚀 节点选择
@@ -494,13 +432,13 @@ rules:
   - DOMAIN-SUFFIX,music.haitangw.net,DIRECT
   - GEOSITE,github-copilot,Copilot
   - DOMAIN-SUFFIX,copilot.microsoft.com,Copilot
-  - GEOSITE,github,Github
-  - GEOSITE,twitter,Twitter
-  - GEOSITE,google-gemini,Gemini
-  - GEOSITE,google,Google
-  - GEOSITE,telegram,Telegram
+  - GEOSITE,github,🚀 节点选择
+  - GEOSITE,twitter,🚀 节点选择
+  - GEOSITE,google-gemini,Google+Gemini
+  - GEOSITE,google,Google+Gemini
+  - GEOSITE,telegram,🚀 节点选择
   - GEOSITE,netflix,NETFLIX
-  - GEOSITE,bahamut,巴哈姆特
+  - GEOSITE,bahamut,🚀 节点选择
   - GEOSITE,spotify,Spotify
   - GEOSITE,openai,ChatGPT
   - GEOSITE,reddit,Reddit
@@ -508,8 +446,8 @@ rules:
   - GEOSITE,CN,DIRECT
   - GEOIP,CN,DIRECT
   - GEOSITE,geolocation-!cn,🚀 节点选择
-  - GEOIP,google,Google
+  - GEOIP,google,Google+Gemini
   - GEOIP,netflix,NETFLIX
-  - GEOIP,telegram,Telegram
-  - GEOIP,twitter,Twitter
+  - GEOIP,telegram,🚀 节点选择
+  - GEOIP,twitter,🚀 节点选择
   - MATCH,🚀 节点选择
