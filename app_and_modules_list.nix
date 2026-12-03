@@ -157,6 +157,7 @@ assert lib.assertMsg (unknownTags == [ ])
         )
         # ++ importIf (hasTag "dev") ./modules/dev/tool_easy_eda.nix
         ++ importIf (hasTag "standaloneLinux") (homeModule ./modules/dev/tool_easy_eda.nix)
+        ++ importIf (hasTag "dev") ./modules/dev/dev_lot_freerouting.nix
 
         ++ importIf (
           hasTag "input-method" || hasTag "standaloneLinux"
