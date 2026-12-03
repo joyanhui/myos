@@ -1,0 +1,17 @@
+{
+  "$schema": "https://raw.githubusercontent.com/cortexkit/magic-context/master/assets/magic-context.schema.json",
+  "historian": {
+    "pi": {
+      "model": "aihub-gpt/gpt-6.2-sol"
+    }
+  },
+  "dreamer": {
+    "pi": {
+      "model": "4router-luna/gpt-6-luna"
+    }
+  },
+  "embedding": {
+    "provider": "local",
+    "model": "Xenova/all-MiniLM-L6-v2"
+  }
+}
