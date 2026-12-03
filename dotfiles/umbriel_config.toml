@@ -52,8 +52,8 @@ match.app_id = '^brave-.*-Default$'
 default_floating = true
 
 [[window_rule]]
-match.app_id = '^brave-browser$'
-match.title = '^pro\.lceda\.cn/editor\?entry=dummy - Brave$'
+match.app_id = '^brave-(browser|origin)$'
+match.title = '^pro\.lceda\.cn/editor\?entry=dummy - Brave( Origin)?$'
 default_floating = true
 
 [[window_rule]]
