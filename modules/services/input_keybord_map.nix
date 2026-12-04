@@ -7,15 +7,15 @@
         process-unmapped-keys yes
       '';
       config = ''
-        (defsrc caps ralt rctl esc q w e up down left right)
+        (defsrc caps rsft rctl esc q w e up down left right)
 
         (deflayermap (base)
           caps (tap-hold-press 0 200 caps
             (multi (layer-while-held caps-mouse) (on-release tap-vkey stop-mouse)))
-          ralt (tap-hold-press 0 200 f2 (layer-while-held right-alt))
+          rsft (tap-hold-press 0 200 f2 (layer-while-held right-shift))
           rctl f5)
 
-        (deflayermap (right-alt)
+        (deflayermap (right-shift)
           esc S-grv)
 
         (deflayermap (caps-mouse)
