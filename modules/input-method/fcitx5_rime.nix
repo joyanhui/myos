@@ -11,12 +11,20 @@
 let
   pkgLocks = import ../pkg_locks_loader.nix { inherit pkgs lib global_settings; };
 
-  fcitx5BinPkg = if hmStandalone then pkgs.fcitx5 else config.i18n.inputMethod.package;
+  fcitx5WithAddons = pkgs.qt6Packages.fcitx5-with-addons.override {
+    inherit (config.i18n.inputMethod.fcitx5) addons;
+    withConfigtool = true;
+  };
+  fcitx5BinPkg = if hmStandalone then fcitx5WithAddons else config.i18n.inputMethod.package;
   fcitx5Bin = "${fcitx5BinPkg}/bin/fcitx5";
   fcitx5ThemesDir = "${fcitx5BinPkg}/share/fcitx5/themes";
 
+  wslEnabled = !hmStandalone && (config.wsl.enable or false);
+
   fcitx5WantedBy =
-    if hmStandalone then
+    if wslEnabled then
+      [ "default.target" ]
+    else if hmStandalone then
       [ "graphical-session.target" ]
     else
       [ ];
@@ -49,7 +57,7 @@ let
     Unit = {
       Description = "Fcitx5 Input Method";
       After = [ "dbus.service" ];
-      PartOf = [ "graphical-session.target" ];
+      PartOf = lib.optional (!wslEnabled) "graphical-session.target";
     };
     Service = {
       Type = "dbus";
@@ -156,18 +164,18 @@ let
 in
 if hmStandalone then
   {
-    home.packages =
-      (with pkgs; [
-        fcitx5-rime
-        qt6Packages.fcitx5-configtool
-        fcitx5-gtk
-        libsForQt5.fcitx5-qt
-        kdePackages.fcitx5-qt
-        fcitx5-lua
-        catppuccin-fcitx5
-        librime-lua
-      ])
-      ++ [ fcitx5Path ];
+    home.packages = [ fcitx5Path ];
+
+    i18n.inputMethod.fcitx5.addons = with pkgs; [
+      fcitx5-rime
+      qt6Packages.fcitx5-configtool
+      fcitx5-gtk
+      libsForQt5.fcitx5-qt
+      kdePackages.fcitx5-qt
+      fcitx5-lua
+      catppuccin-fcitx5
+      librime-lua
+    ];
 
     xdg = commonXdg.xdg;
 
@@ -190,10 +198,7 @@ else
       inputMethod = {
         type = "fcitx5";
         enable = true;
-        package = lib.mkForce (pkgs.qt6Packages.fcitx5-with-addons.override {
-          inherit (config.i18n.inputMethod.fcitx5) addons;
-          withConfigtool = true;
-        });
+        package = lib.mkForce fcitx5WithAddons;
         fcitx5 = {
           waylandFrontend = true;
           addons =

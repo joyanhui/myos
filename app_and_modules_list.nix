@@ -162,7 +162,9 @@ assert lib.assertMsg (unknownTags == [ ])
         ++ importIf (
           hasTag "input-method" || hasTag "standaloneLinux"
         ) ./modules/input-method/fcitx5_rime.nix
-        ++ importIf (hasTag "wsl") ./modules/input-method/fcitx5_rime_wsl.nix
+        ++ importIf (
+          hasTag "input-method" || hasTag "standaloneLinux"
+        ) ./modules/input-method/fcitx5_vinput.nix
         ++ importIf (hasTag "input-method" || hasTag "standaloneLinux") (
           homeModule ./modules/input-method/voxtype.nix
         )

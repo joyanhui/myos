@@ -28,6 +28,20 @@
         }
       }
     },
+    "fcitx5-vinput": {
+      "version": "2.4.2",
+      "version_check": {
+        "type": "github-release-latest",
+        "owner": "fcitx5-vinput",
+        "repo": "fcitx5-vinput"
+      },
+      "sources": {
+        "src": {
+          "url": "https://github.com/fcitx5-vinput/fcitx5-vinput/releases/download/v{version}/fcitx5-vinput-{version}.tar.gz",
+          "hash": "sha256-CRNj9LI9fkvo401RnM1DR/3nA98QZBF1JMCdMhbGb7k="
+        }
+      }
+    },
     "rime-ice": {
       "version": "2026.06.30",
       "version_check": {
