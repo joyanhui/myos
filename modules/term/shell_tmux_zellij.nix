@@ -9,6 +9,7 @@ let
     set -g extended-keys-format csi-u
     set -g set-clipboard on
     set -as terminal-features ',*:clipboard'
+    set -g cursor-style bar
     set -g mode-keys vi
     bind-key P display-popup -w 80% -h 80% -E
   '';
