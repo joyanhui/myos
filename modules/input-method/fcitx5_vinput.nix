@@ -17,6 +17,7 @@ let
     strictDeps = true;
 
     nativeBuildInputs = with pkgs; [
+      autoPatchelfHook
       cmake
       pkg-config
       gettext
