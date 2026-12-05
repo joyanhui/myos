@@ -67,6 +67,7 @@ let
         }
         shared_except "locked" {
             bind "Ctrl g" { SwitchToMode "Locked"; }
+            bind "Alt f" { ToggleFloatingPanes; }
         }
     }
   '';
