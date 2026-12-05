@@ -11,7 +11,7 @@ let
     set -as terminal-features ',*:clipboard'
     set -g cursor-style bar
     set -g mode-keys vi
-    bind-key P display-popup -w 80% -h 80% -E
+    bind-key u display-popup -w 80% -h 80% -E
   '';
 
   zellijConfig = ''
@@ -32,6 +32,7 @@ let
             bind "Ctrl b" { Write 2; SwitchToMode "Normal"; }
             bind "\"" { NewPane "Down"; SwitchToMode "Normal"; }
             bind "%" { NewPane "Right"; SwitchToMode "Normal"; }
+            bind "u" { NewFloatingPane; SwitchToMode "Normal"; }
             bind "z" { ToggleFocusFullscreen; SwitchToMode "Normal"; }
             bind "c" { NewTab; SwitchToMode "Normal"; }
             bind "," { SwitchToMode "RenameTab"; }
@@ -82,7 +83,7 @@ let
     布局：Space 切换
     回滚：[ 进入；方向键或 j/k 滚动；d/u 半页滚动；Ctrl+F/Ctrl+B 翻页；Esc/q 返回
     发送 Ctrl+B：tmux Ctrl+B 后再按 Ctrl+B；Zellij Ctrl+B 后再按 Ctrl+B
-    浮动命令窗口：tmux P
+    tmux 和 Zellij 均可按 Ctrl+B 后再按小写 u 打开浮动终端
 
     会话管理命令
     列出会话：tmux ls；zellij ls
@@ -115,6 +116,7 @@ in
 
       programs.tmux = {
         enable = true;
+        mouse = true;
         extraConfig = tmuxConfig;
       };
 
