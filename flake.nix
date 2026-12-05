@@ -23,6 +23,8 @@
     let
       system = "x86_64-linux";
       global_settings = import ./global_setting_vars.nix;
+      rawosAmdTags = "common|rawos_amd|amd|desktop|gui|dev|editor|input-method|dailyPC|services|ai";
+      rawosWorkModules = [ ./machine/raw_os/raw-os-work.nix ];
       mkHost =
         tags: machineModules:
         let
@@ -105,12 +107,9 @@
           specialArgs = { inherit inputs global_settings; };
         };
         wsl = mkHost "common|wsl|dev|editor|services|ai|input-method|gui" [ ./machine/wsl.nix ];
-        raw_os_work_amd =
-          mkHost "common|raw_os_work_amd|amd|desktop|gui|dev|editor|input-method|dailyPC|services|ai"
-            [ ./machine/raw_os/raw-os-work.nix ];
-        raw_os_work_intel = mkHost "common|intel|desktop|gui|dev|editor|input-method|dailyPC|services|ai" [
-          ./machine/raw_os/raw-os-work.nix
-        ];
+        rawos_amd = mkHost rawosAmdTags rawosWorkModules;
+        rawos_amd_tb14p = mkHost "${rawosAmdTags}|rawos_amd_tb14p" rawosWorkModules;
+        rawos_intel = mkHost "common|intel|desktop|gui|dev|editor|input-method|dailyPC|services|ai" rawosWorkModules;
       };
 
       homeConfigurations = {

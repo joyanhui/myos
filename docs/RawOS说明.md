@@ -15,10 +15,13 @@ Raw OS 使用 NixOS 构建 GPT raw 镜像。镜像可以直接写入磁盘启动
   - 生成初始 `nixos.raw`。
   - 为 raw 内部生成 `rawOsBootEfi`、菜单文件和初始 UKI。
   - 生成与硬件平台无关的基础系统，不包含完整日用环境，只有基本的的常用工具。
-- `raw_os_work_intel/amd`
-  - 运行在 raw OS 基础上的 AMD/Intel 工作环境配置。
+- `rawos_amd`、`rawos_intel`
+  - 运行在 Raw OS 基础上的通用 AMD、Intel 工作环境配置。
   - 根据 `amd` 或 `intel` tag 启用对应的 IOMMU、KVM 和 VFIO 设置。
   - 用 `nixos-rebuild switch` 更新运行中的系统和 raw 内部 ESP。
+- `rawos_amd_tb14p`
+  - 仅用于 ThinkBook 14p Ryzen 7 6800H ES 工程机（BIOS `J6CN48WW`）。
+  - 复用 `rawos_amd` 的配置，只增加 `rawos_amd_tb14p` tag，在 initrd 前置 ACPI 补充表，为内置数字麦克风提供 `AcpDmicConnected` 属性。
 
 ### 产物和职责
 
@@ -106,7 +109,13 @@ machine/raw_os/docs_script/creat-rawOsExternalBootEfi.sh -o ./nixos-img.efi
 
 ### Raw OS 内nixos-rebulid方法
 
-以下命令必须在已经启动的 raw OS 内执行，并且在仓库根目录运行。根据实际硬件设置 `target`：AMD 使用 `raw_os_work_amd`，Intel 使用 `raw_os_work_intel`。例如：`sudo nixos-rebuild switch --flake .#raw_os_work_amd  --option substituters https://cache.nixos.org`
+在已启动的 Raw OS 内，从仓库根目录执行 `sudo nixos-rebuild switch --flake .#<host> --option substituters https://cache.nixos.org`。按机器替换 `<host>`：
+
+- 通用 AMD：`rawos_amd`
+- 通用 Intel：`rawos_intel`
+- ThinkBook 14p 6800H ES 工程机：`rawos_amd_tb14p`
+
+工程机切换到 `rawos_amd_tb14p` 后需重启才能加载 ACPI 补充表。重启后用 `cat /proc/asound/pcm` 确认出现 `DMIC capture`，再用 `wpctl status -n` 找到新录音源并试录。确认能录到人声后，在 Vinput 中选这个录音源，不要选 `.monitor`（音频回放）。若新启动代异常，可从启动菜单选上一代。
 
 
 ## 测试和扩容

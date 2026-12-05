@@ -15,10 +15,10 @@
 ## 配置职责
 
 - `raw_os_core_img_creat`：生成硬件无关的基础 raw 镜像，并把初始内部引导文件写入镜像 ESP。
-- `raw_os_work_amd`：运行中的 AMD raw OS 配置，通过 `nixos-rebuild switch` 更新系统和内部 ESP。
-- `raw_os_work_intel`：运行中的 Intel raw OS 配置，通过 `nixos-rebuild switch` 更新系统和内部 ESP。
+- `rawos_amd`、`rawos_intel`：通用 AMD、Intel Raw OS 配置，通过 `nixos-rebuild switch` 更新系统和内部 ESP。
+- `rawos_amd_tb14p`：基于 `rawos_amd`，只为 ThinkBook 14p 6800H ES 工程机在 initrd 前置内置麦克风所需的 ACPI 补充表。
 
-初始基础镜像和运行中的工作环境是两个阶段。将新的基础镜像写入 NTFS 会替换镜像中的系统内容，不等同于更新当前 AMD 或 Intel 工作环境；运行中的系统更新应使用主文档中的对应 `raw_os_work_*` 配置。
+初始基础镜像和运行中的工作环境是两个阶段。将新的基础镜像写入 NTFS 会替换镜像中的系统内容，不等同于更新当前 AMD 或 Intel 工作环境；运行中的系统更新应使用主文档中对应机器的配置。
 
 ## 启动链路
 
@@ -62,7 +62,7 @@ nixos-generation-*.efi
 
 ## 内部 ESP 的更新方式
 
-`raw_os_work_amd` 或 `raw_os_work_intel` 的 `nixos-rebuild switch` 会调用 `raw-os-runtime.nix` 提供的 external bootloader install hook。该 hook 根据系统 generation 和 `boot.json` 生成 UKI，并原子更新 raw 内部 ESP：
+`rawos_amd`、`rawos_intel` 和 `rawos_amd_tb14p` 的 `nixos-rebuild switch` 都会调用 `raw-os-runtime.nix` 提供的 external bootloader install hook。该 hook 根据系统 generation 和 `boot.json` 生成 UKI，并原子更新 raw 内部 ESP：
 
 ```text
 EFI/BOOT/BOOTX64.EFI

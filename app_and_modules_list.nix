@@ -11,7 +11,8 @@ let
     "dailyPC"
     "services"
     "wsl"
-    "raw_os_work_amd"
+    "rawos_amd"
+    "rawos_amd_tb14p"
     "amd"
     "intel"
     "standaloneLinux"
@@ -72,7 +73,7 @@ assert lib.assertMsg (unknownTags == [ ])
         ++ importIf (hasTag "common") ./modules/system/nix_config.nix
         ++ importIf (hasTag "common") ./modules/system/system_defaults.nix
         ++ importIf (hasTag "common") ./modules/system/zram.nix
-        ++ importIf (hasTag "raw_os_work_amd") ./modules/system/no_sleep.nix
+        ++ importIf (hasTag "rawos_amd") ./modules/system/no_sleep.nix
         ++ importIf (hasTag "wsl") ./modules/system/swap_zram_wsl.nix
         ++ importIf (hasTag "common") ./modules/services/openssh.nix
         ++ importIf (hasTag "common") ./modules/services/cron.nix
@@ -93,6 +94,7 @@ assert lib.assertMsg (unknownTags == [ ])
         ++ importIf (hasTag "amd" || hasTag "intel") ./modules/services/mnt_autofs.nix
         ++ importIf ((hasTag "amd" || hasTag "intel") && hasTag "gui") ./modules/apps/recovery_testdisk.nix
         ++ importIf (hasTag "amd") ./machine/hardware/amd.nix
+        ++ importIf (hasTag "rawos_amd_tb14p") ./machine/hardware/tb14p.nix
         ++ importIf (hasTag "intel") ./machine/hardware/intel.nix
         ++ importIf (hasTag "common") ./modules/apps/fastfetch.nix
 

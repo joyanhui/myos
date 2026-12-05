@@ -5,7 +5,9 @@
 ## Hosts
 
 - `wsl`：WSL2 的 NixOS 配置。
-- `raw_os_core_img_creat或raw_os_work_amd/intel`：Raw OS 基础镜像构建配置，生成初始 raw 镜像以及内部、外部引导产物，运行在 raw 镜像内的 日用工作环境配置，包含 Intel/amd IOMMU、KVM 和 VFIO 等 带VMware tools。镜像文件支持当到NTFS分区默认路径为 `OS-img/nixos.raw`
+- `raw_os_core_img_creat`：生成 Raw OS 基础镜像和内、外部引导产物。
+- `rawos_amd`、`rawos_intel`：通用 AMD、Intel 日用配置，包含对应的 IOMMU、KVM 和 VFIO 设置，以及 VMware tools。
+- `rawos_amd_tb14p`：ThinkBook 14p Ryzen 7 6800H ES 工程机专用，在 `rawos_amd` 基础上加一个标签，为内置麦克风加载 ACPI 补充表。
 - `iso_installer`：不含桌面用作重装系统或维护系统用的命令行live盘，主要用来服务器重做系统等。
 - `homeConfigurations.linux`：Debian、Ubuntu 等基于 glibc Linux 的 standalone 配置。
 
@@ -16,7 +18,7 @@
 ```bash
 # 应用 NixOS 配置
 sudo nixos-rebuild switch --flake .#wsl
-sudo nixos-rebuild switch --flake .#raw_os_work_amd --option substituters https://cache.nixos.org
+sudo nixos-rebuild switch --flake .#rawos_amd --option substituters https://cache.nixos.org
 # 在其他发行版 nix home-manager standalone
 nix build .#homeConfigurations.linux.activationPackage
 ./result/activate
@@ -30,7 +32,7 @@ home-manager switch --flake .#linux
 
 ### Raw OS
 
-RAW OS 是基于nixos的make-disk-image.nix 构建一个包含完整启动链的一个镜像文件`nixos.raw`，无视硬件差异，并支持直接在虚拟机启动或者烧录到磁盘/u盘物理机启动，并支持通过外部efi文件直接引导ntfs分区上`nixos.raw`文件物理启动。 `raw_os_work_intel/amd` 是工作在raw镜像上的host配置，用于日常使用。
+Raw OS 使用 NixOS 的 `make-disk-image.nix` 构建包含完整启动链的 `nixos.raw`。镜像可在虚拟机中启动、写入磁盘或 U 盘启动，也可由外部 EFI 直接引导 NTFS 分区上的 `OS-img/nixos.raw`。日用配置按机器选择 `rawos_amd`、`rawos_intel` 或 `rawos_amd_tb14p`。
 
 Raw OS 的构建、部署和运行时更新命令统一维护在 [Raw OS 主文档](docs/RawOS说明.md#raw-os-build-and-deploy)。
 
