@@ -11,7 +11,7 @@ let
     set -as terminal-features ',*:clipboard'
     set -g cursor-style bar
     set -g mode-keys vi
-    bind-key u display-popup -w 80% -h 80% -E
+    bind-key u display-popup -w 80% -h 80% -E -s 'fg=terminal,bg=terminal' -S 'fg=themelightgrey,bg=terminal'
   '';
 
   zellijConfig = ''
