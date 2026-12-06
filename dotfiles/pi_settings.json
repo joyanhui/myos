@@ -18,7 +18,6 @@
     "npm:@narumitw/pi-goal",
     "npm:@narumitw/pi-btw",
     "npm:pi-web-access",
-    "npm:@cortexkit/pi-magic-context",
     "../../myws/pi-extension/pi-ext-float-term",
     "../../myws/pi-extension/pi-ext-git-changes"
   ],
