@@ -4,6 +4,7 @@ show_cheatsheet = false
 autostart = [
   "waybar",
   "copyq --start-server",
+  "systemctl --user import-environment WAYLAND_DISPLAY REPO_DIR && systemctl --user restart remote-touchpad.service",
   '''exec "${REPO_DIR:?REPO_DIR is required}/script/wallpaper.py" static''',
   "systemctl --user restart fcitx5",
   "swayidle -w timeout 1800 'swaylock -f' timeout 2700 'umbriel msg dpms-off' resume 'umbriel msg dpms-on' before-sleep 'swaylock -f'",

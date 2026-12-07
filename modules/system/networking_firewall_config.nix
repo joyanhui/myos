@@ -52,7 +52,7 @@ in
     ];
     firewall = {
       enable = true;
-      allowedTCPPorts = sharedPorts;
+      allowedTCPPorts = sharedPorts ++ [ 8765 ];
       allowedUDPPorts = sharedPorts;
       allowedTCPPortRanges = sharedPortRanges;
       allowedUDPPortRanges = sharedPortRanges;
