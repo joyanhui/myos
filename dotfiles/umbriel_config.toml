@@ -140,7 +140,7 @@ default_maximize_to_edges = false
 
 "Mod+Shift+O" = { action = "overview-toggle", repeat = false }
 "Mod+Tab" = { action = "overview-toggle", repeat = false }
-"Mod+Ctrl+Shift+X" = "spawn flameshot gui"
+"Mod+Ctrl+Shift+X" = "spawn systemd-run --user --scope --quiet --collect --unit=app-org.flameshot.Flameshot-$$.scope -- flameshot gui"
 "Mod+Shift+X" = { action = '''spawn region=$(slurp) && dir="$HOME/Pictures/Screenshots" && file="$dir/Screenshot from $(date '+%Y-%m-%d %H-%M-%S').png" && mkdir -p "$dir" && grim -c -g "$region" "$file" && wl-copy --type image/png < "$file"''', repeat = false }
 
 "XF86AudioRaiseVolume" = { action = "spawn wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+", allow_when_locked = true }

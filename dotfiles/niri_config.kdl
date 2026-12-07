@@ -167,7 +167,7 @@ binds {
     Mod+Shift+C hotkey-overlay-title="center column | 居中列" { center-column; }
 
     Mod+Shift+O repeat=false hotkey-overlay-title="toggle overview | 切换概览" { toggle-overview; }
-    Mod+Ctrl+Shift+X hotkey-overlay-title="screenshot (flameshot) | 截图 (flameshot)" { spawn "flameshot" "gui"; }
+    Mod+Ctrl+Shift+X hotkey-overlay-title="screenshot (flameshot) | 截图 (flameshot)" { spawn-sh "exec systemd-run --user --scope --quiet --collect --unit=app-org.flameshot.Flameshot-$$.scope -- flameshot gui"; }
     Mod+Shift+X hotkey-overlay-title="select area screenshot (niri) | 自由选取截图 (niri原生截图)" { screenshot; }
     // Mod+Shift+Print hotkey-overlay-title="screenshot screen | 截屏 (屏幕)" { screenshot-screen; }
     // Mod+Ctrl+Shift+Print hotkey-overlay-title="screenshot window | 截屏 (窗口)" { screenshot-window; }
