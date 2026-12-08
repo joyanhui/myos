@@ -1,23 +1,22 @@
 {
+  inputs,
   pkgs,
   username,
   global_settings,
   ...
 }:
-let
-  inherit (pkgs.unstable) umbriel xdg-desktop-portal-umbriel;
-in
 {
-  environment.systemPackages = [
-    umbriel
-    pkgs.grim
-  ];
+  imports = [ inputs.umbriel.nixosModules.default ];
 
-  systemd.packages = [ umbriel ];
+  programs.umbriel = {
+    enable = true;
+    package = inputs.umbriel.packages.${pkgs.stdenv.hostPlatform.system}.default;
+    portalPackage = inputs.umbriel.packages.${pkgs.stdenv.hostPlatform.system}.xdg-desktop-portal-umbriel;
+  };
+
+  environment.systemPackages = [ pkgs.grim ];
 
   xdg.portal = {
-    enable = true;
-    extraPortals = [ xdg-desktop-portal-umbriel ];
     config.umbriel = {
       default = [ "gtk" ];
       "org.freedesktop.impl.portal.ScreenCast" = [ "umbriel" ];
