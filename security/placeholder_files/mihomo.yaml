@@ -25,7 +25,7 @@ proxy-providers:
   #   override:
   #     additional-prefix: 'cf-'
   skyone:
-    url: "https://subb3xq6b.skyvpn.bond/link/PLACEHOLDER_TOKEN?clash=1"
+    url: "https://SUBSCRIPTION_HOST/link/PLACEHOLDER_TOKEN?clash=1"
     type: http
     interval: 600
     health-check:
@@ -37,7 +37,7 @@ proxy-providers:
     override:
       additional-prefix: "sky-"
   fenniao:
-    url: "https://388583885.459245.xyz/api/v1/client/subscribe?token=PLACEHOLDER_TOKEN"
+    url: "https://SUBSCRIPTION_HOST/api/v1/client/subscribe?token=PLACEHOLDER_TOKEN"
     type: http
     interval: 600
     health-check:
@@ -119,6 +119,8 @@ proxy-groups:
         🇸🇬新加坡,
         🇸🇬自动sky新加坡,
         🇯🇵自动sky日本,
+        🇰🇷自动sky韩国,
+        🇯🇵🇰🇷🇸🇬自动sky日韩新,
         🇯🇵🇰🇷🇸🇬自动fn日韩新,
         🇺🇲自动sky美国,
         🇺🇲美国,
@@ -140,6 +142,8 @@ proxy-groups:
         🇸🇬新加坡,
         🇸🇬自动sky新加坡,
         🇯🇵自动sky日本,
+        🇰🇷自动sky韩国,
+        🇯🇵🇰🇷🇸🇬自动sky日韩新,
         🇯🇵🇰🇷🇸🇬自动fn日韩新,
         🇺🇲自动sky美国,
         🇺🇲美国,
@@ -162,6 +166,8 @@ proxy-groups:
         🇸🇬新加坡,
         🇸🇬自动sky新加坡,
         🇯🇵自动sky日本,
+        🇰🇷自动sky韩国,
+        🇯🇵🇰🇷🇸🇬自动sky日韩新,
         🇯🇵🇰🇷🇸🇬自动fn日韩新,
         🇺🇲自动sky美国,
         🇺🇲美国,
@@ -184,6 +190,8 @@ proxy-groups:
         🇸🇬新加坡,
         🇸🇬自动sky新加坡,
         🇯🇵自动sky日本,
+        🇰🇷自动sky韩国,
+        🇯🇵🇰🇷🇸🇬自动sky日韩新,
         🇯🇵🇰🇷🇸🇬自动fn日韩新,
         🇺🇲自动sky美国,
         🇺🇲美国,
@@ -206,6 +214,8 @@ proxy-groups:
         🇸🇬新加坡,
         🇸🇬自动sky新加坡,
         🇯🇵自动sky日本,
+        🇰🇷自动sky韩国,
+        🇯🇵🇰🇷🇸🇬自动sky日韩新,
         🇯🇵🇰🇷🇸🇬自动fn日韩新,
         🇺🇲自动sky美国,
         🇺🇲美国,
@@ -228,6 +238,8 @@ proxy-groups:
         🇸🇬新加坡,
         🇸🇬自动sky新加坡,
         🇯🇵自动sky日本,
+        🇰🇷自动sky韩国,
+        🇯🇵🇰🇷🇸🇬自动sky日韩新,
         🇯🇵🇰🇷🇸🇬自动fn日韩新,
         🇺🇲自动sky美国,
         🇺🇲美国,
@@ -249,6 +261,8 @@ proxy-groups:
         🇸🇬新加坡,
         🇸🇬自动sky新加坡,
         🇯🇵自动sky日本,
+        🇰🇷自动sky韩国,
+        🇯🇵🇰🇷🇸🇬自动sky日韩新,
         🇯🇵🇰🇷🇸🇬自动fn日韩新,
         🇺🇲自动sky美国,
         🇺🇲美国,
@@ -270,6 +284,8 @@ proxy-groups:
         🇸🇬新加坡,
         🇸🇬自动sky新加坡,
         🇯🇵自动sky日本,
+        🇰🇷自动sky韩国,
+        🇯🇵🇰🇷🇸🇬自动sky日韩新,
         🇯🇵🇰🇷🇸🇬自动fn日韩新,
         🇺🇲自动sky美国,
         🇺🇲美国,
@@ -291,6 +307,8 @@ proxy-groups:
         🇸🇬新加坡,
         🇸🇬自动sky新加坡,
         🇯🇵自动sky日本,
+        🇰🇷自动sky韩国,
+        🇯🇵🇰🇷🇸🇬自动sky日韩新,
         🇯🇵🇰🇷🇸🇬自动fn日韩新,
         🇺🇲自动sky美国,
         🇺🇲美国,
@@ -312,6 +330,8 @@ proxy-groups:
         🇸🇬新加坡,
         🇸🇬自动sky新加坡,
         🇯🇵自动sky日本,
+        🇰🇷自动sky韩国,
+        🇯🇵🇰🇷🇸🇬自动sky日韩新,
         🇯🇵🇰🇷🇸🇬自动fn日韩新,
         🇺🇲自动sky美国,
         🇺🇲美国,
@@ -333,6 +353,8 @@ proxy-groups:
         🇸🇬新加坡,
         🇸🇬自动sky新加坡,
         🇯🇵自动sky日本,
+        🇰🇷自动sky韩国,
+        🇯🇵🇰🇷🇸🇬自动sky日韩新,
         🇯🇵🇰🇷🇸🇬自动fn日韩新,
         🇺🇲自动sky美国,
         🇺🇲美国,
@@ -387,10 +409,20 @@ proxy-groups:
     include-all: true
     filter: "(?i)sky-.*(日|jp|japan)"
     tolerance: 10
+  - name: 🇰🇷自动sky韩国
+    type: url-test
+    include-all: true
+    filter: "(?i)sky-.*(韩|kr|korea)"
+    tolerance: 10
   - name: 🇺🇲自动sky美国
     type: url-test
     include-all: true
     filter: "(?i)sky-.*(美|us|unitedstates)"
+    tolerance: 10
+  - name: 🇯🇵🇰🇷🇸🇬自动sky日韩新
+    type: url-test
+    include-all: true
+    filter: "(?i)sky-.*(日|jp|japan|韩|kr|korea|新|sg|singapore)"
     tolerance: 10
 
   - name: 🇯🇵🇰🇷🇸🇬自动fn日韩新
@@ -425,11 +457,15 @@ rules:
   - DOMAIN-SUFFIX,anyrouter.top,DIRECT
   - DOMAIN-SUFFIX,hybgzs.com,DIRECT
   - DOMAIN-SUFFIX,xiaomimimo.com,DIRECT
+  - DOMAIN-SUFFIX,v6.66666.host,DIRECT
+  - DOMAIN-SUFFIX,myip6.ipip.net,DIRECT
+  - DOMAIN-SUFFIX,ipw.cn,DIRECT
   - DOMAIN-SUFFIX,aini8.com,DIRECT
   - DOMAIN-SUFFIX,invite.linuxdo.org,DIRECT
   - DOMAIN-SUFFIX,yacd.haishan.me,DIRECT
   - DOMAIN-SUFFIX,opencode.ai,DIRECT
   - DOMAIN-SUFFIX,music.haitangw.net,DIRECT
+  - DOMAIN-SUFFIX,4router.net,DIRECT
   - GEOSITE,github-copilot,Copilot
   - DOMAIN-SUFFIX,copilot.microsoft.com,Copilot
   - GEOSITE,github,🚀 节点选择
@@ -445,6 +481,7 @@ rules:
   - GEOSITE,microsoft,微软
   - GEOSITE,CN,DIRECT
   - GEOIP,CN,DIRECT
+  - GEOSITE,apple,DIRECT
   - GEOSITE,geolocation-!cn,🚀 节点选择
   - GEOIP,google,Google+Gemini
   - GEOIP,netflix,NETFLIX
