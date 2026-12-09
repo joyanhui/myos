@@ -21,8 +21,8 @@ let
   '';
   font = global_settings.font;
   backgroundColors = [
-    "#0A181A"
     "#1A1025"
+    "#0A181A"
     "#101A2B"
     "#2A1414"
     "#122418"
