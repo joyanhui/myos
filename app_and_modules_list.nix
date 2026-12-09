@@ -110,7 +110,7 @@ assert lib.assertMsg (unknownTags == [ ])
         # ++ importIf (hasTag "desktop") ./modules/desktop/wayland_bar_dms.nix
         # ++ importIf (hasTag "desktop") ./modules/desktop/wayland_bar_ashell.nix
         ++ importIf (hasTag "desktop") ./modules/desktop/wayland_bar_waybar.nix
-         ++ importIf (hasTag "desktop") ./modules/desktop/wayland_bar_noctalia.nix
+        ++ importIf (hasTag "desktop") ./modules/desktop/wayland_bar_noctalia.nix
         ++ importIf (hasTag "desktop" || hasTag "standaloneLinux") (
           homeModule ./modules/desktop/screenshot.nix
         )
@@ -187,21 +187,18 @@ assert lib.assertMsg (unknownTags == [ ])
         ++ importIf (hasTag "gui" || hasTag "standaloneLinux") (homeModule ./modules/apps/browser/brave.nix)
         #++ importIf (hasTag "dailyPC") ./modules/apps/browser/chromium.nix
         #++ importIf (hasTag "dev") ./modules/apps/browser/firefox.nix
-        #./modules/apps/browser/free_download_manager.nix
         ++ importIf (hasTag "gui" || hasTag "standaloneLinux") (
           homeModule ./modules/apps/browser/google_chrome.nix
         )
         ++ importIf (hasTag "gui" || hasTag "standaloneLinux") (
           homeModule ./modules/apps/office_obsidian.nix
         )
-        ++ importIf (hasTag "gui" || hasTag "standaloneLinux") (
-          homeModule ./modules/apps/office_pdf.nix
-        )
+        ++ importIf (hasTag "gui" || hasTag "standaloneLinux") (homeModule ./modules/apps/office_pdf.nix)
         #++ importIf (hasTag "dailyPC") ./modules/apps/office_wps.nix
         # ++ importIf (hasTag "dailyPC") ./modules/apps/im/qq.nix
         ++ importIf (hasTag "gui" || hasTag "standaloneLinux") (homeModule ./modules/apps/im/telegram.nix)
         ++ importIf (hasTag "gui" || hasTag "standaloneLinux") (homeModule ./modules/apps/im/wechat.nix)
-        # ++ importIf (hasTag "dailyPC") ./modules/apps/im/wechat_devtools.nix
+        ++ importIf (hasTag "dailyPC") (homeModule ./modules/apps/im/wechat_devtools.nix)
         ## ++ importIf (hasTag "dailyPC") ./modules/apps/android_mobile_connect.nix
         ++ importIf (hasTag "dailyPC") ./modules/apps/compat_wine_bottles.nix
         ++ importIf (hasTag "gui") ./modules/apps/download_motrix_rayburst.nix
@@ -212,6 +209,7 @@ assert lib.assertMsg (unknownTags == [ ])
         #++ importIf (hasTag "services") ./modules/apps/pkg_nginx.nix
         #  ++ importIf (hasTag "gui")./modules/apps/remote_todesk.nix
         ++ importIf (hasTag "gui") ./modules/apps/remote_remmina.nix
+        ++ importIf (hasTag "dailyPC") ./modules/apps/easytier.nix
         ++ importIf (hasTag "dailyPC") ./modules/services/virtualisation_kvm_libvirtd.nix
         ++ importIf (hasTag "wsl") ./modules/services/virtualisation_qemu_tools.nix
         ## ++ importIf (hasTag "dailyPC") ./modules/services/virtualisation_waydroid.nix
@@ -230,8 +228,6 @@ assert lib.assertMsg (unknownTags == [ ])
         # ++ importIf (hasTag "services") ./modules/services/opencode_web.nix
         #  ++ importIf (hasTag "desktop") ./modules/services/pkg_flatpak.nix
         ++ importIf (hasTag "ai" || hasTag "standaloneLinux") (homeModule ./modules/ai/ai_common.nix)
-        # ++ importIf (hasTag "ai" && !hasTag "wsl") ./modules/ai/cc_switch.nix
-        ++ importIf (hasTag "standaloneLinux") (homeModule ./modules/ai/cc_switch.nix)
         # ++ importIf (hasTag "ai") ./modules/ai/chatgpt_gui_cli.nix
         ++ importIf (hasTag "standaloneLinux") (homeModule ./modules/ai/chatgpt_gui_cli.nix)
       # ++ importIf (hasTag "ai") ./modules/ai/ollama_llama_cpp.nix
