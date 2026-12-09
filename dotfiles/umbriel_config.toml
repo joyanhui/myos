@@ -4,6 +4,7 @@ show_cheatsheet = false
 autostart = [
   "waybar",
   "copyq --start-server",
+  "pi-web --host 0.0.0.0 --port 8180",
   "systemctl --user import-environment WAYLAND_DISPLAY REPO_DIR && systemctl --user restart remote-touchpad.service",
   '''exec "${REPO_DIR:?REPO_DIR is required}/script/wallpaper.py" static''',
   "systemctl --user restart fcitx5",
