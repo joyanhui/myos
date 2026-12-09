@@ -244,7 +244,7 @@ let
     };
   };
 
-  zigPackages = pkgList "zig|zls|zigdoc";
+  zigPackages = pkgList "zig_0_17|zls|zigdoc";
 
   pythonPackages = {
     packages = [
