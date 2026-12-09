@@ -10,6 +10,14 @@
       url = "github:nix-community/NixOS-wsl/787a4c128292010ad182eed66f879fa688592e4c";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    fcitx5-vinput = {
+      url = "github:fcitx5-vinput/fcitx5-vinput";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    wechat-devtools = {
+      url = "github:MaikoTan/wechat-devtools";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     umbriel.url = "github:noctalia-dev/umbriel";
   };
 
