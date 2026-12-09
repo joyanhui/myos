@@ -9,8 +9,6 @@
 }:
 
 let
-  pkgLocks = import ../pkg_locks_loader.nix { inherit pkgs lib global_settings; };
-
   fcitx5WithAddons = pkgs.qt6Packages.fcitx5-with-addons.override {
     inherit (config.i18n.inputMethod.fcitx5) addons;
     withConfigtool = true;
@@ -72,38 +70,14 @@ let
       WantedBy = fcitx5WantedBy;
     };
   };
-  rime-ice = pkgs.stdenvNoCC.mkDerivation {
-    pname = "rime-ice";
-    inherit (pkgLocks.entries.rime-ice) version;
-
-    /*
-      src = pkgs.fetchFromGitHub {
-        owner = "iDvel";
-        repo = "rime-ice";
-        rev = "2024.12.12";
-        hash = "sha256-2QZdlLGZwWIesbjYTE/2yhM1hHGVVp7jR02bR0oqxV0=";
-      };
-    */
-
-    src = pkgLocks.fetchSource "rime-ice" "src";
-
-    installPhase = ''
-      mkdir -p $out/share/rime-data
-      rm -rf ./others
-      rm -f README.md LICENSE
-      rm -rf ./.github
-      rm squirrel.yaml weasel.yaml
-      rm default.yaml custom_phrase.txt
-      cp -r ./* $out/share/rime-data
-    '';
-
-    meta = {
-      description = "Rime 配置：雾凇拼音 | 长期维护的简体词库";
-      homepage = "https://github.com/iDvel/rime-ice";
-      license = pkgs.lib.licenses.gpl3Only;
-      platforms = pkgs.lib.platforms.all;
+  /*
+    src = pkgs.fetchFromGitHub {
+      owner = "iDvel";
+      repo = "rime-ice";
+      rev = "2024.12.12";
+      hash = "sha256-2QZdlLGZwWIesbjYTE/2yhM1hHGVVp7jR02bR0oqxV0=";
     };
-  };
+  */
 
   commonXdg = {
     xdg.configFile = {
@@ -147,7 +121,7 @@ let
 
   rimeHomeFile = config: {
     ".local/share/fcitx5/rime" = {
-      source = "${rime-ice}/share/rime-data";
+      source = "${pkgs.rime-ice}/share/rime-data";
       recursive = true;
       onChange = ''
         mkdir -p ~/.local/share/fcitx5/rime
@@ -164,6 +138,7 @@ let
 in
 if hmStandalone then
   {
+    home.fileOverlapResolution = "override";
     home.packages = [ fcitx5Path ];
 
     i18n.inputMethod.fcitx5.addons = with pkgs; [
@@ -186,6 +161,7 @@ if hmStandalone then
 else
   {
     home-manager.users.${username} = { config, lib, pkgs, ... }: {
+      home.fileOverlapResolution = "override";
       home.packages = [ fcitx5Path ];
 
       systemd.user.services.fcitx5 = fcitx5Service;
