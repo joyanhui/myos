@@ -88,6 +88,7 @@ screenshot-path "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
 spawn-at-startup "waybar"
 // bar 的选择和配置  end
 spawn-at-startup "copyq" "--start-server"
+spawn-at-startup "blueman-applet"
 spawn-at-startup "pi-web" "--host" "0.0.0.0" "--port" "8180"
 spawn-sh-at-startup "systemctl --user import-environment WAYLAND_DISPLAY REPO_DIR && systemctl --user restart remote-touchpad.service"
 spawn-sh-at-startup "exec uv run --no-project --with dbus-next==0.2.3 --python \"$(command -v python3)\" python3 \"${REPO_DIR:?REPO_DIR is required}/script/niri_tweaks_starup.py\""
