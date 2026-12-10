@@ -62,7 +62,7 @@ let
 
   basePackages = rec {
     utils = pkgList "git|nushell|hivemind|tree|ripgrep|jq|file|bc|lsof|dconf|coreutils-full";
-    net = pkgList "curl|wget";
+    net = pkgList "curl|wget|buf";
     archive = pkgList "unzip|zip|xz|zstd|p7zip|upx";
     dev = pkgList "shellcheck|shfmt|taplo|pkg-config|perl|dpkg|protobuf";
     build = pkgList "gcc|gnumake|cmake|ninja|binutils|patchelf";
