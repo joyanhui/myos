@@ -194,6 +194,9 @@ assert lib.assertMsg (unknownTags == [ ])
           homeModule ./modules/apps/office_obsidian.nix
         )
         ++ importIf (hasTag "gui" || hasTag "standaloneLinux") (homeModule ./modules/apps/office_pdf.nix)
+        ++ importIf (hasTag "gui" || hasTag "standaloneLinux") (
+          homeModule ./modules/apps/office_word_grid_craft.nix
+        )
         #++ importIf (hasTag "dailyPC") ./modules/apps/office_wps.nix
         # ++ importIf (hasTag "dailyPC") ./modules/apps/im/qq.nix
         ++ importIf (hasTag "gui" || hasTag "standaloneLinux") (homeModule ./modules/apps/im/telegram.nix)
@@ -228,6 +231,7 @@ assert lib.assertMsg (unknownTags == [ ])
         # ++ importIf (hasTag "services") ./modules/services/opencode_web.nix
         #  ++ importIf (hasTag "desktop") ./modules/services/pkg_flatpak.nix
         ++ importIf (hasTag "ai" || hasTag "standaloneLinux") (homeModule ./modules/ai/ai_common.nix)
+        ++ importIf (hasTag "ai" || hasTag "standaloneLinux") (homeModule ./modules/ai/t3code.nix)
         # ++ importIf (hasTag "ai") ./modules/ai/chatgpt_gui_cli.nix
         ++ importIf (hasTag "standaloneLinux") (homeModule ./modules/ai/chatgpt_gui_cli.nix)
       # ++ importIf (hasTag "ai") ./modules/ai/ollama_llama_cpp.nix

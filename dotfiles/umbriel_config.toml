@@ -71,14 +71,14 @@ default_maximize_to_edges = false
 [keybinds]
 "Mod+Shift+Slash" = "cheatsheet-open"
 
-"Mod+Return" = "spawn ghostty"
-"Mod+Shift+S" = "spawn ghostty +toggle-quick-terminal"
-"Mod+Shift+Return" = "spawn ghostty-random-bg"
-"Mod+Ctrl+Shift+S" = "spawn kitten quick-access-terminal"
+"Mod+Return" = "spawn kitty"
+"Mod+Shift+Return" = "spawn kitty-random-bg"
+"Mod+Ctrl+S" = "spawn kitten quick-access-terminal"
+"Mod+Ctrl+Shift+S" = "spawn ghostty +toggle-quick-terminal"
 "Mod+Shift+E" = "spawn thunar"
 "Mod+Shift+B" = { action = '''spawn sh -c 'exec "${REPO_DIR:?REPO_DIR is required}/script/wallpaper.py" static'''', repeat = false }
 "Mod+Ctrl+Shift+B" = { action = '''spawn sh -c 'exec "${REPO_DIR:?REPO_DIR is required}/script/wallpaper.py" dynamic'''', repeat = false }
-"Mod+Ctrl+Shift+Return" = "spawn kitty"
+"Mod+Ctrl+Shift+Return" = "spawn ghostty"
 "Mod+Shift+R" = "spawn rofi -show drun"
 "Mod+Ctrl+Shift+R" = "spawn systemctl --user restart fcitx5"
 "Mod+Shift+Q" = { action = "window-close", repeat = false }

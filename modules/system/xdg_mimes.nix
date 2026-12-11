@@ -11,7 +11,9 @@ let
     audio = [ "mpv.desktop" ];
     video = [ "mpv.desktop" ];
     directory = [ "thunar.desktop" ];
-    office = [ "com.wps.Office.desktop" ];
+    word = [ "ai.storyteller.wordcraft.desktop" ];
+    sheet = [ "ai.storyteller.gridcraft.desktop" ];
+    slides = [ "ai.storyteller.deckcraft.desktop" ];
     pdf = [ "ai.storyteller.pdfcraft.desktop" ];
     psd = [ "ai.storyteller.photocraft.desktop" ];
     terminal = [ "terminator.desktop" ];
@@ -71,17 +73,23 @@ let
       "x-scheme-handler/https"
       "x-scheme-handler/unknown"
     ];
-    office = [
+    word = [
       "application/vnd.oasis.opendocument.text"
-      "application/vnd.oasis.opendocument.spreadsheet"
-      "application/vnd.oasis.opendocument.presentation"
       "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-      "application/vnd.openxmlformats-officedocument.presentationml.presentation"
       "application/msword"
-      "application/vnd.ms-excel"
-      "application/vnd.ms-powerpoint"
       "application/rtf"
+    ];
+    sheet = [
+      "application/vnd.oasis.opendocument.spreadsheet"
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      "application/vnd.ms-excel"
+      "text/csv"
+      "text/tab-separated-values"
+    ];
+    slides = [
+      "application/vnd.oasis.opendocument.presentation"
+      "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+      "application/vnd.ms-powerpoint"
     ];
     pdf = [ "application/pdf" ];
     psd = [ "image/vnd.adobe.photoshop" ];

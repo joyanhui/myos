@@ -81,6 +81,36 @@
               <startup-notify/>
               <directories/>
             </action>
+            <action>
+              <icon>x-office-document</icon>
+              <name>用 Wordcraft 打开</name>
+              <submenu></submenu>
+              <unique-id>1709123458</unique-id>
+              <command>wordcraft %F</command>
+              <description>用 Wordcraft 打开文档</description>
+              <patterns>*.odt;*.docx;*.doc;*.rtf</patterns>
+              <startup-notify/>
+            </action>
+            <action>
+              <icon>x-office-spreadsheet</icon>
+              <name>用 GridCraft 打开</name>
+              <submenu></submenu>
+              <unique-id>1709123459</unique-id>
+              <command>gridcraft %F</command>
+              <description>用 GridCraft 打开表格</description>
+              <patterns>*.ods;*.xlsx;*.xls;*.csv;*.tsv</patterns>
+              <startup-notify/>
+            </action>
+            <action>
+              <icon>x-office-presentation</icon>
+              <name>用 DeckCraft 打开</name>
+              <submenu></submenu>
+              <unique-id>1709123460</unique-id>
+              <command>deckcraft %F</command>
+              <description>用 DeckCraft 打开演示文稿</description>
+              <patterns>*.odp;*.pptx;*.ppt</patterns>
+              <startup-notify/>
+            </action>
           </actions>
         '';
       };
