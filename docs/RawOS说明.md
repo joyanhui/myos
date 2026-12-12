@@ -103,8 +103,6 @@ machine/raw_os/docs_script/creat-rawOsExternalBootEfi.sh -o ./nixos-img.efi
 - Hyper-V：先用 Arsenal-Image-Mounter 等工具把镜像挂载成物理磁盘，在磁盘管理里设为脱机，然后在第二代虚拟机的磁盘设置里选择这块物理硬盘；也可以用 `machine/raw_os/docs_script/additional-foot-to-raw-and-renameVHD.sh` 给 raw 文件加上 VHD 尾部并改名为 `.vhd`，第一代虚拟机可直接使用。
 - QEMU：直接使用 `-drive format=raw`，固件位于 `kvm-config/firmware/`。
 
-> 实测在未启用 Hyper-V/WSL 的机器上用 VMware 启动，关闭毛玻璃、复杂动画、动态壁纸等特效后，niri 桌面体验接近物理机。
-
 <a id="raw-os-runtime-update"></a>
 
 ### Raw OS 内nixos-rebulid方法

@@ -28,9 +28,7 @@ let
       [ ];
 
   fcitx5Wrapper = pkgs.writeShellScriptBin "fcitx5" ''
-    if [ -n "''${NIRI_SOCKET:-}" ] && [ -S "''${NIRI_SOCKET}" ]; then
-      exec ${fcitx5Bin} "$@"
-    elif [ -d /mnt/wslg ]; then
+    if [ -d /mnt/wslg ]; then
       for _i in $(seq 1 50); do
         [ -S /tmp/.X11-unix/X0 ] && break
         sleep 0.1

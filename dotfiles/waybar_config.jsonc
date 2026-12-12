@@ -6,11 +6,9 @@
   "margin": "0 10",
   "fixed-center": true,
   "modules-left": [
-    "niri/workspaces",
     "umbriel/workspaces"
   ],
   "modules-center": [
-    "niri/window",
     "umbriel/window"
   ],
   "modules-right": [
@@ -30,11 +28,6 @@
   "clock": {
     "interval": 30,
     "format": "<span font='16'>󰥔</span> {:%Y-%m-%d %a %H:%M}"
-  },
-  "niri/workspaces": {
-    "all-outputs": false,
-    "format": "{value}",
-    "disable-scroll": true
   },
   "umbriel/workspaces": {
     "all-outputs": false,

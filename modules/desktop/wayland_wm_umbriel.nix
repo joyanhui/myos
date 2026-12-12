@@ -14,7 +14,10 @@
     portalPackage = inputs.umbriel.packages.${pkgs.stdenv.hostPlatform.system}.xdg-desktop-portal-umbriel;
   };
 
-  environment.systemPackages = [ pkgs.grim ];
+  environment.systemPackages = with pkgs; [
+    grim
+    swayidle
+  ];
 
   xdg.portal = {
     config.umbriel = {

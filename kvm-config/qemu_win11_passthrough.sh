@@ -266,15 +266,12 @@ if [[ $CHECK_MODE -eq 0 && ( -n "${DISPLAY:-}" || -n "${WAYLAND_DISPLAY:-}" ) ]]
 直通核心显卡(Radeon 680M) 需要先退出桌面，因为正在使用的 GPU 无法直接解绑。
 请按以下步骤操作：
 
-  1. 退出当前桌面（Niri）：
-     pkill niri
-     # 或使用 Mod+Shift+E 等快捷键退出
+  1. 退出当前图形会话并切换到 TTY。
 
   2. 在 TTY 中重新运行本脚本：
-./kvm-config/qemu_win11_passthrough.sh
+     ./kvm-config/qemu_win11_passthrough.sh
 
-  3. VM 关闭后，重新启动桌面：
-     niri-session
+  3. VM 关闭后，重新登录图形桌面。
 EOF
   exit 1
 fi
