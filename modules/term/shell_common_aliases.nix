@@ -29,6 +29,7 @@
     scpToX240 = "scp -r /home/nixos/myws/os-config/* yh@x240:/home/nixos/myws/os-config/";
     # find /path/to/directory -type f -name \"*home-manager-backup*\" -exec rm -f {} \;
     helix = "hx";
+    lazygit = "echo 'Please use gitui instead.'";
     # nano = "command -v micro &>/dev/null && micro || nano";
     neofetch = "echo fastfetch && fastfetch";
     # aitools = "bun install -g @google/gemini-cli && bun install -g opencode-ai";

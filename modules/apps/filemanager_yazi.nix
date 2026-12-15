@@ -24,7 +24,6 @@ in
           poppler-utils
           ffmpegthumbnailer
           p7zip
-          lazygit
           wl-clipboard
           xdg-utils
         ];
@@ -33,10 +32,6 @@ in
           git = {
             package = yaziPlugins.git;
             setup = true;
-          };
-          lazygit = {
-            package = yaziPlugins.lazygit;
-            setup = false;
           };
           clipboard = {
             package = yaziPlugins.clipboard;
@@ -131,8 +126,8 @@ in
                 "g"
                 "l"
               ];
-              run = "plugin lazygit";
-              desc = "Lazygit";
+              run = "shell --block -- gitui";
+              desc = "GitUI";
             }
             {
               on = [

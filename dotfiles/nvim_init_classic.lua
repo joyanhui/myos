@@ -859,14 +859,14 @@ if vim.version.ge(vim.version(), { 0, 12, 0 }) then
 			return vim.fs.root(0, { ".git" }) or vim.uv.cwd()
 		end
 
-		local function open_lazygit(path)
-			if vim.fn.executable("lazygit") == 0 then
-				vim.notify("lazygit is not installed", vim.log.levels.ERROR)
+		local function open_gitui(path)
+			if vim.fn.executable("gitui") == 0 then
+				vim.notify("gitui is not installed", vim.log.levels.ERROR)
 				return
 			end
 
 			vim.cmd("tabnew")
-			vim.fn.termopen({ "lazygit" }, {
+			vim.fn.termopen({ "gitui" }, {
 				cwd = path or git_root(),
 				on_exit = function()
 					vim.schedule(function()
@@ -893,11 +893,11 @@ if vim.version.ge(vim.version(), { 0, 12, 0 }) then
 		end
 
 		vim.keymap.set("n", "<leader>gg", function()
-			open_lazygit(git_root())
-		end, { desc = "Lazygit（项目根目录）" })
+			open_gitui(git_root())
+		end, { desc = "GitUI（项目根目录）" })
 		vim.keymap.set("n", "<leader>gG", function()
-			open_lazygit(vim.uv.cwd())
-		end, { desc = "Lazygit（当前目录）" })
+			open_gitui(vim.uv.cwd())
+		end, { desc = "GitUI（当前目录）" })
 		vim.keymap.set("n", "<leader>gl", function()
 			picker.git_log()
 		end, { desc = "Git 日志" })

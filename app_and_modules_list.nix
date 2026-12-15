@@ -154,9 +154,6 @@ assert lib.assertMsg (unknownTags == [ ])
         # ++ importIf (hasTag "editor" && !hasTag "wsl") ./modules/dev/ide_antigravity.nix
         ++ importIf (hasTag "gui" || hasTag "standaloneLinux") (homeModule ./modules/dev/ide_thonny.nix)
         ++ importIf (hasTag "editor" || hasTag "standaloneLinux") (homeModule ./modules/dev/ide_common.nix)
-        ++ importIf (hasTag "editor" || hasTag "standaloneLinux") (
-          homeModule ./modules/dev/tool_lazygit.nix
-        )
         # ++ importIf (hasTag "dev") ./modules/dev/tool_easy_eda.nix
         ++ importIf (hasTag "standaloneLinux") (homeModule ./modules/dev/tool_easy_eda.nix)
         ++ importIf (hasTag "dev") ./modules/dev/dev_lot_freerouting.nix

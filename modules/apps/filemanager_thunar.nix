@@ -23,8 +23,6 @@
         ffmpegthumbnailer
         poppler-utils
         libgsf
-
-        lazygit
       ];
 
       xdg.configFile."Thunar/thunarrc" = {
@@ -72,11 +70,11 @@
             </action>
             <action>
               <icon>git</icon>
-              <name>Lazygit</name>
+              <name>GitUI</name>
               <submenu></submenu>
               <unique-id>1709123457</unique-id>
-              <command>ghostty --working-directory="%f" -e lazygit</command>
-              <description>在 Lazygit 中打开当前 Git 仓库</description>
+              <command>ghostty --working-directory="%f" -e gitui</command>
+              <description>在 GitUI 中打开当前 Git 仓库</description>
               <patterns>*</patterns>
               <startup-notify/>
               <directories/>
