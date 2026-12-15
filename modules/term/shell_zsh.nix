@@ -69,6 +69,14 @@ in
           autoload -Uz vcs_info add-zsh-hook
           zstyle ':vcs_info:git:*' formats ' %F{yellow}[%b]%f'
           add-zsh-hook precmd vcs_info
+
+          set_terminal_cursor_bar() {
+            if [[ -t 1 && -n $TERM && $TERM != dumb ]]; then
+              printf '\033[5 q'
+            fi
+          }
+          add-zsh-hook precmd set_terminal_cursor_bar
+
           setopt prompt_subst
           PROMPT='%F{green}%n%f@%F{cyan}%m%f %F{blue}%~%f''${vcs_info_msg_0_} %(?.%F{green}.%F{red})>%f '
           RPROMPT='%F{cyan}%D{%H:%M:%S}%f'

@@ -79,7 +79,7 @@ let
         name = "kitty/quick-access-terminal.conf";
         value.text = ''
           edge top
-          lines 35
+          lines 50
           hide_on_focus_loss yes
         '';
       }
