@@ -84,6 +84,11 @@ default_maximize_to_edges = false
 "Mod+Shift+Q" = { action = "window-close", repeat = false }
 "Mod+Ctrl+Shift+E" = "session-quit"
 
+"Super+Ctrl+Left" = "workspace-previous"
+"Super+Ctrl+Right" = "workspace-next"
+"Super+Ctrl+Shift+Left" = "window-move-to-workspace-previous"
+"Super+Ctrl+Shift+Right" = "window-move-to-workspace-next"
+
 "Mod+Shift+1" = "workspace-switch --index 1"
 "Mod+Shift+2" = "workspace-switch --index 2"
 "Mod+Shift+3" = "workspace-switch --index 3"
@@ -143,6 +148,7 @@ default_maximize_to_edges = false
 
 "Mod+Shift+O" = { action = "overview-toggle", repeat = false }
 "Mod+Tab" = { action = "overview-toggle", repeat = false }
+"Super+Tab" = { action = "overview-toggle", repeat = false }
 "Mod+Ctrl+Shift+X" = "spawn systemd-run --user --scope --quiet --collect --unit=app-org.flameshot.Flameshot-$$.scope -- flameshot gui"
 "Mod+Shift+X" = { action = '''spawn region=$(slurp) && dir="$HOME/Pictures/Screenshots" && file="$dir/Screenshot from $(date '+%Y-%m-%d %H-%M-%S').png" && mkdir -p "$dir" && grim -c -g "$region" "$file" && wl-copy --type image/png < "$file"''', repeat = false }
 
