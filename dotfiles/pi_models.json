@@ -21,10 +21,7 @@
           "id": "gpt-6-luna",
           "name": "GPT-6 Luna",
           "reasoning": true,
-          "input": [
-            "text",
-            "image"
-          ],
+          "input": ["text", "image"],
           "contextWindow": 272000,
           "maxTokens": 128000,
           "thinkingLevelMap": {
@@ -48,9 +45,7 @@
           "id": "deepseek-v4-flash",
           "name": "DeepSeek V4 Flash",
           "reasoning": true,
-          "input": [
-            "text"
-          ],
+          "input": ["text"],
           "contextWindow": 1000000,
           "maxTokens": 393216,
           "compat": {
@@ -81,10 +76,7 @@
           "id": "gpt-6.3-astra",
           "name": "GPT-6.3 Astra",
           "reasoning": true,
-          "input": [
-            "text",
-            "image"
-          ],
+          "input": ["text", "image"],
           "contextWindow": 272000,
           "maxTokens": 272000,
           "thinkingLevelMap": {
@@ -101,10 +93,7 @@
           "id": "gpt-6.2-sol",
           "name": "GPT-6.2 Sol",
           "reasoning": true,
-          "input": [
-            "text",
-            "image"
-          ],
+          "input": ["text", "image"],
           "contextWindow": 272000,
           "maxTokens": 272000,
           "thinkingLevelMap": {
@@ -128,9 +117,7 @@
           "id": "deepseek-v4.1-flash",
           "name": "DeepSeek V4.1 Flash",
           "reasoning": true,
-          "input": [
-            "text"
-          ],
+          "input": ["text"],
           "contextWindow": 272000,
           "maxTokens": 384000,
           "compat": {
@@ -154,9 +141,7 @@
           "id": "deepseek-v4.1-flash-1017",
           "name": "DeepSeek V4.1 Flash 1017",
           "reasoning": true,
-          "input": [
-            "text"
-          ],
+          "input": ["text"],
           "contextWindow": 272000,
           "maxTokens": 384000,
           "compat": {
@@ -187,9 +172,7 @@
           "id": "glm-5.3",
           "name": "GLM-5.3",
           "reasoning": true,
-          "input": [
-            "text"
-          ],
+          "input": ["text"],
           "contextWindow": 1000000,
           "maxTokens": 128000
         }
@@ -204,9 +187,7 @@
           "id": "kimi-k3",
           "name": "Kimi K3",
           "reasoning": true,
-          "input": [
-            "text"
-          ],
+          "input": ["text"],
           "contextWindow": 1048576,
           "maxTokens": 1048576
         }
@@ -214,17 +195,14 @@
     },
     "hub.linux.do-gpt": {
       "name": "Hub.linux.do GPT",
-      "baseUrl": "https://hub.linux.do/v1",
+      "baseUrl": "https://hub.oaifree.com/v1",
       "api": "openai-completions",
       "models": [
         {
           "id": "gpt-6.2-sol",
           "name": "GPT-6.2 Sol",
           "reasoning": true,
-          "input": [
-            "text",
-            "image"
-          ],
+          "input": ["text", "image"],
           "contextWindow": 272000,
           "maxTokens": 272000,
           "thinkingLevelMap": {
@@ -241,10 +219,7 @@
           "id": "gpt-6.3-astra",
           "name": "GPT-6.3 Astra",
           "reasoning": true,
-          "input": [
-            "text",
-            "image"
-          ],
+          "input": ["text", "image"],
           "contextWindow": 272000,
           "maxTokens": 272000,
           "thinkingLevelMap": {
@@ -268,10 +243,7 @@
           "id": "claude-fable-5-2",
           "name": "Claude Fable 5.2",
           "reasoning": true,
-          "input": [
-            "text",
-            "image"
-          ],
+          "input": ["text", "image"],
           "contextWindow": 1000000,
           "maxTokens": 128000,
           "thinkingLevelMap": {
@@ -284,10 +256,7 @@
           "id": "claude-opus-5-5",
           "name": "Claude Opus 5.5",
           "reasoning": true,
-          "input": [
-            "text",
-            "image"
-          ],
+          "input": ["text", "image"],
           "contextWindow": 1000000,
           "maxTokens": 128000,
           "thinkingLevelMap": {
@@ -304,10 +273,7 @@
           "id": "claude-sonnet-5-5",
           "name": "Claude Sonnet 5.5",
           "reasoning": true,
-          "input": [
-            "text",
-            "image"
-          ],
+          "input": ["text", "image"],
           "contextWindow": 1000000,
           "maxTokens": 128000,
           "thinkingLevelMap": {
