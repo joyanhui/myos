@@ -227,7 +227,6 @@ assert lib.assertMsg (unknownTags == [ ])
         ++ importIf (hasTag "services") ./modules/dev/dev_db_tools.nix
         ++ importIf (hasTag "gui") ./modules/apps/creativeTools_blender.nix
         ++ importIf (hasTag "gui") ./modules/apps/creativeTools_obs_studio.nix
-        # ++ importIf (hasTag "services") ./modules/services/opencode_web.nix
         #  ++ importIf (hasTag "desktop") ./modules/services/pkg_flatpak.nix
         ++ importIf (hasTag "ai" || hasTag "standaloneLinux") (homeModule ./modules/ai/ai_common.nix)
         ++ importIf (hasTag "ai" || hasTag "standaloneLinux") (homeModule ./modules/ai/t3code.nix)

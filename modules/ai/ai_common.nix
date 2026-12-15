@@ -6,10 +6,9 @@
 let
   readme = ''
     # AI CLI 工具安装命令（bun 全局，供参考）
-    bun install -g opencode-ai@latest
     bun add -g --ignore-scripts @earendil-works/pi-coding-agent
-    # 配置文件由本模块软链：opencode 在 ~/.config/opencode，pi 在 ~/.pi/agent
-    # Credential-bearing files are sourced from security/_protected/, whose committed contents are protected by repository transcrypt encryption (opencode.json / pi_auth.json); models.json contains no credentials and stays in dotfiles
+    # 配置文件由本模块软链：pi 在 ~/.pi/agent
+    # Credential-bearing files are sourced from security/_protected/, whose committed contents are protected by repository transcrypt encryption (pi_auth.json); models.json contains no credentials and stays in dotfiles
   '';
 in
 {
@@ -18,9 +17,7 @@ in
       { config, ... }:
       {
         home.file = {
-          # opencode
-          ".config/opencode/opencode.json".source =
-            config.lib.file.mkOutOfStoreSymlink "${global_settings.secretsDir}/opencode.json";
+          # opencode tui
           ".config/opencode/tui.json" = {
             source = config.lib.file.mkOutOfStoreSymlink "${global_settings.repoDir}/dotfiles/opencode_tui.json";
             force = true;

@@ -18,7 +18,7 @@
 ```bash
 # 应用 NixOS 配置
 sudo nixos-rebuild switch --flake .#wsl
-sudo nixos-rebuild switch --flake .#rawos_amd --option substituters https://cache.nixos.org
+sudo nixos-rebuild switch --flake "path:$PWD#rawos_amd_tb14p" --option substituters https://cache.nixos.org
 # 在其他发行版 nix home-manager standalone
 nix build .#homeConfigurations.linux.activationPackage
 ./result/activate
@@ -55,6 +55,8 @@ Raw OS 的构建、部署和运行时更新命令统一维护在 [Raw OS 主文�
 
 新克隆仓库后，在仓库根目录执行`transcrypt -c aes-256-cbc` 然后输入密码解密，如果已经解密可以重新加密。
 
+首次解密可能有路径紊乱，可在解密后首次运行构建命令的时候 --flake参数类似 `--flake "path:$PWD#rawos_amd" ` 的命令，通过`path`明确指定路径，避免nix默认使用/nix/store/xxx-source的未解密的文件导致的紊乱
+
 ### 如果没有密码
 
 nix会自动根据`cat security/_protected/isDecryptedCheckFileLen.txt`判断是否解密，未解密时自动使用 `security/placeholder_files/` 中的占位文件完成系统构建。
@@ -62,7 +64,7 @@ nix会自动根据`cat security/_protected/isDecryptedCheckFileLen.txt`判断是
 - 不影响系统构建和日常使用
 - mihomo配置文件中的订阅地址为占位符
 - 环境变量中的敏感token/key等为占位符
-- pi/opencode等配置为占位符
+- pi等配置为占位符
 - rclone 等文件的配置为占位符
 
 如何自己加密：

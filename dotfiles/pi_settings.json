@@ -5,13 +5,13 @@
   "defaultThinkingLevel": "low",
   "enabledModels": [
     "aihub-ds/deepseek-v4.1-flash",
-    "aihub-gpt/gpt-6.1-terra",
-    "aihub-ds/deepseek-v4.1-flash-1017",
     "aihub-gpt/gpt-6.2-sol",
-    "aihub-gpt/gpt-6.2-astra",
+    "aihub-gpt/gpt-6.3-astra",
     "aihub-claude/claude-opus-5-5",
     "aihub-claude/claude-sonnet-5-5",
-    "aihub-claude/claude-fable-5-2"
+    "aihub-claude/claude-fable-5-2",
+    "hub.linux.do-gpt/gpt-6.2-sol",
+    "hub.linux.do-gpt/gpt-6.3-astra"
   ],
   "packages": [
     "npm:@joyanhui/pi-ext-bar-cursor",

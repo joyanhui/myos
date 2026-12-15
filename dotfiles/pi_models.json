@@ -78,8 +78,8 @@
       "api": "openai-completions",
       "models": [
         {
-          "id": "gpt-6.2-astra",
-          "name": "GPT-6.2 Astra",
+          "id": "gpt-6.3-astra",
+          "name": "GPT-6.3 Astra",
           "reasoning": true,
           "input": [
             "text",
@@ -100,26 +100,6 @@
         {
           "id": "gpt-6.2-sol",
           "name": "GPT-6.2 Sol",
-          "reasoning": true,
-          "input": [
-            "text",
-            "image"
-          ],
-          "contextWindow": 272000,
-          "maxTokens": 272000,
-          "thinkingLevelMap": {
-            "off": "none",
-            "minimal": null,
-            "low": "low",
-            "medium": "medium",
-            "high": "high",
-            "xhigh": "xhigh",
-            "max": "max"
-          }
-        },
-        {
-          "id": "gpt-6.1-terra",
-          "name": "GPT-6.1 Terra",
           "reasoning": true,
           "input": [
             "text",
@@ -229,6 +209,53 @@
           ],
           "contextWindow": 1048576,
           "maxTokens": 1048576
+        }
+      ]
+    },
+    "hub.linux.do-gpt": {
+      "name": "Hub.linux.do GPT",
+      "baseUrl": "https://hub.linux.do/v1",
+      "api": "openai-completions",
+      "models": [
+        {
+          "id": "gpt-6.2-sol",
+          "name": "GPT-6.2 Sol",
+          "reasoning": true,
+          "input": [
+            "text",
+            "image"
+          ],
+          "contextWindow": 272000,
+          "maxTokens": 272000,
+          "thinkingLevelMap": {
+            "off": "none",
+            "minimal": null,
+            "low": "low",
+            "medium": "medium",
+            "high": "high",
+            "xhigh": "xhigh",
+            "max": "max"
+          }
+        },
+        {
+          "id": "gpt-6.3-astra",
+          "name": "GPT-6.3 Astra",
+          "reasoning": true,
+          "input": [
+            "text",
+            "image"
+          ],
+          "contextWindow": 272000,
+          "maxTokens": 272000,
+          "thinkingLevelMap": {
+            "off": "none",
+            "minimal": null,
+            "low": "low",
+            "medium": "medium",
+            "high": "high",
+            "xhigh": "xhigh",
+            "max": "max"
+          }
         }
       ]
     },
