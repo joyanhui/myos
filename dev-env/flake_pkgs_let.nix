@@ -21,7 +21,7 @@ let
     - jsPackages：nodejs + bun + typescript + tsserver + prettierd（前端）
     - languagePackages：系统级语言运行时、LSP、格式化器与常用开发工具
     - cloudflarePackages：wrangler（Cloudflare Workers）
-    - playwrightPackages / playwrightLibPath：google-chrome 及运行库路径
+    - playwrightPackages / playwrightLibPath：chromium 及运行库路径
     - rustPackages：rustup + LLVM + 编译链接工具；env 含 RUSTFLAGS / sccache 等
       - cargo 子命令不在此处引入，统一由 rustup 管理，首次使用执行：
           rustup default stable
@@ -162,7 +162,7 @@ let
   playwrightLibPath = pkgs.lib.makeLibraryPath (
     pick pkgs "nspr|nss|cups|expat|libxcb|libXcomposite|libXdamage|libgbm|systemd|alsa-lib"
   );
-  playwrightPackages = pkgList "google-chrome";
+  playwrightPackages = pkgList "chromium";
   rustPackages = rec {
     libPath = pkgs.lib.makeLibraryPath (pkgList "openssl|curl|zlib|stdenv.cc.cc.lib");
     serverLibPath = pkgs.lib.makeLibraryPath (pkgList "openssl|sqlite|zlib|libffi");

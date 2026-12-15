@@ -258,7 +258,7 @@ SOFTWARE = {
         Package("zig", "Zig 工具链", "scoop", ("zig",)),
     ),
     "常用软件": (
-        Package("Chrome", "googlechrome", "scoop", ("googlechrome",)),
+        Package("Chromium", "chromium", "scoop", ("chromium",), extra_bucket="extras"),
         Package("Obsidian", "obsidian", "scoop", ("obsidian",)),
         Package("QQ NT", "qq-nt", "scoop", ("qq-nt",)),
         Package("Telegram", "telegram", "scoop", ("telegram",)),

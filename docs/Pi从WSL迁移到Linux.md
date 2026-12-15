@@ -36,7 +36,7 @@ qemu-nbd（可读写挂载）
 
 必须复制：
 
-- `~/.pi/agent/`（对应仓库 `modules/ai/cfg_pi/`）下的全部内容：配置文件 auth.json / settings.json / mcp.json / models.json / trust.json / web-search.json / context.md / settings.json.bak，会话记忆 `sessions/`（135M），运行时数据 `models-store.json`、`pi-subagents-state/`、`missions/`、`web-search-cache/`、`crashes.json`、`run-history.jsonl`、`pi-chrome-devtools.json`、`agents/.glla-subagent-sync.json`；`npm/` 是 pi 运行时 node_modules（938M，体积大头，网络好可跳过让 pi 重装）；`SYSTEM.md` 是软链可跳过。
+- `~/.pi/agent/`（对应仓库 `modules/ai/cfg_pi/`）下的全部内容：配置文件 auth.json / settings.json / mcp.json / models.json / trust.json / web-search.json / context.md / settings.json.bak，会话记忆 `sessions/`（135M），运行时数据 `models-store.json`、`pi-subagents-state/`、`missions/`、`web-search-cache/`、`crashes.json`、`run-history.jsonl`、`agents/.glla-subagent-sync.json`；`npm/` 是 pi 运行时 node_modules（938M，体积大头，网络好可跳过让 pi 重装）；`SYSTEM.md` 是软链可跳过。
 - `~/.pi/web-search-cache/`（真实目录，不在 agent 软链内）。
 - `~/.local/share/cortexkit/magic-context/`（整个目录，pi 的记忆库 context.db，与 opencode 共用，约 201M，包含 context.db / context.db-wal / context.db-shm / project-identities / pi-served-array-digests / models 等）。
 - `~/.config/cortexkit/magic-context.jsonc`。

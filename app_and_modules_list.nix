@@ -78,7 +78,9 @@ assert lib.assertMsg (unknownTags == [ ])
         ++ importIf (hasTag "common") ./modules/services/openssh.nix
         ++ importIf (hasTag "common") ./modules/services/cron.nix
         ++ importIf (hasTag "common" || hasTag "standaloneLinux") (homeModule ./modules/term/shell_bash.nix)
-        ++ importIf (hasTag "common" || hasTag "standaloneLinux") (homeModule ./modules/term/shell_brush.nix)
+        ++ importIf (hasTag "common" || hasTag "standaloneLinux") (
+          homeModule ./modules/term/shell_brush.nix
+        )
         ++ importIf (hasTag "common" || hasTag "standaloneLinux") (
           homeModule ./modules/term/shell_tmux_zellij.nix
         )
@@ -181,11 +183,10 @@ assert lib.assertMsg (unknownTags == [ ])
           homeModule ./modules/apps/graphics_openscad.nix
         )
         ++ importIf (hasTag "gui" || hasTag "standaloneLinux") (homeModule ./modules/apps/browser/brave.nix)
-        #++ importIf (hasTag "dailyPC") ./modules/apps/browser/chromium.nix
-        #++ importIf (hasTag "dev") ./modules/apps/browser/firefox.nix
-        ++ importIf (hasTag "gui" || hasTag "standaloneLinux") (
-          homeModule ./modules/apps/browser/google_chrome.nix
+        ++ importIf (hasTag "gui" || hasTag "standaloneLinux" || hasTag "dailyPC") (
+          homeModule ./modules/apps/browser/chromium.nix
         )
+        #++ importIf (hasTag "dev") ./modules/apps/browser/firefox.nix
         ++ importIf (hasTag "gui" || hasTag "standaloneLinux") (
           homeModule ./modules/apps/office_obsidian.nix
         )

@@ -1,4 +1,9 @@
-{ lib, inputs, global_settings, ... }:
+{
+  lib,
+  inputs,
+  global_settings,
+  ...
+}:
 let
   nixpkgsConfig = {
     allowUnfree = true;
@@ -12,11 +17,13 @@ in
     "flakes"
   ];
   nix.settings.substituters = lib.mkForce [
-    "https://mirror.sjtu.edu.cn/nix-channels/store"
-    "https://mirrors.ustc.edu.cn/nix-channels/store"
-    "https://mirrors.tuna.tsinghua.edu.cn/nix-channels/store"
-    "https://cache.nixos.org"
+    "https://mirror.sjtu.edu.cn/nix-channels/store?priority=10"
+    "https://mirrors.ustc.edu.cn/nix-channels/store?priority=20"
+    "https://mirrors.tuna.tsinghua.edu.cn/nix-channels/store?priority=30"
+    "https://cache.nixos.org?priority=40"
   ];
+  nix.settings.fallback = true;
+
   nixpkgs.config = nixpkgsConfig;
   nixpkgs.overlays = [
     (

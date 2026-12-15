@@ -25,7 +25,6 @@ cfg_pi/**/*.log
 cfg_pi/**/*.sqlite*
 cfg_pi/mcp-cache.json
 cfg_pi/mcp-onboarding.json
-cfg_pi/pi-chrome-devtools.json
 cfg_pi/run-history.jsonl
 cfg_pi/crashes.json
 # 运行时自动生成的文件（真值在 security，勿入库）

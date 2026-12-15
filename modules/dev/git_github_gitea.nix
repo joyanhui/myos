@@ -41,8 +41,9 @@
         git-lfs
         act
         gitui
-        lazygit
         subversion
+        lazygit
+        ziggity
         /*
           export OWNER="joyanhui"
           export REPOSITORY="acme.sh"

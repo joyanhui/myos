@@ -41,6 +41,10 @@ AI: Read/reference this file, NEVER edit it (suggest only). Other files are edit
 
 ## WSL 约束
 
-- 必须设置 `wsl.wslConf.network.generateResolvConf = false`，由 NixOS 管理 `/etc/resolv.conf`。
-- 必须设置 `wsl.interop.register = true`，避免 binfmt 影响 `.exe` 执行。
+- 必须设置 `wsl.wslConf.network.generateResolvConf = false`， `wsl.interop.register = true`
 - 必须保留 WSLg 硬件 GPU 加速。
+
+## 注意
+
+- 除非用户明确要求或者是文件丢失，否则不得检查git，不得运行任何git命令。
+- 除非用户明确要求，否则不得给任何软件打patch，不得重新封装软件包。如果确定需要这么做，请先询问用户
