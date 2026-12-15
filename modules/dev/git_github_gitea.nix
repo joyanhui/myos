@@ -41,6 +41,7 @@
         git-lfs
         act
         gitui
+        lazygit
         subversion
         /*
           export OWNER="joyanhui"

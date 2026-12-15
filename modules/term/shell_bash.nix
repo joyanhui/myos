@@ -27,9 +27,6 @@ in
           historySize = 10000;
           historyFileSize = 10000;
           initExtra = ''
-            unset __HM_SESS_VARS_SOURCED
-            [ -f ~/.profile ] && . ~/.profile
-
             export GRC_ALIASES=true
             source ${pkgs.grc}/etc/profile.d/grc.sh
           '';

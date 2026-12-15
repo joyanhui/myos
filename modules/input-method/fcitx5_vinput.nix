@@ -6,12 +6,12 @@
   ...
 }:
 let
-  vinput = inputs.fcitx5-vinput.packages.${pkgs.stdenv.hostPlatform.system}.default;
+  vinput = inputs.fcitx5-vinput.packages.${pkgs.stdenv.hostPlatform.system}.fcitx5-vinput;
 
   homeConfig = {
     systemd.user.packages = [ vinput ];
-    xdg.dataFile."dbus-1/services/org.fcitx.Vinput.service".source =
-      "${vinput}/share/dbus-1/services/org.fcitx.Vinput.service";
+    xdg.dataFile."dbus-1/services/org.vinput.Daemon.service".source =
+      "${vinput}/share/dbus-1/services/org.vinput.Daemon.service";
   };
 in
 {

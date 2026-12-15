@@ -50,7 +50,6 @@ in
   security.sudo.wheelNeedsPassword = false;
 
   programs.zsh.enable = lib.mkForce false;
-  programs.fish.enable = true;
   programs.git.enable = true;
   system.stateVersion = global_settings.stateVersion;
 
@@ -79,7 +78,6 @@ in
     e2fsprogs
     kmod
     git
-    fish
     networkmanager
     helix
     neovim

@@ -1,6 +1,5 @@
 {
   username,
-  lib,
   ...
 }:
 let
@@ -32,11 +31,5 @@ let
   };
 in
 {
-  home-manager.users.${username} = {
-    home.sessionVariables = sessionVars;
-
-    xdg.configFile."fish/conf.d/95-sensitive-env.fish".text = lib.concatStringsSep "\n" (
-      lib.mapAttrsToList (name: value: "set -gx ${name} \"${toString value}\"") sessionVars
-    );
-  };
+  home-manager.users.${username}.home.sessionVariables = sessionVars;
 }

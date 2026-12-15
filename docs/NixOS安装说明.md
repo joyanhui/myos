@@ -1,16 +1,16 @@
-nixos install 
-
+nixos install
 
 ## disk and sub vol
+
 lsblk
-nvme0n1       259:0    0 465.8G  0 disk 
-├─nvme0n1p1   259:1    0   1.7G  0 part 
-├─nvme0n1p2   259:2    0    32M  0 part 
-├─nvme0n1p3   259:3    0   300M  0 part 
-├─nvme0n1p4   259:4    0   100G  0 part 
-└─nvme0n1p5   259:5    0 363.7G  0 part
+nvme0n1 259:0 0 465.8G 0 disk
+├─nvme0n1p1 259:1 0 1.7G 0 part
+├─nvme0n1p2 259:2 0 32M 0 part
+├─nvme0n1p3 259:3 0 300M 0 part
+├─nvme0n1p4 259:4 0 100G 0 part
+└─nvme0n1p5 259:5 0 363.7G 0 part
 nix-shell -p btrfs-progs
-sudo mkfs.fat -F 32 /dev/nvme0n1p3   # 
+sudo mkfs.fat -F 32 /dev/nvme0n1p3 #
 
 sudo mkfs.btrfs -f -L NIXOS /dev/nvme0n1p5
 
@@ -29,8 +29,10 @@ sudo mkdir /mnt/boot
 sudo mount /dev/nvme0n1p3 /mnt/boot
 
 ## install
+
 sudo nixos-generate-config --root /mnt
 sudo nano /mnt/etc/nixos/configuration.nix # add line and del gnome
+
 ```nix
 
   boot = {
@@ -62,9 +64,11 @@ sudo nano /mnt/etc/nixos/configuration.nix # add line and del gnome
   };
   environment.gnome.excludePackages = with pkgs; [ gnome-tour gnome-user-docs ];
 nix.settings.experimental-features = [ "nix-command" "flakes" ];
-environment.systemPackages = with pkgs; [ git vim helix wget fish ntfs3g mihomo];
+environment.systemPackages = with pkgs; [ git vim brush helix wget ntfs3g mihomo];
 ```
-sudo nano /mnt/etc/nixos/hardware-configuration.nix 
+
+sudo nano /mnt/etc/nixos/hardware-configuration.nix
+
 ```nix
 
   fileSystems."/" = {
@@ -93,14 +97,16 @@ sudo nano /mnt/etc/nixos/hardware-configuration.nix
 
   swapDevices = [ ];
 ```
+
 cd /mnt
 
-sudo nixos-install  --option substituters https://mirrors.sjtug.sjtu.edu.cn/nix-channels/store/
+sudo nixos-install --option substituters https://mirrors.sjtug.sjtu.edu.cn/nix-channels/store/
 
 ## add user
+
 cd /mnt
 
-sudo nixos-enter 
+sudo nixos-enter
 
 useradd -m nixos
 passwd y
@@ -109,9 +115,7 @@ usermod -aG wheel nixos
 cp -r /run/media/nixos/NTFS128G/myws/ /mnt/home/nixos/
 chown -R nixos:wheel /home/nixos/myws
 
-
 export proxy="http://192.168.1.110:7890" # phone or other pc with clash/mihomo
 export http_proxy=$proxy && export https_proxy=$proxy && export ftp_proxy=$proxy && export no_proxy="localhost, 127.0.0.1, ::1"
-
 
 sudo nixos-rebuild switch --flake ~/myws/myos#rawos_amd --option substituters https://cache.nixos.org

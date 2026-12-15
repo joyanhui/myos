@@ -36,7 +36,6 @@ SSH_OPTS = [
 ]
 HEALTH_LANGUAGES = [
     "bash",
-    "fish",
     "python",
     "javascript",
     "typescript",

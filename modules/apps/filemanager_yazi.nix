@@ -12,7 +12,6 @@ in
       programs.yazi = {
         enable = true;
 
-        enableFishIntegration = true;
         enableBashIntegration = true;
 
         extraPackages = with pkgs; [

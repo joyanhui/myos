@@ -99,31 +99,6 @@ let
     ];
   }
   // extraEnvVars;
-  pathPrefixDirs = envVars.PATH;
-  fishPathBlock = ''
-    set -l _npm_dirs ${lib.concatMapStringsSep " " (d: ''"${d}"'') pathPrefixDirs}
-    for _d in $_npm_dirs
-        if not contains -- $_d $PATH
-            set -gx PATH $_d $PATH
-        end
-    end
-  '';
-  fishEnvFile = lib.concatStringsSep "\n" (
-    lib.mapAttrsToList (
-      name: value:
-      if name == "DISPLAY" then
-        ''
-          set -l _xw_display (ps -C Xwayland -o args= 2>/dev/null | string match -r ':\d+' | head -1)
-          if test -n "$_xw_display"
-              set -gx DISPLAY "$_xw_display"
-          else
-              set -gx DISPLAY ":0"
-          end''
-      else
-        "set -gx ${name} \"${toString value}\""
-    ) (lib.removeAttrs envVars [ "PATH" ])
-    ++ [ fishPathBlock ]
-  );
 in
 {
   options.envManager.extraVars = lib.mkOption {
@@ -143,8 +118,6 @@ in
     home-manager.users.${username} = {
       home.sessionVariables = lib.removeAttrs envVars [ "PATH" ];
       home.sessionPath = envVars.PATH;
-
-      xdg.configFile."fish/conf.d/90-env.fish".text = fishEnvFile;
 
       xdg.configFile."environment.d/20-session-vars.conf".text = lib.concatStringsSep "\n" (
         lib.mapAttrsToList (name: value: "${name}=${toString value}") (lib.removeAttrs envVars [ "PATH" ])
