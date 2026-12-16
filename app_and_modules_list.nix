@@ -152,6 +152,9 @@ assert lib.assertMsg (unknownTags == [ ])
         ++ importIf (hasTag "editor" || hasTag "standaloneLinux") ./modules/dev/dev_editor_extras.nix
 
         ++ importIf (hasTag "editor" || hasTag "standaloneLinux") (homeModule ./modules/dev/ide_helix.nix)
+        ++ importIf (hasTag "editor" || hasTag "standaloneLinux") (
+          homeModule ./modules/dev/ide_helix_nightly.nix
+        )
         ++ importIf (hasTag "editor" || hasTag "standaloneLinux") (homeModule ./modules/dev/ide_nvim.nix)
         # ++ importIf (hasTag "editor" && !hasTag "wsl") ./modules/dev/ide_antigravity.nix
         ++ importIf (hasTag "gui" || hasTag "standaloneLinux") (homeModule ./modules/dev/ide_thonny.nix)
@@ -203,6 +206,7 @@ assert lib.assertMsg (unknownTags == [ ])
         ++ importIf (hasTag "gui" || hasTag "standaloneLinux") (homeModule ./modules/apps/im/wechat.nix)
         ++ importIf (hasTag "dailyPC") (homeModule ./modules/apps/im/wechat_devtools.nix)
         ## ++ importIf (hasTag "dailyPC") ./modules/apps/android_mobile_connect.nix
+        ++ importIf (hasTag "dailyPC") ./modules/apps/android_mobile_connect.nix
         ++ importIf (hasTag "dailyPC") ./modules/apps/compat_wine_bottles.nix
         ++ importIf (hasTag "gui") ./modules/apps/download_motrix_rayburst.nix
         ++ importIf (hasTag "gui" || hasTag "standaloneLinux") (homeModule ./modules/apps/mpv_imv.nix)

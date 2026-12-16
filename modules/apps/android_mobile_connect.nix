@@ -11,6 +11,8 @@ let
   '';
 in
 {
+  environment.systemPackages = [ pkgs.android-tools ];
+
   programs.kdeconnect = {
     enable = true;
     package = pkgs.kdePackages.kdeconnect-kde;
@@ -25,7 +27,6 @@ in
       home.packages = with pkgs; [
         qtscrcpy
         scrcpy
-        android-tools
         myPyScrcpy
       ];
 

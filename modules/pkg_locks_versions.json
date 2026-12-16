@@ -14,6 +14,18 @@
         }
       }
     },
+    "helix-nightly": {
+      "version": "nightly",
+      "version_check": {
+        "type": "manual"
+      },
+      "sources": {
+        "src": {
+          "url": "https://github.com/zydou/helix/releases/download/nightly/helix-x86_64-unknown-linux-gnu.tar.xz",
+          "hash": "sha256-uXsT9A6K3e0LXk2bRtbn7zEvaH1E/MLpUHOxRLUDY3s="
+        }
+      }
+    },
     "lceda-pro": {
       "version": "4.1.105",
       "version_check": {

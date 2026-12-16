@@ -125,8 +125,8 @@ in
                 "g"
                 "l"
               ];
-              run = "shell --block -- gitui";
-              desc = "GitUI";
+              run = "shell --block -- lazygit";
+              desc = "Lazygit";
             }
             {
               on = [

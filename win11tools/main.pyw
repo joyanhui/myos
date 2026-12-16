@@ -236,7 +236,7 @@ SOFTWARE = {
         Package("noctty", "AmanThanvi.noctty", "winget", ("AmanThanvi.noctty",)),
         Package("7-Zip", "7zip.7zip", "winget", ("7zip.7zip",)),
         Package("Git", "Git.Git", "winget", ("Git.Git",)),
-        Package("GitUI", "Git 终端界面", "scoop", ("gitui",)),
+        Package("Lazygit", "Git 终端界面", "scoop", ("lazygit",)),
         Package(ALTSNAP_TITLE, "AltSnap.AltSnap", "winget", ("AltSnap.AltSnap",), panel="altsnap"),
         Package("Rime 小狼毫", "Rime.Weasel 中州韵输入法", "winget", (RIME_WINGET_ID,), panel="rime"),
     ),
