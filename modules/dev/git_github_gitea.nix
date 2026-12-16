@@ -1,8 +1,27 @@
 {
+  lib,
   pkgs,
   username,
   ...
 }:
+let
+  yaziKey = ";";
+  lazygitHelp = pkgs.writeShellScriptBin "lazygit-help" ''
+    cat <<'EOF'
+    Lazygit 常用快捷键
+
+    ${yaziKey}      打开 Yazi
+    ?      查看当前面板的快捷键
+    Tab    切换面板
+    /      搜索当前面板
+    Space  暂存或取消暂存选中的文件或代码块
+    c      提交（文件面板）
+    p      拉取
+    P      推送
+    q      退出
+    EOF
+  '';
+in
 {
   home-manager = {
     users.${username} = {
@@ -34,6 +53,18 @@
           };
         };
       };
+      programs.lazygit = {
+        enable = true;
+        settings.customCommands = [
+          {
+            key = yaziKey;
+            context = "global";
+            command = lib.getExe pkgs.yazi;
+            description = "Open Yazi";
+            output = "terminal";
+          }
+        ];
+      };
       home.packages = with pkgs; [
         gh
         git-crypt
@@ -41,8 +72,8 @@
         git-lfs
         act
         gitui
+        lazygitHelp
         subversion
-        lazygit
         ziggity
         /*
           export OWNER="joyanhui"

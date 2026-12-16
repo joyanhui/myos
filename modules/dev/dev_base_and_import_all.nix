@@ -29,6 +29,8 @@ let
       docsPackages.all
       golangPackages.packages
       zigPackages
+      nimPackages
+      odinPackages
       pythonPackages.packages
       flutterPackages
     ]

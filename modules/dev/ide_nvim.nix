@@ -6,10 +6,11 @@
 }:
 let
   readme = ''
-    单文件init  要求 neovim 0.12
+        单文件init 
 
-    借鉴 ： https://github.com/onjin/nvim
+    nvim_init_helix_like.lua 是兼容 helix的快捷键
 
+    nvim_init_classic 经典配置方法
   '';
 in
 {
@@ -23,13 +24,15 @@ in
         ];
 
         xdg.configFile."nvim/init.lua".source =
-          config.lib.file.mkOutOfStoreSymlink "${global_settings.repoDir}/dotfiles/nvim_init_helix_like.lua";
+          config.lib.file.mkOutOfStoreSymlink "${global_settings.repoDir}/dotfiles/nvim_lazyvim_like_CompatibleWin.lua";
 
-        xdg.configFile."nvim/nvim_init_classic.lua".source =
-          config.lib.file.mkOutOfStoreSymlink "${global_settings.repoDir}/dotfiles/nvim_init_helix_like.lua";
-        xdg.configFile."nvim/nvim_init_zero_plus.lua".source =
-          config.lib.file.mkOutOfStoreSymlink "${global_settings.repoDir}/dotfiles/nvim_init_helix_like.lua";
-        xdg.configFile."nvim/nvim_init_helix_like.lua".source =
+        xdg.configFile."nvim/init_lazyvim_like_CompatibleWin.lua".source =
+          config.lib.file.mkOutOfStoreSymlink "${global_settings.repoDir}/dotfiles/nvim_lazyvim_like_CompatibleWin.lua";
+        xdg.configFile."nvim/init_classic.lua".source =
+          config.lib.file.mkOutOfStoreSymlink "${global_settings.repoDir}/dotfiles/nvim_init_classic.lua";
+        xdg.configFile."nvim/init_zero_plus.lua".source =
+          config.lib.file.mkOutOfStoreSymlink "${global_settings.repoDir}/dotfiles/nvim_init_zero_plus.lua";
+        xdg.configFile."nvim/init_helix_like.lua".source =
           config.lib.file.mkOutOfStoreSymlink "${global_settings.repoDir}/dotfiles/nvim_init_helix_like.lua";
 
         xdg.configFile."nvim/nix.readme.md".text = readme;

@@ -17,9 +17,7 @@
     "npm:@joyanhui/pi-ext-bar-cursor",
     "npm:@narumitw/pi-goal",
     "npm:@narumitw/pi-btw",
-    "npm:pi-web-access",
-    "../../myws/pi-extension/pi-ext-float-term",
-    "../../myws/pi-extension/pi-ext-git-changes"
+    "npm:pi-web-access"
   ],
   "defaultTools": [
     "+codemode"
@@ -27,7 +25,7 @@
   "extensionChangelogVersions": {
     "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.48.0",
     "{\"source\":\"npm:pi-subagents\",\"scope\":\"user\"}": "0.90.0",
-    "{\"source\":\"npm:@narumitw/pi-goal\",\"scope\":\"user\"}": "0.58.1",
+    "{\"source\":\"npm:@narumitw/pi-goal\",\"scope\":\"user\"}": "0.58.2",
     "{\"source\":\"npm:@narumitw/pi-btw\",\"scope\":\"user\"}": "0.67.2"
   },
   "quietStartup": true,

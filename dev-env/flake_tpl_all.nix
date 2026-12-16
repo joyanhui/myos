@@ -1,5 +1,5 @@
 {
-  description = "<项目名> —— 全量开发编译环境（Rust / Tauri / Flutter / Android / ESP32 / Bun / Go / Zig / Python / Hugo / Ruby / CF）";
+  description = "<项目名> —— 全量开发编译环境（Rust / Tauri / Flutter / Android / ESP32 / Bun / Go / Zig / Nim / Odin / Python / Hugo / Ruby / CF）";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
@@ -21,6 +21,8 @@
         docsPackages
         golangPackages
         zigPackages
+        nimPackages
+        odinPackages
         pythonPackages
         flutterPackages
         android
@@ -38,6 +40,8 @@
           ++ docsPackages.all
           ++ golangPackages.packages
           ++ zigPackages
+          ++ nimPackages
+          ++ odinPackages
           ++ pythonPackages.packages
           ++ flutterPackages
           ++ android.packages;

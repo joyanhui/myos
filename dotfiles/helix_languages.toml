@@ -61,4 +61,30 @@ name = "json5"
 file-types = ["json5"]
 auto-format = true
 formatter = { command = "prettier", args = ["--parser", "json5", "--print-width", "180"] }
-language-servers = ["vscode-json-language-server"]
+language-servers = []
+
+[[language]]
+name = "rust"
+language-servers = ["rust-analyzer"]
+
+[[language]]
+name = "go"
+language-servers = ["gopls", "golangci-lint-lsp"]
+
+[[language]]
+name = "zig"
+language-servers = ["zls"]
+
+[language-server.nimlangserver]
+command = "nimlangserver"
+
+[language-server.ols]
+command = "ols"
+
+[[language]]
+name = "nim"
+language-servers = ["nimlangserver"]
+
+[[language]]
+name = "odin"
+language-servers = ["ols"]

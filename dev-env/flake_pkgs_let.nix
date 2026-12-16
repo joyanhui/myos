@@ -32,7 +32,10 @@ let
     - espPackages：ESP32 工具（espflash / esptool / espup / ldproxy 等）+ esp-idf 动态库与 python 依赖 + pip 国内镜像
     - docsPackages：文档工具 all = hugo + jekyll + mdbook
     - golangPackages：go + gopls + delve；env 含 GOPROXY 国内镜像
-    - zigPackages：zig + zls
+    - zigPackages：zig + zls + zigdoc
+    - nimPackages：nim + nimble + nimlangserver + nph
+    - odinPackages：odin + ols（含 odinfmt）
+    - ch32Packages：CH32 Zig 编译、ELF 检查、WCH-Link 烧录、OpenOCD/GDB 与串口、SDI Print
     - pythonPackages：python314 + uv / ruff / pyright 等
     - flutterPackages：flutter（Android 构建依赖 android 组）
     - android：Android SDK / NDK + jdk17；env 含 ANDROID_HOME / JAVA_HOME 等
@@ -64,7 +67,7 @@ let
     utils = pkgList "git|nushell|hivemind|tree|ripgrep|jq|file|bc|lsof|dconf|coreutils-full";
     net = pkgList "curl|wget|buf";
     archive = pkgList "unzip|zip|xz|zstd|p7zip|upx";
-    dev = pkgList "shellcheck|shfmt|taplo|pkg-config|perl|dpkg|protobuf";
+    dev = pkgList "shellcheck|shfmt|taplo|pkg-config|perl|dpkg|protobuf|bash-language-server|marksman";
     build = pkgList "gcc|gnumake|cmake|ninja|binutils|patchelf";
     libs = pkgList "openssl|openssl.dev|sqlite|zlib|zlib.dev";
     all = utils ++ net ++ archive ++ dev ++ build ++ libs;
@@ -245,6 +248,94 @@ let
   };
 
   zigPackages = pkgList "zig_0_17|zls|zigdoc";
+  nimPackages = pkgList "nim|nimble|nimlangserver|nph";
+  odinPackages = pkgList "odin|ols";
+  wchOpenocd = pkgs.stdenv.mkDerivation {
+    pname = "wch-openocd";
+    version = "0.11.0-unstable-2024-11-26";
+    src = pkgs.fetchurl {
+      url = "https://codeload.github.com/cjacker/wch-openocd/tar.gz/2b6802dde74a9560bdfb6eeecb6aff8a13cf8139";
+      name = "wch-openocd-2b6802d.tar.gz";
+      hash = "sha256-+u1bKDSA8uKsGqaBlLVHp8KbLncPTT5u7M2pnPlTYPA=";
+    };
+    jimtcl = pkgs.fetchurl {
+      url = "https://codeload.github.com/msteveb/jimtcl/tar.gz/refs/tags/0.82";
+      name = "jimtcl-0.82.tar.gz";
+      hash = "sha256-6K+Sm4FeTTDlT/EWsrkz5WwAoCuREFKdGlhmCyRprqc=";
+    };
+    nativeBuildInputs = pkgList "autoconf|automake|libtool|pkg-config|tcl|texinfo";
+    buildInputs = pkgList "libusb1";
+    postPatch = ''
+      rm -rf jimtcl
+      mkdir jimtcl
+      tar -xzf "$jimtcl" --strip-components=1 -C jimtcl
+      substituteInPlace configure.ac \
+        --replace-fail jimtcl/configure.ac jimtcl/configure \
+        --replace-fail --disable-install-jim "--disable-install-jim --disable-ssl"
+      mkdir -p build-aux
+      cp jimtcl/autosetup/autosetup-config.guess build-aux/config.guess
+      cp jimtcl/autosetup/autosetup-config.sub build-aux/config.sub
+      patchShebangs jimtcl
+    '';
+    preConfigure = ''
+      autoreconf --force --install --no-recursive
+      patchShebangs build-aux jimtcl
+    '';
+    configureFlags = [
+      "--program-prefix=wch-"
+      "--enable-wlinke"
+      "--disable-ch347"
+      "--disable-ftdi"
+      "--disable-ft232r"
+      "--disable-linuxgpiod"
+      "--disable-jlink"
+      "--disable-internal-libjaylink"
+      "--disable-werror"
+      "--without-capstone"
+    ];
+    env.NIX_CFLAGS_COMPILE = "-std=gnu17";
+    strictDeps = true;
+    enableParallelBuilding = true;
+    doInstallCheck = true;
+    installCheckPhase = ''
+      "$out/bin/wch-openocd" --version
+      "$out/bin/wch-openocd" -f target/wch-riscv.cfg -c shutdown
+    '';
+    meta = {
+      description = "WCH OpenOCD with WCH-Link and QingKe RISC-V support";
+      homepage = "https://github.com/cjacker/wch-openocd";
+      license = pkgs.lib.licenses.gpl2Plus;
+      mainProgram = "wch-openocd";
+      platforms = pkgs.lib.platforms.linux;
+    };
+  };
+
+  ch32GdbSvd =
+    let
+      plugin = pkgs.fetchzip {
+        url = "https://codeload.github.com/Flameeyes/PyCortexMDebug/tar.gz/a13a11fbba6de5e75ef86b276d520aba40197dda";
+        extension = "tar.gz";
+        hash = "sha256-CvilX9+DXBbxJi4brXMvtKNYw0M7gxULXwvDd8opbwQ=";
+      };
+      svd = pkgs.fetchurl {
+        url = "https://raw.githubusercontent.com/ch32-rs/ch32-rs/110527ef5fcfaea7bfee1014d58b5c7d9a4cef75/svd/vendor/CH32V203xx.svd";
+        hash = "sha256-qhh0RPkk8o1Z6JhWP/vW52tsO/0tNt2db+T6w4EkXno=";
+      };
+    in
+    pkgs.writeShellScriptBin "gdb-svd" ''
+      exec ${pkgs.lib.getExe pkgs.gdb} \
+        -iex "python import sys; sys.path.insert(0, '${plugin}'); from cmdebug.svd_gdb import LoadSVD; LoadSVD()" \
+        -iex "svd_load ${svd}" "$@"
+    '';
+
+  ch32Packages =
+    zigPackages
+    ++ pkgList "gdb|wlink|tio"
+    ++ [
+      (pkgs.lib.getBin pkgs.llvmPackages.llvm)
+      wchOpenocd
+      ch32GdbSvd
+    ];
 
   pythonPackages = {
     packages = [
@@ -300,6 +391,9 @@ in
     docsPackages
     golangPackages
     zigPackages
+    nimPackages
+    odinPackages
+    ch32Packages
     pythonPackages
     flutterPackages
     android
