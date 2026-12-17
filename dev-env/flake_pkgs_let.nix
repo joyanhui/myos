@@ -35,7 +35,7 @@ let
     - zigPackages：zig + zls + zigdoc
     - nimPackages：nim + nimble + nimlangserver + nph
     - odinPackages：odin + ols（含 odinfmt）
-    - ch32Packages：CH32 Zig 编译、ELF 检查、WCH-Link 烧录、OpenOCD/GDB 与串口、SDI Print
+    - ch32Packages：CH32 工具（LLVM、WCH-Link 烧录、OpenOCD/GDB 与串口、SDI Print）；Zig 由 zigPackages 提供
     - pythonPackages：python314 + uv / ruff / pyright 等
     - flutterPackages：flutter（Android 构建依赖 android 组）
     - android：Android SDK / NDK + jdk17；env 含 ANDROID_HOME / JAVA_HOME 等
@@ -329,8 +329,7 @@ let
     '';
 
   ch32Packages =
-    zigPackages
-    ++ pkgList "gdb|wlink|tio"
+    pkgList "gdb|wlink|tio"
     ++ [
       (pkgs.lib.getBin pkgs.llvmPackages.llvm)
       wchOpenocd

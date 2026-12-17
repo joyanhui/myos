@@ -49,13 +49,13 @@ in
   };
   security.sudo.wheelNeedsPassword = false;
 
-  programs.zsh.enable = lib.mkForce false;
   programs.git.enable = true;
   system.stateVersion = global_settings.stateVersion;
 
   environment.systemPackages = with pkgs; [
     coreutils
     bash
+    brush
     systemd
     util-linux
     procps

@@ -38,7 +38,7 @@
       "nginx"
       "input"
     ];
-    shell = pkgs.zsh;
+    shell = pkgs.brush;
   };
   nix.settings.allowed-users = [ "${username}" ];
 

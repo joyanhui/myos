@@ -113,7 +113,7 @@ vim.opt.rtp:prepend(lazypath)
 require("lazy").setup({
   spec = {
     { "LazyVim/LazyVim", import = "lazyvim.plugins" },
-    { "neovim/nvim-lspconfig", opts = { servers = servers } },
+    { "neovim/nvim-lspconfig", opts = { servers = servers, inlay_hints = { exclude = { "vue", "nim" } } } },
     { "mason-org/mason.nvim", opts = { PATH = "append", ensure_installed = win and { "prettier" } or {} } },
     { "mason-org/mason-lspconfig.nvim", opts = { ensure_installed = mason } },
     {
