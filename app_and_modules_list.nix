@@ -151,9 +151,6 @@ assert lib.assertMsg (unknownTags == [ ])
 
         ++ importIf (hasTag "editor" || hasTag "standaloneLinux") (homeModule ./modules/dev/ide_fresh.nix)
         ++ importIf (hasTag "editor" || hasTag "standaloneLinux") (homeModule ./modules/dev/ide_helix.nix)
-        ++ importIf (hasTag "editor" || hasTag "standaloneLinux") (
-          homeModule ./modules/dev/ide_helix_nightly.nix
-        )
         ++ importIf (hasTag "editor" || hasTag "standaloneLinux") (homeModule ./modules/dev/ide_nvim.nix)
         # ++ importIf (hasTag "editor" && !hasTag "wsl") ./modules/dev/ide_antigravity.nix
         ++ importIf (hasTag "gui" || hasTag "standaloneLinux") (homeModule ./modules/dev/ide_thonny.nix)

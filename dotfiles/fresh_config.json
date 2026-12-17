@@ -1,1 +1,14 @@
-{}
+{
+  "theme": "builtin://tokyo-night",
+  "locale": "zh-CN",
+  "plugins": {
+    "vi_mode": {
+      "enabled": true,
+      "settings": {
+        "autoStart": true,
+        "arrowKeys": true,
+        "searchWordUnderCursor": true
+      }
+    }
+  }
+}
