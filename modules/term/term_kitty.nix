@@ -48,7 +48,6 @@ let
     background_opacity 0.88
     background ${background}
 
-    cursor_shape beam
     cursor_blink_interval 0.5
 
     map ctrl+d launch --location=hsplit

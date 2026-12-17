@@ -42,7 +42,6 @@ let
     quick-terminal-size = 80%
     quick-terminal-autohide = true
     term = xterm-256color
-    cursor-style = bar
     font-family = "${font.mono}"
     font-size = ${toString font.size.term}
 

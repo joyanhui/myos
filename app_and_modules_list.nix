@@ -82,7 +82,7 @@ assert lib.assertMsg (unknownTags == [ ])
           homeModule ./modules/term/shell_brush.nix
         )
         ++ importIf (hasTag "common" || hasTag "standaloneLinux") (
-          homeModule ./modules/term/shell_tmux_zellij.nix
+          homeModule ./modules/term/tool_tmux_zellij.nix
         )
         ++ importIf (hasTag "common" || hasTag "standaloneLinux") (homeModule ./modules/term/shell_zsh.nix)
         ++ importIf (hasTag "common") (import "${global_settings.secretRelDir}/user_credentials.nix")

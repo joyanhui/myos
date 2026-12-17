@@ -3,8 +3,6 @@
     killall = "killall -v";
     umount = "umount -v";
     lsblk = "lsblk -a --output \"NAME,LABEL,FSTYPE,SIZE,FSUSE%,RO,TYPE,MOUNTPOINTS\"";
-    grep = "grep --color=auto";
-    ls = "ls --color=auto";
     chmod = "chmod -v";
     chown = "chown -v";
     chattr = "chattr -v";
@@ -32,6 +30,8 @@
     # nano = "command -v micro &>/dev/null && micro || nano";
     neofetch = "echo fastfetch && fastfetch";
     # aitools = "bun install -g @google/gemini-cli && bun install -g opencode-ai";
+
+    osrebuild = "sudo nixos-rebuild switch --flake 'path:/home/nixos/myws/#rawos_amd_tb14p' --option substituters https://cache.nixos.org";
 
     cdos = "cd /home/nixos/myws/myos/";
     cdlot = "cd /home/nixos/myws/lot-aio/";
