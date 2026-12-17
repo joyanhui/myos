@@ -1,0 +1,45 @@
+add_newline = false
+format = '$username$hostname$directory$git_branch$bun$nodejs$python$golang$rust$zig$nim$line_break$character'
+
+[username]
+show_always = true
+format = '[$user]($style)'
+
+[hostname]
+ssh_only = false
+format = '@[$hostname]($style) '
+
+[directory]
+home_symbol = "@homeDirectory@"
+truncate_to_repo = false
+truncation_length = 0
+
+[git_branch]
+format = '[git:$branch]($style) '
+
+[bun]
+format = '[bun:$version]($style) '
+
+[nodejs]
+format = '[node:$version]($style) '
+
+[python]
+format = '[python:$version]($style) '
+
+[golang]
+format = '[go:$version]($style) '
+
+[rust]
+format = '[rust:$version]($style) '
+
+[zig]
+detect_files = ['build.zig.zon']
+format = '[zig:$version]($style) '
+
+[nim]
+format = '[nim:$version]($style) '
+
+[character]
+success_symbol = '[>](bold green)'
+error_symbol = '[>](bold red)'
+vimcmd_symbol = '[>](bold green)'
