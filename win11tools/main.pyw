@@ -230,7 +230,7 @@ SOFTWARE = {
         Package("Coreutils", "Microsoft.Coreutils", "winget", ("Microsoft.Coreutils",)),
         Package("Seelen UI", "Seelen.SeelenUI", "winget", ("Seelen.SeelenUI",)),
         Package("DISM++", "ChuyuTeam.DISM++", "winget", ("ChuyuTeam.DISM++",), scoop_alias="dismplusplus"),
-        Package("Nushell", "Nushell.Nushell", "winget", ("Nushell.Nushell",)),
+        Package("Brush", "Bash-compatible shell", "scoop", ("brush",), special="brush_manifest"),
         Package("Helix", "Helix.Helix", "winget", ("Helix.Helix",)),
         Package("Zellij", "Zellij.Zellij", "winget", ("Zellij.Zellij",)),
         Package("noctty", "AmanThanvi.noctty", "winget", ("AmanThanvi.noctty",)),
@@ -295,6 +295,8 @@ def all_packages():
 PKG_INDEX = {pkg.title: pkg for pkg in all_packages()}
 
 DOTFILES = {
+    "brush config.toml": DotFile(r"%APPDATA%\brush\config.toml", r"win11.dotfiles\brush_config.toml"),
+    "brush startup": DotFile(r"%USERPROFILE%\.brushrc", r"win11.dotfiles\brushrc"),
     "noctty config.ghostty": DotFile(r"%LOCALAPPDATA%\noctty\config.ghostty",
                                      r"win11.dotfiles\noctty_config.ghostty"),
     "helix config.toml": DotFile(r"%APPDATA%\helix\config.toml",
@@ -439,6 +441,9 @@ def build_install_cmd(pkg: Package, scoop_dir: str) -> str:
             '$env:SCOOP = "{0}"; '
             "Invoke-RestMethod -Uri https://get.scoop.sh | Invoke-Expression"
         ).format(scoop_dir)
+    if pkg.special == "brush_manifest":
+        manifest = os.path.join(LOCAL_DOTFILES_DIR, "brush.json")
+        return scoop_prefix(scoop_dir, "scoop install '{0}'".format(ps_quote(manifest)))
     body = "scoop install " + " ".join(pkg.names)
     if pkg.extra_bucket:
         body = "scoop bucket add {0}; {1}".format(pkg.extra_bucket, body)

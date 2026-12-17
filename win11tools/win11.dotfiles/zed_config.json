@@ -9,7 +9,7 @@
 {
   "terminal": {
     "shell": {
-      "program": "nu.exe"
+      "program": "brush.exe"
     }
   },
   "project_panel": {

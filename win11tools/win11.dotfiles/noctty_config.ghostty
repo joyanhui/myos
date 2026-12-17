@@ -54,7 +54,7 @@
 background = #0A181A
 background-opacity = 0.88
 background-blur = true
-command = where.exe /q nu.exe & if errorlevel 1 (powershell.exe) else (nu.exe)
+command = where.exe /q brush.exe & if errorlevel 1 (powershell.exe) else (brush.exe)
 cursor-style = bar
 cursor-style-blink = false
 
