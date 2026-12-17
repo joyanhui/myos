@@ -142,7 +142,7 @@ assert lib.assertMsg (unknownTags == [ ])
         ++ importIf (hasTag "gui" || hasTag "standaloneLinux") ./modules/apps/office_pdf.nix
         ++ importIf (hasTag "gui" || hasTag "standaloneLinux") ./modules/apps/office_word_grid_craft.nix
         #++ importIf (hasTag "dailyPC") ./modules/apps/office_wps.nix
-        ++ importIf (hasTag "dailyPC") ./modules/apps/im/qq.nix
+        ++ importIf (hasTag "dailyPC" && !hasTag "rawos_amd_tb14p") ./modules/apps/im/qq.nix
         ++ importIf (hasTag "gui" || hasTag "standaloneLinux") ./modules/apps/im/telegram.nix
         ++ importIf (hasTag "gui" || hasTag "standaloneLinux") ./modules/apps/im/wechat.nix
         ++ importIf (hasTag "dailyPC") ./modules/apps/im/wechat_devtools.nix
