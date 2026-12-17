@@ -1,6 +1,7 @@
 {
   pkgs,
   username,
+  hmStandalone ? false,
   ...
 }:
 let
@@ -103,23 +104,25 @@ let
 
   tmuxHelp = pkgs.writeShellScriptBin "tmux-help" multiplexerHelp;
   zellijHelp = pkgs.writeShellScriptBin "zellij-help" multiplexerHelp;
-in
-{
-  home-manager.users.${username} =
-    { ... }:
-    {
-      home.packages = [
-        pkgs.unstable.zellij
-        tmuxHelp
-        zellijHelp
-      ];
+  homeConfig = {
+    home.packages = [
+      pkgs.unstable.zellij
+      tmuxHelp
+      zellijHelp
+    ];
 
-      programs.tmux = {
-        enable = true;
-        mouse = true;
-        extraConfig = tmuxConfig;
-      };
-
-      xdg.configFile."zellij/config.kdl".text = zellijConfig;
+    programs.tmux = {
+      enable = true;
+      mouse = true;
+      extraConfig = tmuxConfig;
     };
-}
+
+    xdg.configFile."zellij/config.kdl".text = zellijConfig;
+  };
+in
+if hmStandalone then
+  homeConfig
+else
+  {
+    home-manager.users.${username} = homeConfig;
+  }

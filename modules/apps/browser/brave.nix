@@ -1,11 +1,11 @@
 {
   pkgs,
   username,
+  hmStandalone ? false,
   ...
 }:
-{
-  home-manager = {
-    users.${username} = {
+let
+  homeConfig = {
       programs.brave = {
         enable = true;
         package = pkgs.brave-origin;
@@ -38,8 +38,13 @@
         ];
 
       };
-
-    };
   };
-
-}
+in
+if hmStandalone then
+  homeConfig
+else
+  {
+    home-manager = {
+      users.${username} = homeConfig;
+    };
+  }

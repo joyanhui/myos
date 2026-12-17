@@ -1,15 +1,15 @@
 {
+  config,
   pkgs,
   lib,
   global_settings,
   username,
+  hmStandalone ? false,
   ...
 }:
 let
   inherit (import ./shell_common_aliases.nix { inherit global_settings lib; }) commonAliases;
-in
-{
-  home-manager.users.${username} = { config, ... }: {
+  homeConfig = { config, ... }: {
     home.packages = [ pkgs.brush pkgs.starship ];
 
     programs.bash.profileExtra = lib.mkAfter ''
@@ -52,4 +52,10 @@ in
       syntax-highlighting = true
     '';
   };
-}
+in
+if hmStandalone then
+  homeConfig { inherit config; }
+else
+  {
+    home-manager.users.${username} = homeConfig;
+  }

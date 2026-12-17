@@ -1,8 +1,17 @@
 {
   pkgs,
   username,
+  hmStandalone ? false,
   ...
 }:
-{
-  home-manager.users.${username}.home.packages = [ pkgs.freecad ];
-}
+let
+  homeConfig = {
+    home.packages = [ pkgs.freecad ];
+  };
+in
+if hmStandalone then
+  homeConfig
+else
+  {
+    home-manager.users.${username} = homeConfig;
+  }

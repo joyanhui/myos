@@ -1,6 +1,7 @@
 {
   pkgs,
   username,
+  hmStandalone ? false,
   ...
 }:
 let
@@ -30,16 +31,18 @@ let
       wrapProgram $out/bin/obsidian --run '${obsidianPreflight}'
     '';
   };
-in
-{
-  home-manager = {
-    users.${username} =
-      { config, ... }:
-      {
-        home.packages = with pkgs; [
-          obsidian
-          zenity
-        ];
-      };
+  homeConfig = {
+    home.packages = with pkgs; [
+      obsidian
+      zenity
+    ];
   };
-}
+in
+if hmStandalone then
+  homeConfig
+else
+  {
+    home-manager = {
+      users.${username} = homeConfig;
+    };
+  }

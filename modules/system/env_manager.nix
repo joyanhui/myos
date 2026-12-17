@@ -4,6 +4,7 @@
   pkgs,
   username,
   global_settings,
+  hmStandalone ? false,
   ...
 }:
 let
@@ -99,29 +100,33 @@ let
     ];
   }
   // extraEnvVars;
+  homeConfig = {
+    home.sessionVariables = lib.removeAttrs envVars [ "PATH" ];
+    home.sessionPath = envVars.PATH;
+
+    xdg.configFile."environment.d/20-session-vars.conf".text = lib.concatStringsSep "\n" (
+      lib.mapAttrsToList (name: value: "${name}=${toString value}") (lib.removeAttrs envVars [ "PATH" ])
+    );
+  };
 in
-{
-  options.envManager.extraVars = lib.mkOption {
-    type = lib.types.attrsOf lib.types.str;
-    default = { };
-  };
-
-  config = {
-    environment.sessionVariables = lib.removeAttrs envVars [
-      "XMODIFIERS"
-      "XDG_DATA_DIRS"
-      "PATH"
-      "GIO_EXTRA_MODULES"
-    ];
-    environment.variables.XMODIFIERS = envVars.XMODIFIERS;
-
-    home-manager.users.${username} = {
-      home.sessionVariables = lib.removeAttrs envVars [ "PATH" ];
-      home.sessionPath = envVars.PATH;
-
-      xdg.configFile."environment.d/20-session-vars.conf".text = lib.concatStringsSep "\n" (
-        lib.mapAttrsToList (name: value: "${name}=${toString value}") (lib.removeAttrs envVars [ "PATH" ])
-      );
+if hmStandalone then
+  homeConfig
+else
+  {
+    options.envManager.extraVars = lib.mkOption {
+      type = lib.types.attrsOf lib.types.str;
+      default = { };
     };
-  };
-}
+
+    config = {
+      environment.sessionVariables = lib.removeAttrs envVars [
+        "XMODIFIERS"
+        "XDG_DATA_DIRS"
+        "PATH"
+        "GIO_EXTRA_MODULES"
+      ];
+      environment.variables.XMODIFIERS = envVars.XMODIFIERS;
+
+      home-manager.users.${username} = homeConfig;
+    };
+  }

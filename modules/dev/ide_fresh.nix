@@ -1,15 +1,21 @@
 {
+  config,
   pkgs,
   username,
   global_settings,
+  hmStandalone ? false,
   ...
 }:
-{
-  home-manager.users.${username} =
-    { config, ... }:
-    {
+let
+  homeConfig = { config, ... }: {
       home.packages = [ pkgs.fresh-editor ];
       xdg.configFile."fresh/config.json".source =
         config.lib.file.mkOutOfStoreSymlink "${global_settings.repoDir}/dotfiles/fresh_config.json";
     };
-}
+in
+if hmStandalone then
+  homeConfig { inherit config; }
+else
+  {
+    home-manager.users.${username} = homeConfig;
+  }

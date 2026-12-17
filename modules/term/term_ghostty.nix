@@ -2,6 +2,7 @@
   pkgs,
   username,
   global_settings,
+  hmStandalone ? false,
   ...
 }:
 let
@@ -73,9 +74,7 @@ let
 
     exec ${pkgs.ghostty}/bin/ghostty --config-file="$configFile" "$@"
   '';
-in
-{
-  home-manager.users.${username} = {
+  homeConfig = {
     home.packages = [
       pkgs.ghostty
       ghosttyRandomBg
@@ -86,4 +85,10 @@ in
       "ghostty/nix.readme.md".text = readme;
     };
   };
-}
+in
+if hmStandalone then
+  homeConfig
+else
+  {
+    home-manager.users.${username} = homeConfig;
+  }

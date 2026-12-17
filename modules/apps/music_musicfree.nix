@@ -1,14 +1,21 @@
 {
   pkgs,
   username,
+  hmStandalone ? false,
   ...
 }:
-{
-  home-manager = {
-    users.${username} = {
-      home.packages = with pkgs; [
-        musicfree-desktop
-      ];
-    };
+let
+  homeConfig = {
+    home.packages = with pkgs; [
+      musicfree-desktop
+    ];
   };
-}
+in
+if hmStandalone then
+  homeConfig
+else
+  {
+    home-manager = {
+      users.${username} = homeConfig;
+    };
+  }

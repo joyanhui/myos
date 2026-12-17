@@ -1,7 +1,9 @@
 {
+  config,
   pkgs,
   username,
   global_settings,
+  hmStandalone ? false,
   ...
 }:
 let
@@ -12,12 +14,7 @@ let
 
     nvim_init_classic 经典配置方法
   '';
-in
-{
-  home-manager = {
-    users.${username} =
-      { config, ... }:
-      {
+  homeConfig = { config, ... }: {
         home.packages = [
           pkgs.neovim
           pkgs.tree-sitter
@@ -37,5 +34,12 @@ in
 
         xdg.configFile."nvim/nix.readme.md".text = readme;
       };
-  };
-}
+in
+if hmStandalone then
+  homeConfig { inherit config; }
+else
+  {
+    home-manager = {
+      users.${username} = homeConfig;
+    };
+  }

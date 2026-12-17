@@ -1,8 +1,17 @@
 {
   pkgs,
   username,
+  hmStandalone ? false,
   ...
 }:
-{
-  home-manager.users.${username}.home.packages = [ pkgs.photocraft ];
-}
+let
+  homeConfig = {
+    home.packages = [ pkgs.photocraft ];
+  };
+in
+if hmStandalone then
+  homeConfig
+else
+  {
+    home-manager.users.${username} = homeConfig;
+  }

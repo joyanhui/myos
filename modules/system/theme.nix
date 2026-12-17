@@ -1,8 +1,10 @@
 {
+  config,
   pkgs,
   lib,
   username,
   global_settings,
+  hmStandalone ? false,
   ...
 }:
 let
@@ -11,12 +13,7 @@ let
   iconName = theme.iconTheme;
   cursorPkg = pkgs.${theme.cursorThemePkg};
   cursorName = theme.cursorTheme;
-in
-{
-  home-manager = {
-    users.${username} =
-      { config, ... }:
-      {
+  homeConfig = { config, ... }: {
         home.packages = with pkgs; [
           adwaita-icon-theme
           hicolor-icon-theme
@@ -63,7 +60,13 @@ in
           };
         };
         home.file.".icons/default".source = "${cursorPkg}/share/icons/${cursorName}";
-      };
   };
-
-}
+in
+if hmStandalone then
+  homeConfig { inherit config; }
+else
+  {
+    home-manager = {
+      users.${username} = homeConfig;
+    };
+  }

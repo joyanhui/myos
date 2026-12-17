@@ -1,12 +1,21 @@
 {
   pkgs,
   username,
+  hmStandalone ? false,
   ...
 }:
-{
-  home-manager.users.${username}.home.packages = [
-    pkgs.wordcraft
-    pkgs.gridcraft
-    pkgs.deckcraft
-  ];
-}
+let
+  homeConfig = {
+    home.packages = [
+      pkgs.wordcraft
+      pkgs.gridcraft
+      pkgs.deckcraft
+    ];
+  };
+in
+if hmStandalone then
+  homeConfig
+else
+  {
+    home-manager.users.${username} = homeConfig;
+  }

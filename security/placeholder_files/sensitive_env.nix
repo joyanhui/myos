@@ -1,5 +1,6 @@
 {
   username,
+  hmStandalone ? false,
   ...
 }:
 let
@@ -30,6 +31,11 @@ let
     CLOUDFLARE_API_TOKEN = "PLACEHOLDER_CLOUDFLARE_API_TOKEN";
   };
 in
-{
-  home-manager.users.${username}.home.sessionVariables = sessionVars;
-}
+if hmStandalone then
+  {
+    home.sessionVariables = sessionVars;
+  }
+else
+  {
+    home-manager.users.${username}.home.sessionVariables = sessionVars;
+  }

@@ -1,6 +1,8 @@
 {
+  config,
   username,
   global_settings,
+  hmStandalone ? false,
   ...
 }:
 let
@@ -10,12 +12,7 @@ let
     # 配置文件由本模块软链：pi 在 ~/.pi/agent
     # Credential-bearing files are sourced from security/_protected/, whose committed contents are protected by repository transcrypt encryption (pi_auth.json); models.json contains no credentials and stays in dotfiles
   '';
-in
-{
-  home-manager = {
-    users.${username} =
-      { config, ... }:
-      {
+  homeConfig = { config, ... }: {
         home.file = {
           # opencode tui
           ".config/opencode/tui.json" = {
@@ -57,5 +54,12 @@ in
           ".cargo/rust.nix.readme.md".text = readme;
         };
       };
-  };
-}
+in
+if hmStandalone then
+  homeConfig { inherit config; }
+else
+  {
+    home-manager = {
+      users.${username} = homeConfig;
+    };
+  }

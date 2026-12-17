@@ -1,11 +1,11 @@
 {
   pkgs,
   username,
+  hmStandalone ? false,
   ...
 }:
-{
-  home-manager = {
-    users.${username} = {
+let
+  homeConfig = {
       home.packages = with pkgs; [
         wechat
         #wechat-uos
@@ -20,6 +20,13 @@
         startupNotify = true;
         icon = "wechat";
       };
-    };
   };
-}
+in
+if hmStandalone then
+  homeConfig
+else
+  {
+    home-manager = {
+      users.${username} = homeConfig;
+    };
+  }

@@ -1,5 +1,6 @@
 { lib
 , username
+, hmStandalone ? false
 , ...
 }:
 with lib;
@@ -107,15 +108,18 @@ let
     listToAttrs (
       flatten (mapAttrsToList (key: map (type: attrsets.nameValuePair type defaultApps."${key}")) mimeMap)
     );
-in
-{
-  home-manager = {
-    users.${username} = {
-      xdg.configFile."mimeapps.list".force = true;
-      xdg.mimeApps.enable = true;
-      xdg.mimeApps.associations.added = associations;
-      xdg.mimeApps.defaultApplications = associations;
-    };
+  homeConfig = {
+    xdg.configFile."mimeapps.list".force = true;
+    xdg.mimeApps.enable = true;
+    xdg.mimeApps.associations.added = associations;
+    xdg.mimeApps.defaultApplications = associations;
   };
-
-}
+in
+if hmStandalone then
+  homeConfig
+else
+  {
+    home-manager = {
+      users.${username} = homeConfig;
+    };
+  }

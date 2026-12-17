@@ -2,16 +2,14 @@
   pkgs,
   username,
   global_settings,
+  hmStandalone ? false,
   ...
 }:
 let
   font = global_settings.font;
   bg = "#1A0F0A";
   fg = "#E0D0E0";
-in
-{
-  home-manager = {
-    users.${username} = {
+  homeConfig = {
       home.packages = with pkgs; [ vte ];
 
       xdg.configFile."gtk-3.0/vte-2.91.css".text = ''
@@ -57,6 +55,13 @@ in
             color: @foreground;
         }
       '';
-    };
   };
-}
+in
+if hmStandalone then
+  homeConfig
+else
+  {
+    home-manager = {
+      users.${username} = homeConfig;
+    };
+  }

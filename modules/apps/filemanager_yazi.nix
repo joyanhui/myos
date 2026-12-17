@@ -1,14 +1,12 @@
 {
   pkgs,
   username,
+  hmStandalone ? false,
   ...
 }:
 let
   inherit (pkgs) yaziPlugins;
-in
-{
-  home-manager = {
-    users.${username} = {
+  homeConfig = {
       programs.yazi = {
         enable = true;
 
@@ -155,6 +153,13 @@ in
           ];
         };
       };
-    };
   };
-}
+in
+if hmStandalone then
+  homeConfig
+else
+  {
+    home-manager = {
+      users.${username} = homeConfig;
+    };
+  }

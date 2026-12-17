@@ -1,17 +1,24 @@
 {
   pkgs,
   username,
+  hmStandalone ? false,
   ...
 }:
-{
-  home-manager = {
-    users.${username} = {
-      home.packages = with pkgs; [
-        prettier
-        universal-ctags
-        delta
-        gitlint
-      ];
-    };
+let
+  homeConfig = {
+    home.packages = with pkgs; [
+      prettier
+      universal-ctags
+      delta
+      gitlint
+    ];
   };
-}
+in
+if hmStandalone then
+  homeConfig
+else
+  {
+    home-manager = {
+      users.${username} = homeConfig;
+    };
+  }

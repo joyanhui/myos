@@ -18,6 +18,7 @@ for _, dep in ipairs({
   { has("fd") or (not win and has("fdfind")), "sharkdp.fd", "fd" },
   { has("tree-sitter"), "tree-sitter.tree-sitter-cli", "tree-sitter" },
   { has("lazygit"), "JesseDuffield.lazygit", "lazygit" },
+  { has("yazi"), "sxyazi.yazi", "yazi" },
   { has("curl"), "cURL.cURL", "curl" },
   { has("tar"), "GnuWin32.Tar", "gnutar" },
   { cc or vim.env.CC ~= nil, "BrechtSanders.WinLibs.POSIX.UCRT", "gcc" },
@@ -130,6 +131,29 @@ require("lazy").setup({
       },
     },
     { "nvim-treesitter/nvim-treesitter", opts = { ensure_installed = { "go", "json5", "nim", "odin", "rust", "zig" } } },
+    {
+      "mikavilpas/yazi.nvim",
+      event = "VeryLazy",
+      keys = {
+        { "<leader>fy", "<cmd>Yazi<cr>", mode = { "n", "x" }, desc = "Open Yazi at the current file" },
+        { "<leader>fY", "<cmd>Yazi cwd<cr>", desc = "Open Yazi in the current working directory" },
+      },
+      opts = function()
+        local editor
+        return {
+          open_for_directories = false,
+          hooks = {
+            before_opening_window = function()
+              editor = vim.env.EDITOR
+              vim.env.EDITOR = "nvim"
+            end,
+            yazi_opened = function()
+              vim.env.EDITOR = editor
+            end,
+          },
+        }
+      end,
+    },
   },
   defaults = {
     lazy = false,

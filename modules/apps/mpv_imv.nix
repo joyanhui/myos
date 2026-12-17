@@ -1,11 +1,20 @@
 {
   pkgs,
   username,
+  hmStandalone ? false,
   ...
 }:
-{
-  home-manager.users.${username}.home.packages = [
-    pkgs.mpv
-    pkgs.imv
-  ];
-}
+let
+  homeConfig = {
+    home.packages = [
+      pkgs.mpv
+      pkgs.imv
+    ];
+  };
+in
+if hmStandalone then
+  homeConfig
+else
+  {
+    home-manager.users.${username} = homeConfig;
+  }

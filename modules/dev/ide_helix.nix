@@ -1,7 +1,9 @@
 {
+  config,
   pkgs,
   username,
   global_settings,
+  hmStandalone ? false,
   ...
 }:
 let
@@ -30,12 +32,7 @@ let
     提示：替换操作中 ␠ 表示按空格键；全目录搜索结果需逐项打开后在文件内替换。
     EOF
   '';
-in
-{
-  home-manager = {
-    users.${username} =
-      { config, ... }:
-      {
+  homeConfig = { config, ... }: {
         home.packages = with pkgs; [
           helix
           helixHelp
@@ -48,5 +45,12 @@ in
             config.lib.file.mkOutOfStoreSymlink "${global_settings.repoDir}/dotfiles/helix_languages.toml";
         };
       };
-  };
-}
+in
+if hmStandalone then
+  homeConfig { inherit config; }
+else
+  {
+    home-manager = {
+      users.${username} = homeConfig;
+    };
+  }

@@ -1,13 +1,10 @@
 { pkgs
 , username
+, hmStandalone ? false
 , ...
 }:
-
-{
-  environment.pathsToLink = [ "/share/mime" ];
-
-  home-manager = {
-    users.${username} = {
+let
+  homeConfig = {
       home.packages = with pkgs; [
         thunar
 
@@ -112,6 +109,15 @@
           </actions>
         '';
       };
-    };
   };
-}
+in
+if hmStandalone then
+  homeConfig
+else
+  {
+    environment.pathsToLink = [ "/share/mime" ];
+
+    home-manager = {
+      users.${username} = homeConfig;
+    };
+  }

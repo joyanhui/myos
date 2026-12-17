@@ -2,6 +2,7 @@
   lib,
   pkgs,
   username,
+  hmStandalone ? false,
   ...
 }:
 let
@@ -21,10 +22,7 @@ let
     q      退出
     EOF
   '';
-in
-{
-  home-manager = {
-    users.${username} = {
+  homeConfig = {
       programs.gh = {
         enable = true;
         settings = {
@@ -85,8 +83,13 @@ in
         github-runner
         gitea-actions-runner
       ];
-
-    };
   };
-
-}
+in
+if hmStandalone then
+  homeConfig
+else
+  {
+    home-manager = {
+      users.${username} = homeConfig;
+    };
+  }

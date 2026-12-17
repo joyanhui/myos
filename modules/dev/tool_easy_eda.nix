@@ -3,6 +3,7 @@
   lib,
   username,
   global_settings,
+  hmStandalone ? false,
   ...
 }:
 let
@@ -80,7 +81,13 @@ let
       mainProgram = "lceda-pro";
     };
   };
+  homeConfig = {
+    home.packages = [ lcedaPro ];
+  };
 in
-{
-  home-manager.users.${username}.home.packages = [ lcedaPro ];
-}
+if hmStandalone then
+  homeConfig
+else
+  {
+    home-manager.users.${username} = homeConfig;
+  }

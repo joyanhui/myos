@@ -2,6 +2,7 @@
   pkgs,
   username,
   global_settings,
+  hmStandalone ? false,
   ...
 }:
 let
@@ -75,9 +76,7 @@ let
     export RIO_CONFIG_HOME="$rioConfigHome"
     exec ${pkgs.rio}/bin/rio "$@"
   '';
-in
-{
-  home-manager.users.${username} = {
+  homeConfig = {
     home.packages = [
       pkgs.unstable.rio
       rioRandomBg
@@ -86,4 +85,10 @@ in
 
     xdg.configFile = rioConfigFiles;
   };
-}
+in
+if hmStandalone then
+  homeConfig
+else
+  {
+    home-manager.users.${username} = homeConfig;
+  }

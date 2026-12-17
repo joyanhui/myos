@@ -2,6 +2,7 @@
   pkgs,
   username,
   global_settings,
+  hmStandalone ? false,
   ...
 }:
 let
@@ -101,17 +102,21 @@ let
 
     exec ${pkgs.kitty}/bin/kitty --config "$configFile" "$@"
   '';
-in
-{
-  home-manager = {
-    users.${username} = {
-      home.packages = [
-        pkgs.kitty
-        kittyRandomBg
-        kittyHelp
-      ];
+  homeConfig = {
+    home.packages = [
+      pkgs.kitty
+      kittyRandomBg
+      kittyHelp
+    ];
 
-      xdg.configFile = kittyConfigFiles;
-    };
+    xdg.configFile = kittyConfigFiles;
   };
-}
+in
+if hmStandalone then
+  homeConfig
+else
+  {
+    home-manager = {
+      users.${username} = homeConfig;
+    };
+  }
