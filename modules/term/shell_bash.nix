@@ -26,10 +26,6 @@ in
           enableCompletion = true;
           historySize = 10000;
           historyFileSize = 10000;
-          initExtra = ''
-            export GRC_ALIASES=true
-            source ${pkgs.grc}/etc/profile.d/grc.sh
-          '';
         };
       };
   };

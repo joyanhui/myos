@@ -85,7 +85,6 @@ assert lib.assertMsg (unknownTags == [ ])
           homeModule ./modules/term/shell_tmux_zellij.nix
         )
         ++ importIf (hasTag "common" || hasTag "standaloneLinux") (homeModule ./modules/term/shell_zsh.nix)
-        ++ importIf (hasTag "dev") ./modules/term/shell_nu.nix
         ++ importIf (hasTag "common") (import "${global_settings.secretRelDir}/user_credentials.nix")
         ++ importIf (hasTag "common" || hasTag "standaloneLinux") (
           homeModule "${global_settings.secretRelDir}/sensitive_env.nix"
@@ -164,15 +163,8 @@ assert lib.assertMsg (unknownTags == [ ])
         ++ importIf (hasTag "standaloneLinux") (homeModule ./modules/dev/tool_easy_eda.nix)
         ++ importIf (hasTag "dev") ./modules/dev/dev_lot_freerouting.nix
 
-        ++ importIf (
-          hasTag "input-method" || hasTag "standaloneLinux"
-        ) ./modules/input-method/fcitx5_rime.nix
-        ++ importIf (
-          hasTag "input-method" || hasTag "standaloneLinux"
-        ) ./modules/input-method/fcitx5_vinput.nix
-        ++ importIf (hasTag "input-method" || hasTag "standaloneLinux") (
-          homeModule ./modules/input-method/voxtype.nix
-        )
+        ++ importIf (hasTag "input-method") ./modules/input-method/fcitx5_rime.nix
+        ++ importIf (hasTag "input-method") ./modules/input-method/fcitx5_vinput.nix
 
         ++ importIf (hasTag "gui" || hasTag "standaloneLinux") (
           homeModule ./modules/apps/filemanager_thunar.nix
