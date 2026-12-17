@@ -10,7 +10,7 @@ ssh_only = false
 format = '@[$hostname]($style) '
 
 [directory]
-home_symbol = "@homeDirectory@"
+home_symbol = "/home/nixos"
 truncate_to_repo = false
 truncation_length = 0
 

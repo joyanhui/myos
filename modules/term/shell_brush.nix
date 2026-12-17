@@ -1,11 +1,12 @@
 {
   pkgs,
   lib,
+  global_settings,
   username,
   ...
 }:
 let
-  inherit (import ./shell_common_aliases.nix) commonAliases;
+  inherit (import ./shell_common_aliases.nix { inherit global_settings lib; }) commonAliases;
 in
 {
   home-manager.users.${username} = { config, ... }: {
@@ -43,10 +44,8 @@ in
       fi
     '';
 
-    xdg.configFile."brush/starship.toml".text = builtins.replaceStrings
-      [ ''"@homeDirectory@"'' ]
-      [ (builtins.toJSON config.home.homeDirectory) ]
-      (builtins.readFile ../../dotfiles/starship_brush.toml);
+    xdg.configFile."brush/starship.toml".source =
+      config.lib.file.mkOutOfStoreSymlink "${global_settings.repoDir}/dotfiles/starship_brush.toml";
 
     xdg.configFile."brush/config.toml".text = ''
       [ui]

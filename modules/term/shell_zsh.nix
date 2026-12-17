@@ -2,10 +2,11 @@
   pkgs,
   username,
   lib,
+  global_settings,
   ...
 }:
 let
-  inherit (import ./shell_common_aliases.nix) commonAliases;
+  inherit (import ./shell_common_aliases.nix { inherit global_settings lib; }) commonAliases;
 in
 {
   programs.zsh.enable = true;

@@ -1,3 +1,4 @@
+{ global_settings, lib }:
 {
   commonAliases = {
     killall = "killall -v";
@@ -31,7 +32,7 @@
     neofetch = "echo fastfetch && fastfetch";
     # aitools = "bun install -g @google/gemini-cli && bun install -g opencode-ai";
 
-    osrebuild = "sudo nixos-rebuild switch --flake \"path:\${REPO_DIR:?REPO_DIR is not set}#rawos_amd_tb14p\" --option substituters https://cache.nixos.org";
+    osrebuild = "sudo nixos-rebuild switch --flake ${lib.escapeShellArg "path:${global_settings.repoDir}#rawos_amd_tb14p"} --option substituters https://cache.nixos.org";
 
     cdos = "cd /home/nixos/myws/myos/";
     cdlot = "cd /home/nixos/myws/lot-aio/";
