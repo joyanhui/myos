@@ -17,7 +17,8 @@
     "npm:@joyanhui/pi-ext-bar-cursor",
     "npm:@narumitw/pi-goal",
     "npm:@narumitw/pi-btw",
-    "npm:pi-web-access"
+    "npm:pi-web-access",
+    "npm:pi-jev"
   ],
   "defaultTools": [
     "+codemode"

@@ -171,6 +171,7 @@ assert lib.assertMsg (unknownTags == [ ])
         #  ++ importIf (hasTag "desktop") ./modules/services/pkg_flatpak.nix
         ++ importIf (hasTag "ai" || hasTag "standaloneLinux") ./modules/ai/ai_common.nix
         ++ importIf (hasTag "ai" || hasTag "standaloneLinux") ./modules/ai/t3code.nix
+        ++ importIf (hasTag "ai" && hasTag "rawos_amd_tb14p") ./modules/ai/jev_vision.nix
       ;
     }
     // lib.optionalAttrs (!hasTag "standaloneLinux") {
