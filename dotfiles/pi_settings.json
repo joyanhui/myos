@@ -17,8 +17,7 @@
     "npm:@joyanhui/pi-ext-bar-cursor",
     "npm:@narumitw/pi-goal",
     "npm:@narumitw/pi-btw",
-    "npm:pi-web-access",
-    "npm:pi-jev"
+    "npm:pi-web-access"
   ],
   "defaultTools": [
     "+codemode"
@@ -27,8 +26,7 @@
     "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.49.0",
     "{\"source\":\"npm:pi-subagents\",\"scope\":\"user\"}": "0.90.0",
     "{\"source\":\"npm:@narumitw/pi-goal\",\"scope\":\"user\"}": "0.58.3",
-    "{\"source\":\"npm:@narumitw/pi-btw\",\"scope\":\"user\"}": "0.68.0",
-    "{\"source\":\"npm:pi-jev\",\"scope\":\"user\"}": "0.8.0"
+    "{\"source\":\"npm:@narumitw/pi-btw\",\"scope\":\"user\"}": "0.68.0"
   },
   "quietStartup": true,
   "radiusIntroShown": true,
