@@ -10,14 +10,14 @@ let
     cat <<'EOF'
     Kitty 快捷键（默认及当前配置）
 
-    Ctrl+Shift+Enter  新建分屏窗
-    Ctrl+Shift+W      关闭分屏窗
+    Ctrl+Shift+Enter  新建分屏（当前布局：左右并排）
+    Ctrl+"            上下分屏（Ctrl+Shift+'）
+    Ctrl+%            左右分屏（Ctrl+Shift+5）
+    Ctrl+Shift+W      关闭当前分屏
     Ctrl+Shift+T      新建标签页
-    Ctrl+Shift+Right  下一个标签页
-    Ctrl+Shift+Left   上一个标签页
-    Ctrl+D            当前配置：新建水平分屏
-    Ctrl+R            当前配置：新建垂直分屏
-    Ctrl+Alt+W        当前配置：关闭窗口
+    Ctrl+Tab          切换tab
+    Ctrl+Shift+R      进入分屏调整大小模式
+    Ctrl+shift+ +/-   放大缩小文字1
     EOF
   '';
   font = global_settings.font;
@@ -51,19 +51,8 @@ let
 
     cursor_blink_interval 0.5
 
-    map ctrl+d launch --location=hsplit
-    map ctrl+r launch --location=vsplit
-    map ctrl+alt+w close_window
-
-    map ctrl+j kitten pass_keys.py neighboring_window bottom ctrl+j
-    map ctrl+k kitten pass_keys.py neighboring_window top    ctrl+k
-    map ctrl+h kitten pass_keys.py neighboring_window left   ctrl+h
-    map ctrl+l kitten pass_keys.py neighboring_window right  ctrl+l
-
-    map alt+j kitten pass_keys.py relative_resize down  3 alt+j
-    map alt+k kitten pass_keys.py relative_resize up    3 alt+k
-    map alt+h kitten pass_keys.py relative_resize left  3 alt+h
-    map alt+l kitten pass_keys.py relative_resize right 3 alt+l
+    map ctrl+shift+apostrophe launch --location=hsplit
+    map ctrl+shift+5 launch --location=vsplit
 
     enabled_layouts splits:split_axis=horizontal
   '';

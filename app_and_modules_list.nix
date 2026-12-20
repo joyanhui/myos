@@ -31,9 +31,7 @@ assert lib.assertMsg (unknownTags == [ ])
     {
       pkgs,
       lib,
-      username,
       global_settings,
-      inputs,
       ...
     }:
     let
@@ -117,9 +115,11 @@ assert lib.assertMsg (unknownTags == [ ])
         )
         ++ importIf (hasTag "editor" || hasTag "standaloneLinux") ./modules/dev/dev_editor_extras.nix
 
+        ++ importIf (hasTag "editor" || hasTag "standaloneLinux") ./modules/dev/ide_flowcontrol.nix
         ++ importIf (hasTag "editor" || hasTag "standaloneLinux") ./modules/dev/ide_fresh.nix
         ++ importIf (hasTag "editor" || hasTag "standaloneLinux") ./modules/dev/ide_helix.nix
         ++ importIf (hasTag "editor" || hasTag "standaloneLinux") ./modules/dev/ide_nvim.nix
+        ++ importIf (hasTag "common") ./modules/dev/ide_vim.nix
         # ++ importIf (hasTag "editor" && !hasTag "wsl") ./modules/dev/ide_antigravity.nix
         ++ importIf (hasTag "gui" || hasTag "standaloneLinux") ./modules/dev/ide_thonny.nix
         ++ importIf (hasTag "editor" || hasTag "standaloneLinux") ./modules/dev/ide_common.nix
@@ -171,8 +171,7 @@ assert lib.assertMsg (unknownTags == [ ])
         #  ++ importIf (hasTag "desktop") ./modules/services/pkg_flatpak.nix
         ++ importIf (hasTag "ai" || hasTag "standaloneLinux") ./modules/ai/ai_common.nix
         ++ importIf (hasTag "ai" || hasTag "standaloneLinux") ./modules/ai/t3code.nix
-        ++ importIf (hasTag "ai" && hasTag "rawos_amd_tb14p") ./modules/ai/jev_vision.nix
-      ;
+        ++ importIf (hasTag "ai" && hasTag "rawos_amd_tb14p") ./modules/ai/jev_vision.nix;
     }
     // lib.optionalAttrs (!hasTag "standaloneLinux") {
       environment.systemPackages = with pkgs; [

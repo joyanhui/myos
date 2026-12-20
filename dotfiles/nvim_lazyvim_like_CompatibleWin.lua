@@ -1,74 +1,24 @@
--- winget install -e --source winget Neovim.Neovim Git.Git BurntSushi.ripgrep.MSVC sharkdp.fd tree-sitter.tree-sitter-cli JesseDuffield.lazygit LLVM.LLVM cURL.cURL
+-- Windows (winget install -e --source winget): Neovim.Neovim Git.Git BurntSushi.ripgrep.MSVC sharkdp.fd
+--   tree-sitter.tree-sitter-cli JesseDuffield.lazygit sxyazi.yazi cURL.cURL GnuWin32.Tar
+--   BrechtSanders.WinLibs.POSIX.UCRT OpenJS.NodeJS.LTS GoLang.Go
+--   LSP 与 prettier 由 Mason 自动安装，无需手动装。
+-- NixOS: neovim git ripgrep fd tree-sitter lazygit yazi curl gnutar gcc go prettier
+--   lua-language-server bash-language-server typescript-language-server vscode-langservers-extracted
+--   rust-analyzer gopls zls nimlangserver ols yaml-language-server taplo pyright ruff marksman nixd
 
 local win = vim.fn.has("win32") == 1
-local missing, servers, mason = {}, {}, {}
-local function has(cmd)
-  return vim.fn.executable(cmd) == 1
-end
-
-local cc = has(win and "cl" or "cc")
-if not (cc or vim.env.CC) then
-  vim.env.CC = has("gcc") and "gcc" or (not win and has("clang") and "clang" or nil)
-end
-
-for _, dep in ipairs({
-  { vim.fn.has("nvim-0.11.3") == 1 and jit ~= nil, "Neovim.Neovim", "neovim" },
-  { has("git"), "Git.Git", "git" },
-  { has("rg"), "BurntSushi.ripgrep.MSVC", "ripgrep" },
-  { has("fd") or (not win and has("fdfind")), "sharkdp.fd", "fd" },
-  { has("tree-sitter"), "tree-sitter.tree-sitter-cli", "tree-sitter" },
-  { has("lazygit"), "JesseDuffield.lazygit", "lazygit" },
-  { has("yazi"), "sxyazi.yazi", "yazi" },
-  { has("curl"), "cURL.cURL", "curl" },
-  { has("tar"), "GnuWin32.Tar", "gnutar" },
-  { cc or vim.env.CC ~= nil, "BrechtSanders.WinLibs.POSIX.UCRT", "gcc" },
-  { not win or (has("node") and has("npm")), "OpenJS.NodeJS.LTS" },
-  { has("go"), "GoLang.Go", "go" },
+local servers, mason = {}, {}
+for _, name in ipairs({
+  "lua_ls", "bashls", "ts_ls", "jsonls", "rust_analyzer", "gopls", "zls", "nim_langserver",
+  "ols", "yamlls", "taplo", "pyright", "ruff", "marksman",
 }) do
-  local available, winget, nix = unpack(dep)
-  if not available then
-    missing[#missing + 1] = win and winget or nix
+  servers[name] = { mason = win }
+  if win then
+    mason[#mason + 1] = name
   end
 end
-
-local lsps = {
-  { "lua_ls", "lua-language-server" },
-  { "bashls", "bash-language-server" },
-  { "ts_ls", "typescript-language-server" },
-  { "jsonls", "vscode-json-language-server", "vscode-langservers-extracted" },
-  { "rust_analyzer", "rust-analyzer" },
-  { "gopls", "gopls" },
-  { "zls", "zls" },
-  { "nim_langserver", "nimlangserver" },
-  { "ols", "ols" },
-  { "yamlls", "yaml-language-server" },
-  { "taplo", "taplo" },
-  { "pyright", "pyright-langserver", "pyright" },
-  { "ruff", "ruff" },
-  { "marksman", "marksman" },
-}
 if not win then
-  lsps[#lsps + 1] = { "nixd", "nixd" }
-end
-for _, lsp in ipairs(lsps) do
-  local name, cmd, nix = unpack(lsp)
-  local unavailable = not has(cmd)
-  servers[name] = { mason = win and unavailable }
-  if unavailable then
-    table.insert(win and mason or missing, win and name or nix or cmd)
-  end
-end
-servers.jsonls.filetypes = { "json", "jsonc" }
-
-if #missing > 0 then
-  local prefix = win and "winget install --exact --source winget " or "Missing NixOS packages: "
-  local message = prefix .. table.concat(missing, " ")
-  if #vim.api.nvim_list_uis() == 0 then
-    io.stderr:write(message .. "\n")
-    vim.cmd.cquit()
-  elseif vim.fn.confirm(message .. "\nStart Neovim anyway?", "&Yes\n&No", 2) ~= 1 then
-    vim.cmd.cquit()
-  end
+  servers.nixd = { mason = false }
 end
 
 vim.filetype.add({ extension = { json5 = "json5" } })
@@ -115,6 +65,42 @@ require("lazy").setup({
   spec = {
     { "LazyVim/LazyVim", import = "lazyvim.plugins" },
     { "neovim/nvim-lspconfig", opts = { servers = servers, inlay_hints = { exclude = { "vue", "nim" } } } },
+    {
+      "saghen/blink.cmp",
+      opts = function(_, opts)
+        opts.enabled = function()
+          return vim.bo.filetype ~= "markdown"
+        end
+        opts.sources = opts.sources or {}
+        opts.sources.default = { "lsp" }
+      end,
+    },
+    {
+      "MeanderingProgrammer/render-markdown.nvim",
+      opts = {
+        code = {
+          sign = false,
+          width = "block",
+          right_pad = 1,
+        },
+        heading = {
+          sign = false,
+          icons = {},
+        },
+        checkbox = {
+          enabled = false,
+        },
+      },
+      ft = { "markdown", "norg", "rmd", "org", "codecompanion" },
+      config = function(_, opts)
+        require("render-markdown").setup(opts)
+        Snacks.toggle({
+          name = "Render Markdown",
+          get = require("render-markdown").get,
+          set = require("render-markdown").set,
+        }):map("<leader>um")
+      end,
+    },
     { "mason-org/mason.nvim", opts = { PATH = "append", ensure_installed = win and { "prettier" } or {} } },
     { "mason-org/mason-lspconfig.nvim", opts = { ensure_installed = mason } },
     {

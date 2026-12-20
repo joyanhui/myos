@@ -1,6 +1,7 @@
 { global_settings, lib }:
 {
   commonAliases = {
+    vi = "vim";
     lsblk = "lsblk -a --output \"NAME,LABEL,FSTYPE,SIZE,FSUSE%,RO,TYPE,MOUNTPOINTS\"";
 
     myclean_nixos = "cat ${../../script/myclean.sh}";
