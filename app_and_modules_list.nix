@@ -65,9 +65,9 @@ assert lib.assertMsg (unknownTags == [ ])
         ++ importIf (hasTag "desktop" && !hasTag "wsl") ./modules/services/power_profiles_daemon.nix
         ++ importIf (hasTag "amd" || hasTag "intel") ./modules/services/mnt_autofs.nix
         ++ importIf ((hasTag "amd" || hasTag "intel") && hasTag "gui") ./modules/apps/recovery_testdisk.nix
-        ++ importIf (hasTag "amd") ./machine/hardware/amd.nix
-        ++ importIf (hasTag "rawos_amd_tb14p") ./machine/hardware/tb14p.nix
-        ++ importIf (hasTag "intel") ./machine/hardware/intel.nix
+        ++ importIf (hasTag "amd") ./machine/hardware_amd.nix
+        ++ importIf (hasTag "rawos_amd_tb14p") ./machine/hardware_tb14p.nix
+        ++ importIf (hasTag "intel") ./machine/hardware_intel.nix
         ++ importIf (hasTag "common") ./modules/apps/fastfetch.nix
 
         ++ importIf (hasTag "amd") ./modules/services/input_keybord_map.nix
