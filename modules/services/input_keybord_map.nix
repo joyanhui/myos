@@ -7,16 +7,25 @@
         process-unmapped-keys yes
       '';
       config = ''
-        (defsrc caps rsft rctl esc q w e up down left right)
+        (defsrc caps ralt rctl esc q w e m up down left right)
 
         (deflayermap (base)
           caps (tap-hold-press 0 200 caps
             (multi (layer-while-held caps-mouse) (on-release tap-vkey stop-mouse)))
-          rsft (tap-hold-press 0 200 f2 (layer-while-held right-shift))
+          ralt (tap-hold-press 0 200 f2
+            (multi (layer-while-held right-alt) (on-release tap-vkey stop-mouse)))
           rctl f5)
 
-        (deflayermap (right-shift)
-          esc S-grv)
+        (deflayermap (right-alt)
+          esc S-grv
+          m f8
+          q mlft
+          e mrgt
+          w (tap-hold 0 200 mmtp mrgt)
+          up    (multi (on-press press-vkey mouse-up) (on-release release-vkey mouse-up))
+          down  (multi (on-press press-vkey mouse-down) (on-release release-vkey mouse-down))
+          left  (multi (on-press press-vkey mouse-left) (on-release release-vkey mouse-left))
+          right (multi (on-press press-vkey mouse-right) (on-release release-vkey mouse-right)))
 
         (deflayermap (caps-mouse)
           q mlft
