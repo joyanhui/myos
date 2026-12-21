@@ -10,6 +10,7 @@ let
 
   homeConfig = {
     systemd.user.packages = [ vinput ];
+    systemd.user.sessionVariables.VINPUT_ASR_LIBOPUS_PATH = "${pkgs.libopus}/lib/libopus.so.0";
     xdg.dataFile."dbus-1/services/org.vinput.Daemon.service".source =
       "${vinput}/share/dbus-1/services/org.vinput.Daemon.service";
   };
