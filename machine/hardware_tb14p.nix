@@ -1,5 +1,6 @@
 {
   pkgs,
+  lib,
   username,
   ...
 }:
@@ -45,6 +46,10 @@ in
 {
   # 工程机固件没有声明内置数字麦克风，靠这块 ACPI 表告诉内核它存在。
   boot.initrd.prepend = [ "${dmicInitrd}" ];
+
+  zramSwap.enable = lib.mkForce false;
+  swapDevices = lib.mkForce [ ];
+  systemd.services."create-swapfile-btrfs".enable = lib.mkForce false;
 
   # 把内置数字麦克风的优先级抬高，让它成为系统默认输入源，
   # 不依赖 ~/.local/state/wireplumber 里保存的选择，重装后也生效。
