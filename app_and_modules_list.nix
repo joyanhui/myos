@@ -13,6 +13,7 @@ let
     "wsl"
     "rawos_amd"
     "rawos_amd_tb14p"
+    "X240"
     "amd"
     "intel"
     "standaloneLinux"
@@ -49,7 +50,7 @@ assert lib.assertMsg (unknownTags == [ ])
         ++ importIf (hasTag "common") ./modules/system/nix_config.nix
         ++ importIf (hasTag "common") ./modules/system/system_defaults.nix
         ++ importIf (hasTag "common") ./modules/system/zram.nix
-        ++ importIf (hasTag "rawos_amd") ./modules/system/no_sleep.nix
+        ++ importIf (hasTag "rawos_amd" || hasTag "X240") ./modules/system/no_sleep.nix
         ++ importIf (hasTag "wsl") ./modules/system/swap_zram_wsl.nix
         ++ importIf (hasTag "common") ./modules/services/openssh.nix
         ++ importIf (hasTag "common") ./modules/services/cron.nix
@@ -68,6 +69,7 @@ assert lib.assertMsg (unknownTags == [ ])
         ++ importIf (hasTag "amd") ./machine/hardware_amd.nix
         ++ importIf (hasTag "rawos_amd_tb14p") ./machine/hardware_tb14p.nix
         ++ importIf (hasTag "intel") ./machine/hardware_intel.nix
+        ++ importIf (hasTag "X240") ./machine/X240.nix
         ++ importIf (hasTag "common") ./modules/apps/fastfetch.nix
 
         ++ importIf (hasTag "amd") ./modules/services/input_keybord_map.nix

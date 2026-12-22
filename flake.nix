@@ -33,6 +33,7 @@
       system = "x86_64-linux";
       global_settings = import ./global_setting_vars.nix;
       rawosAmdTags = "common|rawos_amd|amd|desktop|gui|dev|editor|input-method|dailyPC|services|ai";
+      rawosIntelTags = "common|intel|desktop|gui|dev|editor|input-method|dailyPC|services|ai";
       rawosWorkModules = [ ./machine/raw_os/raw-os-work.nix ];
       mkHost =
         tags: machineModules:
@@ -118,7 +119,8 @@
         wsl = mkHost "common|wsl|dev|editor|services|ai|input-method|gui" [ ./machine/wsl.nix ];
         rawos_amd = mkHost rawosAmdTags rawosWorkModules;
         rawos_amd_tb14p = mkHost "${rawosAmdTags}|rawos_amd_tb14p" rawosWorkModules;
-        rawos_intel = mkHost "common|intel|desktop|gui|dev|editor|input-method|dailyPC|services|ai" rawosWorkModules;
+        rawos_intel = mkHost rawosIntelTags rawosWorkModules;
+        X240 = mkHost "${rawosIntelTags}|X240" rawosWorkModules;
       };
 
       homeConfigurations = {
