@@ -67,7 +67,7 @@ let
     utils = pkgList "git|hivemind|tree|ripgrep|jq|file|bc|lsof|dconf|coreutils-full";
     net = pkgList "curl|wget|buf";
     archive = pkgList "unzip|zip|xz|zstd|p7zip|upx";
-    dev = pkgList "shellcheck|shfmt|taplo|pkg-config|perl|dpkg|protobuf|bash-language-server|marksman";
+    dev = pkgList "shellcheck|shfmt|taplo|pkg-config|perl|dpkg|protobuf|bash-language-server|marksman|lua|luarocks";
     build = pkgList "gcc|gnumake|cmake|ninja|binutils|patchelf";
     libs = pkgList "openssl|openssl.dev|sqlite|zlib|zlib.dev";
     all = utils ++ net ++ archive ++ dev ++ build ++ libs;

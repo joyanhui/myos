@@ -7,6 +7,9 @@
 let
   tmuxConfig = ''
     set -g extended-keys on
+    set -g allow-passthrough on
+    set -g visual-activity off
+    set -g focus-events on
     set -g extended-keys-format csi-u
     set -g set-clipboard on
     set -as terminal-features ',*:clipboard'
