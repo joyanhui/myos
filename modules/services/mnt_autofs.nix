@@ -20,7 +20,7 @@ in
           HDD25  -fstype=exfat,uid=1000,gid=1000,umask=022,dmask=022,fmask=133 :/dev/disk/by-label/HDD25
           SMB_NAS   -fstype=cifs,credentials=/etc/nixos/,uid=1000,gid=1000,iocharset=utf8,vers=3.0 ://192.168.1.101/ShareName
           ROUTER  -fstype=fuse.sshfs,allow_other,default_permissions,uid=1000,gid=1000,umask=022,IdentityFile=/etc/ssh-autofs/router_key,StrictHostKeyChecking=accept-new,UserKnownHostsFile=/etc/ssh-autofs/known_hosts,reconnect,ServerAliveInterval=15,ServerAliveCountMax=3 :sshfs\#root@192.168.1.1:/
-          TG_S3  -fstype=s3fs,passwd_file=/etc/s3fs-autofs/passwd-tg-s3,url=https://cf-aio.leiyanhui.com,endpoint=auto,use_path_request_style,allow_other,uid=1000,gid=100,umask=022,nomultipart,nocopyapi,listobjectsv2,use_cache=/var/cache/s3fs-tg-s3,ensure_diskfree=1024,stat_cache_expire=30,retries=3,connect_timeout=10,readwrite_timeout=60 :tg-s3
+          TG_S3  -fstype=s3fs,passwd_file=/etc/s3fs-autofs/passwd-tg-s3,url=https://cf-aio.leiyanhui.com,endpoint=auto,use_path_request_style,allow_other,uid=1000,gid=100,umask=022,nomultipart,nocopyapi,listobjectsv2,use_cache=/var/cache/s3fs-tg-s3,ensure_diskfree=1024,stat_cache_expire=900,retries=3,connect_timeout=10,readwrite_timeout=60 :tg-s3
         '';
       in
       ''
