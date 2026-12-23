@@ -16,6 +16,11 @@ let
         historySize = 10000;
         historyFileSize = 10000;
       };
+
+      fish = {
+        enable = true;
+        shellAliases = commonAliases;
+      };
     };
   };
 in
