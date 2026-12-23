@@ -17,7 +17,7 @@ let
       shift
       case "\$arg" in
         -n) ;;
-        sshfs#*) set -- "\$@" "\${arg#sshfs#}" ;;
+        sshfs#*) set -- "\$@" "''\${arg#sshfs#}" ;;
         *) set -- "\$@" "\$arg" ;;
       esac
     done
