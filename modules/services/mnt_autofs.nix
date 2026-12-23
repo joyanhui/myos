@@ -30,6 +30,12 @@ in
 
   system.fsPackages = [ s3fsMountHelper ];
 
+  systemd.services.autofs.path = [
+    pkgs.sshfs
+    pkgs.fuse3
+    s3fsMountHelper
+  ];
+
   environment.systemPackages = [
     pkgs.sshfs
     pkgs.s3fs
