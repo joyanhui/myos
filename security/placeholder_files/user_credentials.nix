@@ -34,6 +34,11 @@
              *************
              -----END OPENSSH PRIVATE KEY-----
            '';
+           ".ssh/mac_vm_ed25519".text = ''
+             -----BEGIN OPENSSH PRIVATE KEY-----
+             *************
+             -----END OPENSSH PRIVATE KEY-----
+           '';
            ".ssh/id_rsa".text = ''
              -----BEGIN OPENSSH PRIVATE KEY-----
              *************
