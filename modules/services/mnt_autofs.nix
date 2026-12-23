@@ -3,25 +3,25 @@
 let
   s3fsMountHelper = pkgs.runCommand "mount-s3fs-helper" { } ''
     mkdir -p $out/bin $out/sbin
-    cat > $out/sbin/mount.s3fs <<EOF
+    cat > $out/sbin/mount.s3fs <<'EOF'
     #!/bin/sh
     for arg do
       shift
-      [ "\$arg" = "-n" ] || set -- "\$@" "\$arg"
+      [ "$arg" = "-n" ] || set -- "$@" "$arg"
     done
-    exec ${pkgs.s3fs}/bin/s3fs "\$@"
+    exec ${pkgs.s3fs}/bin/s3fs "$@"
     EOF
-    cat > $out/sbin/mount.fuse.sshfs <<EOF
+    cat > $out/sbin/mount.fuse.sshfs <<'EOF'
     #!/bin/sh
     for arg do
       shift
-      case "\$arg" in
+      case "$arg" in
         -n) ;;
-        sshfs#*) set -- "\$@" "''\${arg#sshfs#}" ;;
-        *) set -- "\$@" "\$arg" ;;
+        sshfs#*) set -- "$@" "''${arg#sshfs#}" ;;
+        *) set -- "$@" "$arg" ;;
       esac
     done
-    exec ${pkgs.sshfs}/bin/sshfs "\$@"
+    exec ${pkgs.sshfs}/bin/sshfs "$@"
     EOF
     chmod +x $out/sbin/mount.s3fs $out/sbin/mount.fuse.sshfs
     ln -s $out/sbin/mount.s3fs $out/bin/mount.s3fs
