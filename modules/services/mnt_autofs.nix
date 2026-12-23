@@ -22,6 +22,8 @@ let
     chmod +x $out/sbin/mount.s3fs $out/sbin/mount.fuse.sshfs
     ln -s $out/sbin/mount.s3fs $out/bin/mount.s3fs
     ln -s $out/sbin/mount.fuse.sshfs $out/bin/mount.fuse.sshfs
+    ln -s ${pkgs.s3fs}/bin/s3fs $out/bin/s3fs
+    ln -s ${pkgs.sshfs}/bin/sshfs $out/bin/sshfs
   '';
 in
 {
@@ -55,8 +57,7 @@ in
   ];
 
   environment.systemPackages = [
-    pkgs.sshfs
-    pkgs.s3fs
+    s3fsMountHelper
   ];
 
   system.activationScripts.routerAutofsKey = ''
