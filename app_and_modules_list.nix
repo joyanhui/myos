@@ -17,6 +17,7 @@ let
     "amd"
     "intel"
     "standaloneLinux"
+    "darwin"
   ];
 
   unknownTags = lib.subtractLists knownTags moduleTags;
@@ -54,8 +55,8 @@ assert lib.assertMsg (unknownTags == [ ])
         ++ importIf (hasTag "wsl") ./modules/system/swap_zram_wsl.nix
         ++ importIf (hasTag "common") ./modules/services/openssh.nix
         ++ importIf (hasTag "common") ./modules/services/cron.nix
-        ++ importIf (hasTag "common" || hasTag "standaloneLinux") ./modules/term/shell_bash_fish.nix
-        ++ importIf (hasTag "common" || hasTag "standaloneLinux") ./modules/term/shell_brush.nix
+        ++ importIf (hasTag "common" || hasTag "standaloneLinux" || hasTag "darwin") ./modules/term/shell_bash_fish.nix
+        ++ importIf (hasTag "common" || hasTag "standaloneLinux" || hasTag "darwin") ./modules/term/shell_brush.nix
         ++ importIf (hasTag "common" || hasTag "standaloneLinux") ./modules/term/tool_tmux_zellij.nix
         ++ importIf (hasTag "common") (import "${global_settings.secretRelDir}/user_credentials.nix")
         ++ importIf (
@@ -93,7 +94,7 @@ assert lib.assertMsg (unknownTags == [ ])
 
         ++ importIf (hasTag "dev" || hasTag "standaloneLinux") ./modules/system/font_i18n.nix
         ++ importIf (hasTag "dev") ./modules/system/nix_ld.nix
-        ++ importIf (hasTag "dev" || hasTag "standaloneLinux") ./modules/term/term_kitty.nix
+        ++ importIf (hasTag "dev" || hasTag "standaloneLinux" || hasTag "darwin") ./modules/term/term_kitty.nix
         ++ importIf (hasTag "dev") ./modules/term/term_rio.nix
         # ++ importIf (hasTag "standaloneLinux") ./modules/term/term_rio.nix
         ++ importIf (
@@ -120,23 +121,23 @@ assert lib.assertMsg (unknownTags == [ ])
         ++ importIf (hasTag "editor" || hasTag "standaloneLinux") ./modules/dev/ide_flowcontrol.nix
         ++ importIf (hasTag "editor" || hasTag "standaloneLinux") ./modules/dev/ide_fresh.nix
         ++ importIf (hasTag "editor" || hasTag "standaloneLinux") ./modules/dev/ide_helix.nix
-        ++ importIf (hasTag "editor" || hasTag "standaloneLinux") ./modules/dev/ide_nvim.nix
+        ++ importIf (hasTag "editor" || hasTag "standaloneLinux" || hasTag "darwin") ./modules/dev/ide_nvim.nix
         ++ importIf (hasTag "common") ./modules/dev/ide_vim.nix
         # ++ importIf (hasTag "editor" && !hasTag "wsl") ./modules/dev/ide_antigravity.nix
         ++ importIf (hasTag "gui" || hasTag "standaloneLinux") ./modules/dev/ide_thonny.nix
-        ++ importIf (hasTag "editor" || hasTag "standaloneLinux") ./modules/dev/ide_common.nix
+        ++ importIf (hasTag "editor" || hasTag "standaloneLinux" || hasTag "darwin") ./modules/dev/ide_common.nix
         # ++ importIf (hasTag "dev") ./modules/dev/tool_easy_eda.nix
         ++ importIf (hasTag "standaloneLinux") ./modules/dev/tool_easy_eda.nix
         ++ importIf (hasTag "dev") ./modules/dev/dev_lot_freerouting.nix
 
-        ++ importIf (hasTag "input-method") ./modules/input-method/fcitx5_rime.nix
-        ++ importIf (hasTag "input-method") ./modules/input-method/fcitx5_vinput.nix
+        ++ importIf (hasTag "input-method" && !hasTag "darwin") ./modules/input-method/fcitx5_rime.nix
+        ++ importIf (hasTag "input-method" && !hasTag "darwin") ./modules/input-method/fcitx5_vinput.nix
 
         ++ importIf (hasTag "gui") ./modules/apps/filemanager_thunar.nix
         ++ importIf (hasTag "gui" || hasTag "standaloneLinux") ./modules/apps/graphics_photocraft.nix
         ++ importIf (hasTag "gui" || hasTag "standaloneLinux") ./modules/apps/graphics_freecad.nix
         ++ importIf (hasTag "gui" || hasTag "standaloneLinux") ./modules/apps/graphics_openscad.nix
-        ++ importIf (hasTag "gui" || hasTag "standaloneLinux") ./modules/apps/browser/brave.nix
+        ++ importIf ((hasTag "gui" || hasTag "standaloneLinux") && !hasTag "darwin") ./modules/apps/browser/brave.nix
         ++ importIf (hasTag "standaloneLinux" || hasTag "dailyPC") ./modules/apps/browser/chromium.nix
         #++ importIf (hasTag "dev") ./modules/apps/browser/firefox.nix
         ++ importIf (hasTag "gui" || hasTag "standaloneLinux") ./modules/apps/office_obsidian.nix
@@ -171,10 +172,13 @@ assert lib.assertMsg (unknownTags == [ ])
         ++ importIf (hasTag "gui") ./modules/apps/creativeTools_blender.nix
         ++ importIf (hasTag "gui") ./modules/apps/creativeTools_obs_studio.nix
         #  ++ importIf (hasTag "desktop") ./modules/services/pkg_flatpak.nix
+        ++ importIf (hasTag "darwin") ./modules/system/darwin_base.nix
+        ++ importIf (hasTag "darwin") ./modules/apps/browser/brave_darwin.nix
+        ++ importIf (hasTag "darwin") ./modules/input-method/squirrel_darwin.nix
         ++ importIf (hasTag "ai" || hasTag "standaloneLinux") ./modules/ai/ai_common.nix
         ++ importIf (hasTag "ai" || hasTag "standaloneLinux") ./modules/ai/t3code.nix;
     }
-    // lib.optionalAttrs (!hasTag "standaloneLinux") {
+    // lib.optionalAttrs (!hasTag "standaloneLinux" && !hasTag "darwin") {
       environment.systemPackages = with pkgs; [
         coreutils-full
         expect

@@ -19,6 +19,15 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     umbriel.url = "github:noctalia-dev/umbriel";
+    nixpkgs-darwin.url = "github:NixOS/nixpkgs/nixpkgs-26.05-darwin";
+    nix-darwin = {
+      url = "github:nix-darwin/nix-darwin/nix-darwin-26.05";
+      inputs.nixpkgs.follows = "nixpkgs-darwin";
+    };
+    home-manager-darwin = {
+      url = "github:nix-community/home-manager/release-26.05";
+      inputs.nixpkgs.follows = "nixpkgs-darwin";
+    };
   };
 
   outputs =
@@ -126,5 +135,43 @@
       homeConfigurations = {
         linux = mkHost "standaloneLinux" [ ];
       };
+
+      darwinConfigurations.mac-vm =
+        let
+          darwinTags = "darwin";
+          moduleTags = nixpkgs.lib.splitString "|" darwinTags;
+          dispatch = import ./app_and_modules_list.nix {
+            inherit moduleTags;
+            inherit (nixpkgs) lib;
+          };
+          darwinSettings = global_settings // {
+            username = "lyn";
+            repoDir = "/Users/lyn/myws/myos";
+            secretsDir = "/Users/lyn/myws/myos/security/placeholder_files";
+            stateVersion = "26.05";
+          };
+        in
+        inputs.nix-darwin.lib.darwinSystem {
+          system = "x86_64-darwin";
+          pkgs = import inputs.nixpkgs-darwin {
+            system = "x86_64-darwin";
+            config = {
+              allowUnfree = true;
+              allowBroken = true;
+              permittedInsecurePackages = global_settings.permittedInsecurePackages;
+            };
+          };
+          specialArgs = {
+            inherit moduleTags self inputs;
+            global_settings = darwinSettings;
+            username = "lyn";
+            hmStandalone = false;
+            smallFonts = false;
+          };
+          modules = [
+            inputs.home-manager-darwin.darwinModules.home-manager
+            dispatch.module
+          ];
+        };
     };
 }
