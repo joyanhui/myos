@@ -15,7 +15,11 @@ let
     #!/bin/sh
     for arg do
       shift
-      [ "\$arg" = "-n" ] || set -- "\$@" "\$arg"
+      case "\$arg" in
+        -n) ;;
+        sshfs#*) set -- "\$@" "\${arg#sshfs#}" ;;
+        *) set -- "\$@" "\$arg" ;;
+      esac
     done
     exec ${pkgs.sshfs}/bin/sshfs "\$@"
     EOF
