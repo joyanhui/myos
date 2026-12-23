@@ -2,8 +2,26 @@
 
 let
   s3fsMountHelper = pkgs.runCommand "mount-s3fs-helper" { } ''
-    mkdir -p $out/sbin
-    ln -s ${pkgs.s3fs}/bin/s3fs $out/sbin/mount.s3fs
+    mkdir -p $out/bin $out/sbin
+    cat > $out/sbin/mount.s3fs <<EOF
+    #!/bin/sh
+    for arg do
+      shift
+      [ "\$arg" = "-n" ] || set -- "\$@" "\$arg"
+    done
+    exec ${pkgs.s3fs}/bin/s3fs "\$@"
+    EOF
+    cat > $out/sbin/mount.fuse.sshfs <<EOF
+    #!/bin/sh
+    for arg do
+      shift
+      [ "\$arg" = "-n" ] || set -- "\$@" "\$arg"
+    done
+    exec ${pkgs.sshfs}/bin/sshfs "\$@"
+    EOF
+    chmod +x $out/sbin/mount.s3fs $out/sbin/mount.fuse.sshfs
+    ln -s $out/sbin/mount.s3fs $out/bin/mount.s3fs
+    ln -s $out/sbin/mount.fuse.sshfs $out/bin/mount.fuse.sshfs
   '';
 in
 {
@@ -31,9 +49,9 @@ in
   system.fsPackages = [ s3fsMountHelper ];
 
   systemd.services.autofs.path = [
+    s3fsMountHelper
     pkgs.sshfs
     pkgs.fuse3
-    s3fsMountHelper
   ];
 
   environment.systemPackages = [
