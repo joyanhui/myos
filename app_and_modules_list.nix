@@ -175,7 +175,8 @@ assert lib.assertMsg (unknownTags == [ ])
         ++ importIf (hasTag "darwin") ./modules/input-method/squirrel_darwin.nix
         ++ importIf (hasTag "darwin") ./modules/input-method/doubaoime_darwin.nix
         ++ importIf (hasTag "ai" || hasTag "standaloneLinux") ./modules/ai/ai_common.nix
-        ++ importIf (hasTag "ai" || hasTag "standaloneLinux") ./modules/ai/t3code.nix;
+        ++ importIf (hasTag "ai" || hasTag "standaloneLinux") ./modules/ai/t3code.nix
+        ++ importIf (hasTag "ai") ./modules/ai/orca.nix;
     }
     // lib.optionalAttrs (!hasTag "standaloneLinux" && !hasTag "darwin") {
       environment.systemPackages = with pkgs; [
