@@ -106,7 +106,17 @@ in
 if hmStandalone then
   homeConfig
 else
-  lib.optionalAttrs isDarwin { homebrew.casks = [ "kitty" ]; }
+  lib.optionalAttrs isDarwin {
+    homebrew.casks = [ "kitty" ];
+    system.activationScripts.postActivation.text = ''
+      if [ -d /Applications/kitty.app ]; then
+        /usr/bin/xattr -dr com.apple.quarantine /Applications/kitty.app || true
+        sudo -u ${username} /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f /Applications/kitty.app || true
+        /usr/bin/mdutil -i on / >/dev/null 2>&1 || true
+        sudo -u ${username} /usr/bin/mdimport /Applications/kitty.app || true
+      fi
+    '';
+  }
   // {
     home-manager = {
       users.${username} = homeConfig;
