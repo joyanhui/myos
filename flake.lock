@@ -1,27 +1,5 @@
 {
   "nodes": {
-    "fcitx5-vinput": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ],
-        "sherpa-onnx": "sherpa-onnx"
-      },
-      "locked": {
-        "lastModified": 1797444955,
-        "narHash": "sha256-d/lXuF/grlwIBEUj13tyOTpgJLYgMT0mbf1qMWj+mlc=",
-        "owner": "fcitx5-vinput",
-        "repo": "fcitx5-vinput",
-        "rev": "1aa52df8510e5d14d98500c0dc1b8f50c21ce0f9",
-        "type": "github"
-      },
-      "original": {
-        "owner": "fcitx5-vinput",
-        "repo": "fcitx5-vinput",
-        "rev": "1aa52df8510e5d14d98500c0dc1b8f50c21ce0f9",
-        "type": "github"
-      }
-    },
     "fenix": {
       "inputs": {
         "nixpkgs": "nixpkgs_3",
@@ -146,17 +124,17 @@
         ]
       },
       "locked": {
-        "lastModified": 1784058838,
-        "narHash": "sha256-499ZAnS4nWV2Wtgoi3WdbIVuZbNoN7KptltceQhZc38=",
+        "lastModified": 1796594010,
+        "narHash": "sha256-+V15lOCQ1fD8GX5Q8o+tsCjACHNgODwRrydpHY5HMII=",
         "owner": "nix-community",
-        "repo": "NixOS-wsl",
-        "rev": "787a4c128292010ad182eed66f879fa688592e4c",
+        "repo": "NixOS-WSL",
+        "rev": "bd3c54998610e86ff6531b879fb8d70b6cfda271",
         "type": "github"
       },
       "original": {
         "owner": "nix-community",
-        "repo": "NixOS-wsl",
-        "rev": "787a4c128292010ad182eed66f879fa688592e4c",
+        "ref": "release-26.11",
+        "repo": "NixOS-WSL",
         "type": "github"
       }
     },
@@ -255,7 +233,6 @@
     },
     "root": {
       "inputs": {
-        "fcitx5-vinput": "fcitx5-vinput",
         "home-manager": "home-manager",
         "home-manager-darwin": "home-manager-darwin",
         "nix-darwin": "nix-darwin",
@@ -281,27 +258,6 @@
         "owner": "rust-lang",
         "ref": "nightly",
         "repo": "rust-analyzer",
-        "type": "github"
-      }
-    },
-    "sherpa-onnx": {
-      "inputs": {
-        "nixpkgs": [
-          "fcitx5-vinput",
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1795533853,
-        "narHash": "sha256-fT5AedBBP3qo8UxZvEpWZWLGOz7BLDhfN4k6fnQpYj8=",
-        "owner": "vinput-universe",
-        "repo": "sherpa-onnx-flake",
-        "rev": "65b31cdeff5310909f9f25125dbad8afd5bb318b",
-        "type": "github"
-      },
-      "original": {
-        "owner": "vinput-universe",
-        "repo": "sherpa-onnx-flake",
         "type": "github"
       }
     },

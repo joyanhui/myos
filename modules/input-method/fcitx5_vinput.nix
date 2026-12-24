@@ -6,7 +6,7 @@
   ...
 }:
 let
-  vinput = inputs.fcitx5-vinput.packages.${pkgs.stdenv.hostPlatform.system}.fcitx5-vinput;
+  vinput = pkgs.unstable.fcitx5-vinput;
 
   homeConfig = {
     systemd.user.packages = [ vinput ];

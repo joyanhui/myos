@@ -7,11 +7,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nixos-wsl = {
-      url = "github:nix-community/NixOS-wsl/787a4c128292010ad182eed66f879fa688592e4c";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    fcitx5-vinput = {
-      url = "github:fcitx5-vinput/fcitx5-vinput/1aa52df8510e5d14d98500c0dc1b8f50c21ce0f9";
+      url = "github:nix-community/NixOS-WSL/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     wechat-devtools = {

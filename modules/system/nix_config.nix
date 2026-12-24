@@ -7,7 +7,6 @@
 let
   projectSubstituters = [
     "https://umbriel.cachix.org"
-    "https://fcitx5-vinput.cachix.org"
   ];
   nixpkgsConfig = {
     allowUnfree = true;
@@ -73,6 +72,5 @@ in
     "nixpkgs-wayland.cachix.org-1:3lwxaILxMRkVhehr5StQprHdEo4IrE8sRho9R9HOLYA="
     "cache.lix.systems:aBnZUw8zA7H35Cz2RyKFVs3H4PlGTLawyY5KRbvJR8o="
     "umbriel.cachix.org-1:JfNq/2yg2S6D6z4Z2dVSZrZlDPQTKtexB6GAVLD98nw="
-    "fcitx5-vinput.cachix.org-1:XpX3AA6+dDIX4qJhb1QM7sbTwX6/qSlGvW8Z5NK6XdU="
   ];
 }
