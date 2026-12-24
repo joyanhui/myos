@@ -65,6 +65,7 @@ let
       "video/x-ms-asf"
       "video/x-msvideo"
       "video/x-ms-wmv"
+      "text/vnd.trolltech.linguist"
     ];
     directory = [ "inode/directory" ];
     browser = [

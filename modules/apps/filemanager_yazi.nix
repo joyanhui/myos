@@ -70,6 +70,15 @@ let
           };
           open.prepend_rules = [
             {
+              mime = "text/vnd.trolltech.linguist";
+              use = "play";
+            }
+            {
+              url = "*.ts";
+              mime = "application/octet-stream";
+              use = "play";
+            }
+            {
               url = "*.txt";
               use = "edit";
             }
