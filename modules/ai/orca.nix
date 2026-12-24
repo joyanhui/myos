@@ -87,6 +87,12 @@ let
       mkdir -p $out/lib $out/bin $out/share
       cp -a opt/Orca $out/lib/Orca
       cp -a usr/share/icons $out/share/icons
+      mkdir -p $out/share/applications
+      cp -a usr/share/applications/*.desktop $out/share/applications/ 2>/dev/null || true
+      for f in $out/share/applications/*.desktop; do
+        [ -e "$f" ] || continue
+        sed -i -E 's|^Exec=[^ ]+|Exec=orca-ide|; s|^Icon=.*|Icon=orca-ide|' "$f"
+      done
       rm -f $out/lib/Orca/chrome-sandbox
       rm -rf $out/lib/Orca/resources/node_modules/@koromix/koffi-linux-*/musl_*
       chmod +x $out/lib/Orca/orca-ide $out/lib/Orca/resources/bin/orca-ide
@@ -149,7 +155,11 @@ let
     home.packages = [ orca ];
 
     systemd.user.services.orca = {
-      Unit.Description = "Orca background service";
+      Unit = {
+        Description = "Orca desktop app";
+        After = [ "graphical-session.target" ];
+        PartOf = [ "graphical-session.target" ];
+      };
       Service = {
         Type = "simple";
         WorkingDirectory = "%h";
@@ -157,11 +167,11 @@ let
           "LIBGL_ALWAYS_SOFTWARE=1"
           "PATH=%h/.local/bin:%h/.bun/bin:/etc/profiles/per-user/${username}/bin:/run/current-system/sw/bin:/usr/bin:/bin"
         ];
-        ExecStart = "${orca}/bin/orca serve --port 6768";
+        ExecStart = "${orca}/bin/orca-ide";
         Restart = "on-failure";
         RestartSec = 10;
       };
-      Install.WantedBy = [ "default.target" ];
+      Install.WantedBy = [ "graphical-session.target" ];
     };
   };
 in
