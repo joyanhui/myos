@@ -173,6 +173,7 @@ assert lib.assertMsg (unknownTags == [ ])
         ++ importIf (hasTag "darwin") ./modules/system/darwin_base.nix
         ++ importIf (hasTag "darwin") ./modules/apps/browser/brave_darwin.nix
         ++ importIf (hasTag "darwin") ./modules/input-method/squirrel_darwin.nix
+        ++ importIf (hasTag "darwin") ./modules/input-method/doubaoime_darwin.nix
         ++ importIf (hasTag "ai" || hasTag "standaloneLinux") ./modules/ai/ai_common.nix
         ++ importIf (hasTag "ai" || hasTag "standaloneLinux") ./modules/ai/t3code.nix;
     }
