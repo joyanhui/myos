@@ -1,11 +1,16 @@
 {
   pkgs,
+  lib,
   username,
   global_settings,
   hmStandalone ? false,
+  moduleTags ? [ ],
   ...
 }:
 let
+  isDarwin = lib.elem "darwin" moduleTags;
+  listenOn = if isDarwin then "unix:/tmp/mykitty.sock" else "unix:@mykitty";
+  kittyBin = if isDarwin then "/Applications/kitty.app/Contents/MacOS/kitty" else "${pkgs.kitty}/bin/kitty";
   kittyHelp = pkgs.writeShellScriptBin "kitty-help" ''
     cat <<'EOF'
     Kitty 快捷键（默认及当前配置）
@@ -33,8 +38,6 @@ let
     font_family ${font.mono}
     font_size ${toString font.size.term}
 
-    theme Wez
-
     term xterm-256color
 
     tab_fade 1 1 1
@@ -44,7 +47,7 @@ let
     modify_font underline_thickness 150%
 
     allow_remote_control yes
-    listen_on unix:@mykitty
+    listen_on ${listenOn}
 
     background_opacity 0.88
     background ${background}
@@ -89,11 +92,10 @@ let
       exit 1
     fi
 
-    exec ${pkgs.kitty}/bin/kitty --config "$configFile" "$@"
+    exec ${kittyBin} --config "$configFile" "$@"
   '';
   homeConfig = {
-    home.packages = [
-      pkgs.kitty
+    home.packages = lib.optionals (!isDarwin) [ pkgs.kitty ] ++ [
       kittyRandomBg
       kittyHelp
     ];
@@ -104,7 +106,8 @@ in
 if hmStandalone then
   homeConfig
 else
-  {
+  lib.optionalAttrs isDarwin { homebrew.casks = [ "kitty" ]; }
+  // {
     home-manager = {
       users.${username} = homeConfig;
     };

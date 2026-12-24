@@ -38,6 +38,8 @@
     transcrypt
   ];
 
+  fonts.packages = [ pkgs.sarasa-gothic ];
+
   homebrew = {
     enable = true;
     onActivation = {

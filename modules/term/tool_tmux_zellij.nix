@@ -1,10 +1,13 @@
 {
   pkgs,
+  lib,
   username,
   hmStandalone ? false,
+  moduleTags ? [ ],
   ...
 }:
 let
+  isDarwin = lib.elem "darwin" moduleTags;
   tmuxConfig = ''
     set -g extended-keys on
     set -g allow-passthrough on
@@ -108,9 +111,8 @@ let
   tmuxHelp = pkgs.writeShellScriptBin "tmux-help" multiplexerHelp;
   zellijHelp = pkgs.writeShellScriptBin "zellij-help" multiplexerHelp;
   homeConfig = {
-    home.packages = [
+    home.packages = [ tmuxHelp ] ++ lib.optionals (!isDarwin) [
       pkgs.unstable.zellij
-      tmuxHelp
       zellijHelp
     ];
 

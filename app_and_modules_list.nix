@@ -57,7 +57,7 @@ assert lib.assertMsg (unknownTags == [ ])
         ++ importIf (hasTag "common") ./modules/services/cron.nix
         ++ importIf (hasTag "common" || hasTag "standaloneLinux" || hasTag "darwin") ./modules/term/shell_bash_fish.nix
         ++ importIf (hasTag "common" || hasTag "standaloneLinux" || hasTag "darwin") ./modules/term/shell_brush.nix
-        ++ importIf (hasTag "common" || hasTag "standaloneLinux") ./modules/term/tool_tmux_zellij.nix
+        ++ importIf (hasTag "common" || hasTag "standaloneLinux" || hasTag "darwin") ./modules/term/tool_tmux_zellij.nix
         ++ importIf (hasTag "common") (import "${global_settings.secretRelDir}/user_credentials.nix")
         ++ importIf (
           hasTag "common" || hasTag "standaloneLinux"
