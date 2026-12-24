@@ -95,8 +95,6 @@ assert lib.assertMsg (unknownTags == [ ])
         ++ importIf (hasTag "dev" || hasTag "standaloneLinux") ./modules/system/font_i18n.nix
         ++ importIf (hasTag "dev") ./modules/system/nix_ld.nix
         ++ importIf (hasTag "dev" || hasTag "standaloneLinux" || hasTag "darwin") ./modules/term/term_kitty.nix
-        ++ importIf (hasTag "dev") ./modules/term/term_rio.nix
-        # ++ importIf (hasTag "standaloneLinux") ./modules/term/term_rio.nix
         ++ importIf (
           (hasTag "gui" && !hasTag "wsl") || hasTag "standaloneLinux"
         ) ./modules/term/term_vte.nix
