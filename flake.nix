@@ -11,7 +11,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     fcitx5-vinput = {
-      url = "github:fcitx5-vinput/fcitx5-vinput";
+      url = "github:fcitx5-vinput/fcitx5-vinput/1aa52df8510e5d14d98500c0dc1b8f50c21ce0f9";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     wechat-devtools = {

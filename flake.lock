@@ -18,6 +18,7 @@
       "original": {
         "owner": "fcitx5-vinput",
         "repo": "fcitx5-vinput",
+        "rev": "1aa52df8510e5d14d98500c0dc1b8f50c21ce0f9",
         "type": "github"
       }
     },
