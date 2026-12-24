@@ -39,9 +39,6 @@ let
     background = ${background}
     background-opacity = 0.88
     background-blur = true
-    quick-terminal-position = top
-    quick-terminal-size = 80%
-    quick-terminal-autohide = true
     term = xterm-256color
     font-family = "${font.mono}"
     font-size = ${toString font.size.term}

@@ -65,14 +65,6 @@ let
         name = "kitty/kitty.conf";
         value.text = kittyConfig (builtins.elemAt backgroundColors 0);
       }
-      {
-        name = "kitty/quick-access-terminal.conf";
-        value.text = ''
-          edge top
-          lines 50
-          hide_on_focus_loss yes
-        '';
-      }
     ]
     ++ builtins.genList (index: {
       name = "kitty/kitty_${toString index}.conf";

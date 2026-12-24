@@ -69,13 +69,17 @@ match.app_id = '^com\.github\.hluk\.copyq$'
 default_floating = true
 default_maximize_to_edges = false
 
+[[scratchpad]]
+name = "drawer1"
+hide_when_empty = true
+
 [keybinds]
 "Mod+Shift+Slash" = "cheatsheet-open"
 
 "Mod+Return" = "spawn kitty"
 "Mod+Shift+Return" = "spawn kitty-random-bg"
-"Mod+Shift+S" = "spawn kitten quick-access-terminal"
-"Mod+Ctrl+Shift+S" = "spawn ghostty +toggle-quick-terminal"
+"Mod+Shift+S" = "scratchpad-toggle drawer1"
+"Mod+Ctrl+Shift+S" = "window-move-to-scratchpad drawer1"
 "Mod+Shift+E" = "spawn thunar"
 "Mod+Shift+B" = { action = '''spawn sh -c 'exec "${REPO_DIR:?REPO_DIR is required}/script/wallpaper.py" static'''', repeat = false }
 "Mod+Ctrl+Shift+B" = { action = '''spawn sh -c 'exec "${REPO_DIR:?REPO_DIR is required}/script/wallpaper.py" dynamic'''', repeat = false }
