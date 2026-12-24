@@ -1,6 +1,6 @@
 本仓库为nixos和nixpkgs配置管理 + win11的一些常用脚本工具
 
-支持 NixOS系统管理；支持其他 Linux 发行版的nixpkgs；支持构建可引导的 raw 镜像和外部 EFI。
+支持 NixOS系统管理；支持其他 Linux 发行版的nixpkgs；支持 macOS（nix-darwin）；支持构建可引导的 raw 镜像和外部 EFI。
 
 ## Hosts
 
@@ -10,6 +10,7 @@
 - `rawos_amd_tb14p`：ThinkBook 14p Ryzen 7 6800H ES 工程机专用，在 `rawos_amd` 基础上加一个标签，为内置麦克风加载 ACPI 补充表。
 - `iso_installer`：不含桌面用作重装系统或维护系统用的命令行live盘，主要用来服务器重做系统等。
 - `homeConfigurations.linux`：Debian、Ubuntu 等基于 glibc Linux 的 standalone 配置。
+- `darwinConfigurations.mac-vm`：macOS 配置，软件由 Nix 接管（nix-darwin + home-manager，图形软件经 Homebrew cask 安装到应用程序文件夹）。
 
 ## 常用命令
 
@@ -24,6 +25,8 @@ nix build .#homeConfigurations.linux.activationPackage
 ./result/activate
 # 或
 home-manager switch --flake .#linux
+# 应用 macOS 配置
+sudo darwin-rebuild switch --flake .#mac-vm
 ```
 
 ### 维护 ISO

@@ -1,6 +1,6 @@
 AI: Read/reference this file, NEVER edit it (suggest only). Other files are editable.
 
-本仓库使用 Nix Flakes 和 home-manager，支持 NixOS、WSL2、基于 glibc 的 Linux standalone 环境，以及 Raw OS 镜像和外部 EFI 产物。
+本仓库使用 Nix Flakes 和 home-manager，支持 NixOS、WSL2、基于 glibc 的 Linux standalone 环境、macOS（nix-darwin，`darwinConfigurations.mac-vm`，软件全部 Nix 接管可复现，应用命令 `sudo darwin-rebuild switch --flake .#mac-vm`），以及 Raw OS 镜像和外部 EFI 产物。
 
 仓库结构、host 清单、常用命令、Raw OS 流程和敏感信息完整规则见 `README.md`和其他相关文档。本文只规定开发和配置规则以及约束。
 
