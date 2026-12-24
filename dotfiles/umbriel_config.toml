@@ -73,6 +73,10 @@ default_maximize_to_edges = false
 name = "drawer1"
 hide_when_empty = true
 
+[[scratchpad]]
+name = "drawer2"
+hide_when_empty = true
+
 [keybinds]
 "Mod+Shift+Slash" = "cheatsheet-open"
 
@@ -80,6 +84,8 @@ hide_when_empty = true
 "Mod+Shift+Return" = "spawn kitty-random-bg"
 "Mod+Shift+S" = "scratchpad-toggle drawer1"
 "Mod+Ctrl+Shift+S" = "window-move-to-scratchpad drawer1"
+"Mod+Shift+D" = "scratchpad-toggle drawer2"
+"Mod+Ctrl+Shift+D" = "window-move-to-scratchpad drawer2"
 "Mod+Shift+E" = "spawn thunar"
 "Mod+Shift+B" = { action = '''spawn sh -c 'exec "${REPO_DIR:?REPO_DIR is required}/script/wallpaper.py" static'''', repeat = false }
 "Mod+Ctrl+Shift+B" = { action = '''spawn sh -c 'exec "${REPO_DIR:?REPO_DIR is required}/script/wallpaper.py" dynamic'''', repeat = false }
