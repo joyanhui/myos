@@ -132,7 +132,7 @@
         linux = mkHost "standaloneLinux" [ ];
       };
 
-      darwinConfigurations.mac-vm =
+      darwinConfigurations.macos-x86 =
         let
           darwinTags = "darwin";
           moduleTags = nixpkgs.lib.splitString "|" darwinTags;

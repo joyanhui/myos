@@ -10,7 +10,7 @@
 - `rawos_amd_tb14p`：ThinkBook 14p Ryzen 7 6800H ES 工程机专用，在 `rawos_amd` 基础上加一个标签，为内置麦克风加载 ACPI 补充表。
 - `iso_installer`：不含桌面用作重装系统或维护系统用的命令行live盘，主要用来服务器重做系统等。
 - `homeConfigurations.linux`：Debian、Ubuntu 等基于 glibc Linux 的 standalone 配置。
-- `darwinConfigurations.mac-vm`：macOS 配置，软件由 Nix 接管（nix-darwin + home-manager，图形软件经 Homebrew cask 安装到应用程序文件夹）。
+- `darwinConfigurations.macos-x86`：macOS 配置，软件由 Nix 接管（nix-darwin + home-manager，图形软件经 Homebrew cask 安装到应用程序文件夹）。
 
 ## 常用命令
 
@@ -26,7 +26,7 @@ nix build .#homeConfigurations.linux.activationPackage
 # 或
 home-manager switch --flake .#linux
 # 应用 macOS 配置
-sudo darwin-rebuild switch --flake .#mac-vm
+sudo darwin-rebuild switch --flake .#macos-x86
 ```
 
 ### 维护 ISO
