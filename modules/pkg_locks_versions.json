@@ -25,20 +25,6 @@
           "hash": "sha256-6Vo6Hw254S4YkiWWa5cbc8vn5l3DLRSmKHhU/5TatLA="
         }
       }
-    },
-    "orca": {
-      "version": "1.4.321",
-      "version_check": {
-        "type": "github-release-latest",
-        "owner": "stablyai",
-        "repo": "orca"
-      },
-      "sources": {
-        "src": {
-          "url": "https://www.github.com/stablyai/orca/releases/download/v{version}/orca-ide_{version}_amd64.deb",
-          "hash": "sha256-tZMZTb+CWo1aBcYzrg2M45WZUHvEF7bcXHsC4kUt1Gg="
-        }
-      }
     }
   }
 }

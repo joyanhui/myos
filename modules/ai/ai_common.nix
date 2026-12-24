@@ -1,5 +1,7 @@
 {
   config,
+  pkgs,
+  inputs,
   username,
   global_settings,
   hmStandalone ? false,
@@ -7,12 +9,17 @@
 }:
 let
   readme = ''
-    # AI CLI 工具安装命令（bun 全局，供参考）
-    bun add -g --ignore-scripts @earendil-works/pi-coding-agent
+    # AI CLI 工具由 numtide/llm-agents.nix 提供（pi/opencode/codebuddy-code/orca/t3code）
     # 配置文件由本模块软链：pi 在 ~/.pi/agent
     # Credential-bearing files are sourced from security/_protected/, whose committed contents are protected by repository transcrypt encryption (pi_auth.json); models.json contains no credentials and stays in dotfiles
   '';
+  llmAgents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
   homeConfig = { config, ... }: {
+        home.packages = [
+          llmAgents.pi
+          llmAgents.opencode
+          llmAgents.codebuddy-code
+        ];
         home.file = {
           # opencode tui
           ".config/opencode/tui.json" = {

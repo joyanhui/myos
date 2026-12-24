@@ -1,13 +1,17 @@
 {
   pkgs,
+  inputs,
   username,
   hmStandalone ? false,
   ...
 }:
 let
+  llmAgents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
+
   homeConfig = {
-    home.packages = with pkgs; [
-      t3code
+    home.packages = [
+      llmAgents.t3code
+      llmAgents.t3code-desktop
     ];
 
     systemd.user.services.t3code = {
@@ -15,7 +19,7 @@ let
       Service = {
         Type = "simple";
         WorkingDirectory = "%h";
-        ExecStart = "${pkgs.t3code}/bin/t3 serve --lan --port 3773";
+        ExecStart = "${llmAgents.t3code}/bin/t3 serve --lan --port 3773";
         Restart = "on-failure";
         RestartSec = 10;
       };
