@@ -19,7 +19,7 @@
       "maxTokensField": "max_tokens"
      },
      "id": "gpt-6-luna",
-     "name": "GPT-6 Luna",
+     "name": "GPT-6 Luna (4Router)",
      "reasoning": true,
      "input": [
       "text",
@@ -46,7 +46,7 @@
    "models": [
     {
      "id": "deepseek-v4-flash",
-     "name": "DeepSeek V4 Flash",
+     "name": "DeepSeek V4 Flash (LaneAI)",
      "reasoning": true,
      "input": [
       "text"
@@ -79,7 +79,7 @@
    "models": [
     {
      "id": "gpt-6.3-astra",
-     "name": "GPT-6.3 Astra",
+     "name": "GPT-6.3 Astra (AIHub)",
      "reasoning": true,
      "input": [
       "text",
@@ -99,7 +99,7 @@
     },
     {
      "id": "gpt-6.2-sol",
-     "name": "GPT-6.2 Sol",
+     "name": "GPT-6.2 Sol (AIHub)",
      "reasoning": true,
      "input": [
       "text",
@@ -126,7 +126,7 @@
    "models": [
     {
      "id": "deepseek-v4.1-flash",
-     "name": "DeepSeek V4.1 Flash",
+     "name": "DeepSeek V4.1 Flash (AIHub)",
      "reasoning": true,
      "input": [
       "text"
@@ -152,7 +152,7 @@
     },
     {
      "id": "deepseek-v4.1-flash-1017",
-     "name": "DeepSeek V4.1 Flash 1017",
+     "name": "DeepSeek V4.1 Flash 1017 (AIHub)",
      "reasoning": true,
      "input": [
       "text"
@@ -185,7 +185,7 @@
    "models": [
     {
      "id": "glm-5.3",
-     "name": "GLM-5.3",
+     "name": "GLM-5.3 (AIHub)",
      "reasoning": true,
      "input": [
       "text"
@@ -202,7 +202,7 @@
    "models": [
     {
      "id": "kimi-k3",
-     "name": "Kimi K3",
+     "name": "Kimi K3 (AIHub)",
      "reasoning": true,
      "input": [
       "text"
@@ -219,7 +219,7 @@
    "models": [
     {
      "id": "gpt-6.2-sol",
-     "name": "GPT-6.2 Sol",
+     "name": "GPT-6.2 Sol (hub.linux.do)",
      "reasoning": true,
      "input": [
       "text",
@@ -239,7 +239,7 @@
     },
     {
      "id": "gpt-6.3-astra",
-     "name": "GPT-6.3 Astra",
+     "name": "GPT-6.3 Astra (hub.linux.do)",
      "reasoning": true,
      "input": [
       "text",
@@ -266,7 +266,7 @@
    "models": [
     {
      "id": "claude-fable-5-2",
-     "name": "Claude Fable 5.2",
+     "name": "Claude Fable 5.2 (AIHub)",
      "reasoning": true,
      "input": [
       "text",
@@ -282,7 +282,7 @@
     },
     {
      "id": "claude-opus-5-5",
-     "name": "Claude Opus 5.5",
+     "name": "Claude Opus 5.5 (AIHub)",
      "reasoning": true,
      "input": [
       "text",
@@ -302,7 +302,7 @@
     },
     {
      "id": "claude-sonnet-5-5",
-     "name": "Claude Sonnet 5.5",
+     "name": "Claude Sonnet 5.5 (AIHub)",
      "reasoning": true,
      "input": [
       "text",

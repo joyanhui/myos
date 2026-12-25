@@ -50,13 +50,6 @@ let
             source = config.lib.file.mkOutOfStoreSymlink "${global_settings.repoDir}/dotfiles/pi_global_AGENTS.md";
             force = true;
           };
-          # skills 与 mcp
-          ".agents/skills".source =
-            config.lib.file.mkOutOfStoreSymlink "${global_settings.repoDir}/modules/ai/skill";
-          ".config/mcp/mcp.json" = {
-            source = config.lib.file.mkOutOfStoreSymlink "${global_settings.repoDir}/dotfiles/mcp.json";
-            force = true;
-          };
           # readme
           ".cargo/rust.nix.readme.md".text = readme;
         };
