@@ -23,6 +23,7 @@
         zigPackages
         nimPackages
         odinPackages
+        wchPackages
         pythonPackages
         flutterPackages
         android
@@ -42,6 +43,7 @@
           ++ zigPackages
           ++ nimPackages
           ++ odinPackages
+          ++ wchPackages
           ++ pythonPackages.packages
           ++ flutterPackages
           ++ android.packages;

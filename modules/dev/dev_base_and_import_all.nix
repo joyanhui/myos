@@ -31,6 +31,7 @@ let
       zigPackages
       nimPackages
       odinPackages
+      wchPackages
       pythonPackages.packages
       flutterPackages
     ]
@@ -53,6 +54,14 @@ if hmStandalone then
 else
   {
     environment.systemPackages = devPkgs;
+
+    services.udev.extraRules = ''
+      SUBSYSTEM=="usb", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="8010", GROUP="dialout", MODE="0660", TAG+="uaccess"
+      SUBSYSTEM=="usb", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="8012", GROUP="dialout", MODE="0660", TAG+="uaccess"
+      SUBSYSTEM=="usb", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="55e0", GROUP="dialout", MODE="0660", TAG+="uaccess"
+      SUBSYSTEM=="usb", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="55dd", GROUP="dialout", MODE="0660", TAG+="uaccess"
+      SUBSYSTEM=="usb", ATTRS{idVendor}=="4348", ATTRS{idProduct}=="55e0", GROUP="dialout", MODE="0660", TAG+="uaccess"
+    '';
 
     home-manager.users.${username} = { config, ... }: {
 

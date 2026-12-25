@@ -35,7 +35,8 @@ let
     - zigPackages：zig + zls + zigdoc
     - nimPackages：nim + nimble + nimlangserver + nph
     - odinPackages：odin + ols（含 odinfmt）
-    - ch32Packages：CH32 工具（LLVM、WCH-Link 烧录、OpenOCD/GDB 与串口、SDI Print）；Zig 由 zigPackages 提供
+    - wchPackages：WCH 工具（wlink、wchisp、rvprog、minichlink、wch-openocd）
+    - ch32Packages：wchPackages + CH32 专用 gdb-svd、LLVM、GDB 与串口；Zig 由 zigPackages 提供
     - pythonPackages：python314 + uv / ruff / pyright 等
     - flutterPackages：flutter（Android 构建依赖 android 组）
     - android：Android SDK / NDK + jdk17；env 含 ANDROID_HOME / JAVA_HOME 等
@@ -328,11 +329,68 @@ let
         -iex "svd_load ${svd}" "$@"
     '';
 
+  rvprog = pkgs.python314Packages.buildPythonApplication {
+    pname = "rvprog";
+    version = "1.13.0";
+    pyproject = true;
+    src = pkgs.fetchurl {
+      url = "https://files.pythonhosted.org/packages/7f/02/b145f10e7df734a0960e8251e0ca4196453405411287494bf18b3b3aadf2/rvprog-1.13.0.tar.gz";
+      hash = "sha256-3BS+1HT15aNUqnTSd+9hVD7+wIf4HfZEGRWyuJDmysU=";
+    };
+    build-system = [ pkgs.python314Packages.setuptools ];
+    dependencies = [ pkgs.python314Packages.pyusb ];
+    pythonImportsCheck = [ "rvprog" ];
+    meta = {
+      description = "Programming tool for WCH RISC-V microcontrollers using WCH-Link";
+      homepage = "https://github.com/wagiminator/MCU-Flash-Tools";
+      license = pkgs.lib.licenses.mit;
+      mainProgram = "rvprog";
+      platforms = pkgs.lib.platforms.linux;
+    };
+  };
+
+  minichlink = pkgs.stdenv.mkDerivation {
+    pname = "minichlink";
+    version = "0-unstable-2026-12-25";
+    src = pkgs.fetchurl {
+      url = "https://codeload.github.com/cnlohr/ch32fun/tar.gz/b199fa5163743c5fdc7105207fcb2e3ec694a434";
+      name = "ch32fun-b199fa5.tar.gz";
+      hash = "sha256-Pk6mnwiooIrhSRoZuHmBdkOd7QdFlw7KC+FKFU5E+dU=";
+    };
+    postUnpack = ''
+      export sourceRoot="$sourceRoot/minichlink"
+    '';
+    buildInputs = pkgList "udev|libusb1";
+    installPhase = ''
+      runHook preInstall
+      mkdir -p $out/bin $out/lib $out/lib/udev/rules.d
+      cp minichlink $out/bin/
+      cp minichlink.so $out/lib/
+      cp 99-minichlink.rules $out/lib/udev/rules.d/
+      runHook postInstall
+    '';
+    meta = {
+      description = "Programmer and debugger for WCH-LinkE and WCH RISC-V microcontrollers";
+      homepage = "https://github.com/cnlohr/ch32fun";
+      license = pkgs.lib.licenses.mit;
+      mainProgram = "minichlink";
+      platforms = pkgs.lib.platforms.linux;
+    };
+  };
+
+  wchPackages =
+    pkgList "wlink|wchisp"
+    ++ [
+      wchOpenocd
+      rvprog
+      minichlink
+    ];
+
   ch32Packages =
-    pkgList "gdb|wlink|tio"
+    wchPackages
+    ++ pkgList "gdb|tio"
     ++ [
       (pkgs.lib.getBin pkgs.llvmPackages.llvm)
-      wchOpenocd
       ch32GdbSvd
     ];
 
@@ -392,6 +450,7 @@ in
     zigPackages
     nimPackages
     odinPackages
+    wchPackages
     ch32Packages
     pythonPackages
     flutterPackages
