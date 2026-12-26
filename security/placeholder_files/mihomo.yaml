@@ -132,6 +132,19 @@ proxy-groups:
         DIRECT,
       ]
 
+  - name: AnyRouter专用
+    type: select
+    proxies:
+      [
+        DIRECT,
+        🚀 节点选择,
+        🇺🇲美国,
+        🇭🇰香港,
+        🇯🇵日本,
+        🇸🇬新加坡,
+        自动选择,
+      ]
+
   - name: AI专用
     type: select
     proxies:
@@ -459,7 +472,7 @@ rules:
   - DOMAIN-SUFFIX,npmmirror.com,DIRECT
   - DOMAIN-SUFFIX,cenguigui.cn,DIRECT
   - DOMAIN-SUFFIX,muyuan.do,DIRECT
-  - DOMAIN-SUFFIX,anyrouter.top,DIRECT
+  - DOMAIN-SUFFIX,anyrouter.top,AnyRouter专用
   - DOMAIN-SUFFIX,hybgzs.com,DIRECT
   - DOMAIN-SUFFIX,xiaomimimo.com,DIRECT
   - DOMAIN-SUFFIX,v6.66666.host,DIRECT
