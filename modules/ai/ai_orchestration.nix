@@ -10,32 +10,15 @@
 let
   llmAgents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
   orca = llmAgents.orca;
-  orcaOpen = pkgs.writeShellScriptBin "orca-open" ''
-    url="$(${orca}/bin/orca pair --json | ${pkgs.jq}/bin/jq -r .result.webClientUrl)"
-    if [ -n "$url" ] && [ "$url" != "null" ]; then
-      exec ${pkgs.xdg-utils}/bin/xdg-open "$url"
-    fi
-    exec ${pkgs.xdg-utils}/bin/xdg-open http://127.0.0.1:6768
-  '';
-  t3codeOpen = pkgs.writeShellScriptBin "t3code-open" ''
-    url="$(${llmAgents.t3code}/bin/t3 pair | ${pkgs.gnused}/bin/sed -n 's/^Pairing URL: //p')"
-    if [ -n "$url" ]; then
-      exec ${pkgs.xdg-utils}/bin/xdg-open "$url"
-    fi
-    exec ${pkgs.xdg-utils}/bin/xdg-open http://127.0.0.1:3773
-  '';
-
   homeConfig = { config, ... }: {
     home.packages = [
       orca
-      orcaOpen
       llmAgents.t3code
-      t3codeOpen
     ];
 
     xdg.desktopEntries."orca-ide" = {
       name = "Orca";
-      exec = "orca-open";
+      exec = "xdg-open http://127.0.0.1:6768";
       icon = "orca-ide";
       categories = [ "Development" ];
       terminal = false;
@@ -44,7 +27,7 @@ let
 
     xdg.desktopEntries."t3code" = {
       name = "T3 Code";
-      exec = "t3code-open";
+      exec = "xdg-open http://127.0.0.1:3773";
       icon = "web-browser";
       categories = [ "Development" ];
       terminal = false;
