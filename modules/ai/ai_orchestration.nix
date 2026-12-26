@@ -15,8 +15,25 @@ let
     home.packages = [
       orca
       llmAgents.t3code
-      llmAgents.t3code-desktop
     ];
+
+    xdg.desktopEntries."orca-ide" = {
+      name = "Orca";
+      exec = "xdg-open http://127.0.0.1:6768";
+      icon = "orca-ide";
+      categories = [ "Development" ];
+      terminal = false;
+      type = "Application";
+    };
+
+    xdg.desktopEntries."t3code" = {
+      name = "T3 Code";
+      exec = "xdg-open http://127.0.0.1:3773";
+      icon = "web-browser";
+      categories = [ "Development" ];
+      terminal = false;
+      type = "Application";
+    };
 
     home.file = {
       # skills 与 mcp
