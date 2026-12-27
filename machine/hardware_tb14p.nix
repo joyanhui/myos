@@ -45,6 +45,8 @@ let
 in
 {
   # 工程机固件没有声明内置数字麦克风，靠这块 ACPI 表告诉内核它存在。
+  networking.hostName = "thinkbook";
+
   boot.initrd.prepend = [ "${dmicInitrd}" ];
 
   services.logind.settings.Login = {
