@@ -13,7 +13,7 @@ let
     "wsl"
     "rawos_amd"
     "rawos_amd_tb14p"
-    "X240"
+    "x240"
     "amd"
     "intel"
     "standaloneLinux"
@@ -69,7 +69,7 @@ assert lib.assertMsg (unknownTags == [ ])
         ++ importIf (hasTag "amd") ./machine/hardware_amd.nix
         ++ importIf (hasTag "rawos_amd_tb14p") ./machine/hardware_tb14p.nix
         ++ importIf (hasTag "intel") ./machine/hardware_intel.nix
-        ++ importIf (hasTag "X240") ./machine/hardware_x240.nix
+        ++ importIf (hasTag "x240") ./machine/hardware_x240.nix
         ++ importIf (hasTag "common") ./modules/apps/fastfetch.nix
 
         ++ importIf (hasTag "amd") ./modules/services/input_keybord_map.nix

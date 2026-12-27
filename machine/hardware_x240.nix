@@ -1,7 +1,7 @@
 { pkgs, lib, ... }:
 
 {
-  networking.hostName = "X240";
+  networking.hostName = "x240";
 
   hardware.cpu.intel.updateMicrocode = true;
   hardware.enableRedistributableFirmware = true;

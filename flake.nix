@@ -126,7 +126,7 @@
         rawos_amd = mkHost rawosAmdTags rawosWorkModules;
         rawos_amd_tb14p = mkHost "${rawosAmdTags}|rawos_amd_tb14p" rawosWorkModules;
         rawos_intel = mkHost rawosIntelTags rawosWorkModules;
-        X240 = mkHost "${rawosIntelTags}|X240" rawosWorkModules;
+        x240 = mkHost "${rawosIntelTags}|x240" rawosWorkModules;
       };
 
       homeConfigurations = {
