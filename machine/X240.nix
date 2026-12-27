@@ -36,6 +36,13 @@
     cores = 2;
   };
 
+  systemd.sleep.settings.Sleep = {
+    AllowSuspend = true;
+    AllowHibernation = false;
+    AllowHybridSleep = false;
+    AllowSuspendThenHibernate = false;
+  };
+
   services.journald.settings.Journal = {
     SystemMaxUse = "200M";
     RuntimeMaxUse = "100M";

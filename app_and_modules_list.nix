@@ -51,7 +51,6 @@ assert lib.assertMsg (unknownTags == [ ])
         ++ importIf (hasTag "common") ./modules/system/nix_config.nix
         ++ importIf (hasTag "common") ./modules/system/system_defaults.nix
         ++ importIf (hasTag "common") ./modules/system/zram.nix
-        ++ importIf (hasTag "rawos_amd" || hasTag "X240") ./modules/system/no_sleep.nix
         ++ importIf (hasTag "wsl") ./modules/system/swap_zram_wsl.nix
         ++ importIf (hasTag "common") ./modules/services/openssh.nix
         ++ importIf (hasTag "common") ./modules/services/cron.nix

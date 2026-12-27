@@ -47,6 +47,17 @@ in
   # 工程机固件没有声明内置数字麦克风，靠这块 ACPI 表告诉内核它存在。
   boot.initrd.prepend = [ "${dmicInitrd}" ];
 
+  services.logind.settings.Login = {
+    IdleAction = "ignore";
+  };
+
+  systemd.sleep.settings.Sleep = {
+    AllowSuspend = false;
+    AllowHibernation = false;
+    AllowHybridSleep = false;
+    AllowSuspendThenHibernate = false;
+  };
+
   zramSwap.enable = lib.mkForce false;
   swapDevices = lib.mkForce [ ];
   systemd.services."create-swapfile-btrfs".enable = lib.mkForce false;
