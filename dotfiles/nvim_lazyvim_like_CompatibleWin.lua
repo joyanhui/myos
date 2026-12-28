@@ -95,6 +95,7 @@ require("lazy").setup({
     { "neovim/nvim-lspconfig", opts = { servers = servers, inlay_hints = { exclude = { "vue", "nim" } } } },
     {
       "saghen/blink.cmp",
+      version = "1.*",
       opts = function(_, opts)
         opts.enabled = function()
           return vim.bo.filetype ~= "markdown"
