@@ -120,6 +120,7 @@ in
   ];
 
   image.repart = {
+    enable = true;
     name = "nixos";
     sectorSize = 512;
     partitions = {
