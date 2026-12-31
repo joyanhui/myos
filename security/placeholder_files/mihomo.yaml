@@ -434,8 +434,8 @@ proxy-groups:
   - name: 自动Sky-ALL
     type: url-test
     include-all: true
-    filter: "(?i)^sky-(?!.*公益).*"
-    exclude-filter: "公益"
+    filter: "(?i)^sky-(?!.*(公益|香港)).*"
+    exclude-filter: "公益|香港"
     tolerance: 10
   - name: 🇯🇵🇰🇷🇸🇬自动sky日韩新
     type: url-test
