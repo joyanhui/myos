@@ -17,7 +17,7 @@ tun:
   auto-detect-interface: true
 proxy-providers:
   # cf1:
-  #   # url: 'https://websocket.leiyanhui.com/my?clash' # https://ws.syx8.eu.org/PLACEHOLDER_TOKEN?clash  PLACEHOLDER_TOKEN
+  #   # url: 'https://websocket.leiyanhui.com/my?clash' # https://ws.syx8.eu.org/4a8b8eaf-3e6c-472d-bf8c-d5cc82490dbf?clash  4a8b8eaf-3e6c-472d-bf8c-d5cc82490dbf
   #   url: 'https://ws.syx8.eu.org/my?clash'
   #   type: http
   #   interval: 600
@@ -125,24 +125,12 @@ proxy-groups:
         🇯🇵🇰🇷🇸🇬自动sky日韩新,
         🇯🇵🇰🇷🇸🇬自动fn日韩新,
         🇺🇲自动sky美国,
+        自动Sky-ALL,
         🇺🇲美国,
         🌍其它地区,
         全部节点,
         自动选择,
         DIRECT,
-      ]
-
-  - name: AnyRouter专用
-    type: select
-    proxies:
-      [
-        DIRECT,
-        🚀 节点选择,
-        🇺🇲美国,
-        🇭🇰香港,
-        🇯🇵日本,
-        🇸🇬新加坡,
-        自动选择,
       ]
 
   - name: AI专用
@@ -161,6 +149,7 @@ proxy-groups:
         🇯🇵🇰🇷🇸🇬自动sky日韩新,
         🇯🇵🇰🇷🇸🇬自动fn日韩新,
         🇺🇲自动sky美国,
+        自动Sky-ALL,
         🇺🇲美国,
         🌍其它地区,
         全部节点,
@@ -168,12 +157,11 @@ proxy-groups:
         DIRECT,
       ]
 
-  - name: AI中转站专用
+  - name: AI中转站
     type: select
     proxies:
       [
         🚀 节点选择,
-        AI专用,
         🇹🇼台湾,
         🇭🇰香港,
         🇯🇵日本,
@@ -185,6 +173,7 @@ proxy-groups:
         🇯🇵🇰🇷🇸🇬自动sky日韩新,
         🇯🇵🇰🇷🇸🇬自动fn日韩新,
         🇺🇲自动sky美国,
+        自动Sky-ALL,
         🇺🇲美国,
         🌍其它地区,
         全部节点,
@@ -209,6 +198,7 @@ proxy-groups:
         🇯🇵🇰🇷🇸🇬自动sky日韩新,
         🇯🇵🇰🇷🇸🇬自动fn日韩新,
         🇺🇲自动sky美国,
+        自动Sky-ALL,
         🇺🇲美国,
         🌍其它地区,
         全部节点,
@@ -233,6 +223,7 @@ proxy-groups:
         🇯🇵🇰🇷🇸🇬自动sky日韩新,
         🇯🇵🇰🇷🇸🇬自动fn日韩新,
         🇺🇲自动sky美国,
+        自动Sky-ALL,
         🇺🇲美国,
         🌍其它地区,
         全部节点,
@@ -257,6 +248,7 @@ proxy-groups:
         🇯🇵🇰🇷🇸🇬自动sky日韩新,
         🇯🇵🇰🇷🇸🇬自动fn日韩新,
         🇺🇲自动sky美国,
+        自动Sky-ALL,
         🇺🇲美国,
         🌍其它地区,
         全部节点,
@@ -280,6 +272,7 @@ proxy-groups:
         🇯🇵🇰🇷🇸🇬自动sky日韩新,
         🇯🇵🇰🇷🇸🇬自动fn日韩新,
         🇺🇲自动sky美国,
+        自动Sky-ALL,
         🇺🇲美国,
         🌍其它地区,
         全部节点,
@@ -303,6 +296,7 @@ proxy-groups:
         🇯🇵🇰🇷🇸🇬自动sky日韩新,
         🇯🇵🇰🇷🇸🇬自动fn日韩新,
         🇺🇲自动sky美国,
+        自动Sky-ALL,
         🇺🇲美国,
         🌍其它地区,
         全部节点,
@@ -326,6 +320,7 @@ proxy-groups:
         🇯🇵🇰🇷🇸🇬自动sky日韩新,
         🇯🇵🇰🇷🇸🇬自动fn日韩新,
         🇺🇲自动sky美国,
+        自动Sky-ALL,
         🇺🇲美国,
         🌍其它地区,
         全部节点,
@@ -349,6 +344,7 @@ proxy-groups:
         🇯🇵🇰🇷🇸🇬自动sky日韩新,
         🇯🇵🇰🇷🇸🇬自动fn日韩新,
         🇺🇲自动sky美国,
+        自动Sky-ALL,
         🇺🇲美国,
         🌍其它地区,
         全部节点,
@@ -372,6 +368,7 @@ proxy-groups:
         🇯🇵🇰🇷🇸🇬自动sky日韩新,
         🇯🇵🇰🇷🇸🇬自动fn日韩新,
         🇺🇲自动sky美国,
+        自动Sky-ALL,
         🇺🇲美国,
         🌍其它地区,
         全部节点,
@@ -434,6 +431,12 @@ proxy-groups:
     include-all: true
     filter: "(?i)sky-.*(美|us|unitedstates)"
     tolerance: 10
+  - name: 自动Sky-ALL
+    type: url-test
+    include-all: true
+    filter: "(?i)^sky-(?!.*公益).*"
+    exclude-filter: "公益"
+    tolerance: 10
   - name: 🇯🇵🇰🇷🇸🇬自动sky日韩新
     type: url-test
     include-all: true
@@ -451,7 +454,7 @@ proxy-groups:
 
 rules:
   - GEOIP,lan,DIRECT,no-resolve
-  - DOMAIN,aihub.top,AI中转站专用
+  - DOMAIN,aihub.top,AI中转站
   - DOMAIN,controlplane.tailscale.com,DIRECT
   - DOMAIN,log.tailscale.com,DIRECT
   - DOMAIN-REGEX,^derp[0-9]+[a-z]\.tailscale\.com$,DIRECT
@@ -472,7 +475,7 @@ rules:
   - DOMAIN-SUFFIX,npmmirror.com,DIRECT
   - DOMAIN-SUFFIX,cenguigui.cn,DIRECT
   - DOMAIN-SUFFIX,muyuan.do,DIRECT
-  - DOMAIN-SUFFIX,anyrouter.top,AnyRouter专用
+  - DOMAIN-SUFFIX,anyrouter.top,AI中转站
   - DOMAIN-SUFFIX,hybgzs.com,DIRECT
   - DOMAIN-SUFFIX,xiaomimimo.com,DIRECT
   - DOMAIN-SUFFIX,v6.66666.host,DIRECT
