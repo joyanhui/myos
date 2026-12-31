@@ -126,6 +126,7 @@ assert lib.assertMsg (unknownTags == [ ])
         # ++ importIf (hasTag "dev") ./modules/dev/tool_easy_eda.nix
         ++ importIf (hasTag "standaloneLinux") ./modules/dev/tool_easy_eda.nix
         ++ importIf (hasTag "dev") ./modules/dev/dev_lot_freerouting.nix
+        ++ importIf (hasTag "amd" || hasTag "intel") ./modules/dev/tool_kicad.nix
 
         ++ importIf (hasTag "input-method" && !hasTag "darwin") ./modules/input-method/fcitx5_rime.nix
         ++ importIf (hasTag "input-method" && !hasTag "darwin") ./modules/input-method/fcitx5_vinput.nix
