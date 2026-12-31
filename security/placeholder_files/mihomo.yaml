@@ -484,6 +484,60 @@ rules:
   - DOMAIN-SUFFIX,opencode.ai,DIRECT
   - DOMAIN-SUFFIX,music.haitangw.net,DIRECT
   - DOMAIN-SUFFIX,4router.net,DIRECT
+  # JLC
+  - DOMAIN-SUFFIX,fa-part.com,DIRECT
+  - DOMAIN-SUFFIX,forface3d.com,DIRECT
+  - DOMAIN-SUFFIX,jlc-3dp.cn,DIRECT
+  - DOMAIN-SUFFIX,jlc-3dp.com,DIRECT
+  - DOMAIN-SUFFIX,jlc-bbs.com,DIRECT
+  - DOMAIN-SUFFIX,jlc-cad.com,DIRECT
+  - DOMAIN-SUFFIX,jlc-cam.com,DIRECT
+  - DOMAIN-SUFFIX,jlc-cnc.com,DIRECT
+  - DOMAIN-SUFFIX,jlc-dfm.com,DIRECT
+  - DOMAIN-SUFFIX,jlc-drm.com,DIRECT
+  - DOMAIN-SUFFIX,jlc-ecad.com,DIRECT
+  - DOMAIN-SUFFIX,jlc-erp.com,DIRECT
+  - DOMAIN-SUFFIX,jlc-fpc.com,DIRECT
+  - DOMAIN-SUFFIX,jlc-gw.com,DIRECT
+  - DOMAIN-SUFFIX,jlc-jh.com,DIRECT
+  - DOMAIN-SUFFIX,jlc-layout.com,DIRECT
+  - DOMAIN-SUFFIX,jlc-pcb.com,DIRECT
+  - DOMAIN-SUFFIX,jlc-smt.com,DIRECT
+  - DOMAIN-SUFFIX,jlc-zh.com,DIRECT
+  - DOMAIN-SUFFIX,jlc.com,DIRECT
+  - DOMAIN-SUFFIX,jlc3dp.cn,DIRECT
+  - DOMAIN-SUFFIX,jlccad.com,DIRECT
+  - DOMAIN-SUFFIX,jlccam.com,DIRECT
+  - DOMAIN-SUFFIX,jlccnc.com,DIRECT
+  - DOMAIN-SUFFIX,jlcdfm.com,DIRECT
+  - DOMAIN-SUFFIX,jlcecad.com,DIRECT
+  - DOMAIN-SUFFIX,jlceda.cn,DIRECT
+  - DOMAIN-SUFFIX,jlceda.com,DIRECT
+  - DOMAIN-SUFFIX,jlcerp.com,DIRECT
+  - DOMAIN-SUFFIX,jlcfa.com,DIRECT
+  - DOMAIN-SUFFIX,jlcgroup.cn,DIRECT
+  - DOMAIN-SUFFIX,jlcops.com,DIRECT
+  - DOMAIN-SUFFIX,jlcsj.com,DIRECT
+  - DOMAIN-SUFFIX,jlcsmt.com,DIRECT
+  - DOMAIN-SUFFIX,lceda.cn,DIRECT
+  - DOMAIN-SUFFIX,lckfb.com,DIRECT
+  - DOMAIN-SUFFIX,oshwhub.com,DIRECT
+  - DOMAIN-SUFFIX,sanweihou.com,DIRECT
+  - DOMAIN-SUFFIX,sz-jlc.com,DIRECT
+  - DOMAIN-SUFFIX,szjlc.cn,DIRECT
+  - DOMAIN-SUFFIX,szlcsc.com,DIRECT
+  - DOMAIN-SUFFIX,zs-jlc.com,DIRECT
+  - DOMAIN-SUFFIX,zxhgroup.com,DIRECT
+  - DOMAIN-SUFFIX,easyeda.com,DIRECT
+  - DOMAIN-SUFFIX,jlcpcb.com,DIRECT
+  - DOMAIN-SUFFIX,lcsc.com,DIRECT
+  - DOMAIN-SUFFIX,jlc3dp.com,DIRECT
+  - DOMAIN-SUFFIX,jlcmc.com,DIRECT
+  - DOMAIN-SUFFIX,jlccan.com,DIRECT
+  - DOMAIN-SUFFIX,jlcdmp.com,DIRECT
+  - DOMAIN-SUFFIX,jlcone.com,DIRECT
+  - DOMAIN-SUFFIX,jlcext.com,DIRECT
+  - DOMAIN-SUFFIX,oshwlab.com,DIRECT
   - GEOSITE,github-copilot,Copilot
   - DOMAIN-SUFFIX,copilot.microsoft.com,Copilot
   - GEOSITE,github,🚀 节点选择
