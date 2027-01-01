@@ -1973,7 +1973,8 @@ function Keymaps.register()
       width = math.max(width, math.min(100, vim.fn.strdisplaywidth(line) + 4))
     end
     local buffer = api.nvim_create_buf(false, true)
-    local window = Float.center(buffer, width, math.min(#lines, math.floor(vim.o.lines * 0.8)), "Inspect Pos", " q close ")
+    local height = math.min(#lines, math.floor(vim.o.lines * 0.8))
+    local window = Float.make(buffer, width, height, math.floor((vim.o.columns - width) / 2), math.floor((vim.o.lines - height) / 2), "Inspect Pos", " q close ")
     api.nvim_buf_set_lines(buffer, 0, -1, false, lines)
     vim.bo[buffer].modifiable = false
     keymap("n", "q", function()
