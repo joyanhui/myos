@@ -1681,6 +1681,63 @@ function Float.command_line(visual)
   end
 end
 
+function Float.input_box(title, prefix, footer, on_enter, on_change)
+  local input = ""
+  local buffer = api.nvim_create_buf(false, true)
+  local width = math.min(80, math.floor(vim.o.columns * 0.7))
+  local window = Float.make(buffer, width, 1, math.floor((vim.o.columns - width) / 2), math.floor(vim.o.lines / 3), title, footer)
+  vim.wo[window].cursorline = false
+  local namespace = api.nvim_create_namespace("NzpInputBox")
+  local function update()
+    vim.bo[buffer].modifiable = true
+    api.nvim_buf_set_lines(buffer, 0, -1, false, { "  " .. prefix .. " " .. input })
+    vim.bo[buffer].modifiable = false
+    api.nvim_buf_clear_namespace(buffer, namespace, 0, -1)
+    api.nvim_buf_add_highlight(buffer, namespace, "NzpFloatPrompt", 0, 0, 3 + #prefix)
+    api.nvim_win_set_cursor(window, { 1, 3 + #prefix + #input })
+    vim.cmd("redraw")
+  end
+  update()
+  while true do
+    local ok, key = pcall(fn.getcharstr)
+    if not ok or key == "\27" or key == "\3" then
+      Float.close(buffer, window)
+      return
+    elseif key == "\r" or key == "\n" then
+      Float.close(buffer, window)
+      if input ~= "" then on_enter(input) end
+      return
+    elseif key == "\127" or key == "\8" or key == "\128kb" then
+      input = vim.fn.strcharpart(input, 0, math.max(fn.strchars(input) - 1, 0))
+    elseif key == "\21" then
+      input = ""
+    elseif fn.strchars(key) == 1 and key >= " " then
+      input = input .. key
+    end
+    update()
+    if on_change then on_change(input) end
+  end
+end
+
+function Search.current_file(backward)
+  local origin = api.nvim_win_get_cursor(0)
+  Float.input_box(backward and "Search Backward" or "Search", backward and "?" or "/", " Enter search - Esc cancel ", function(pattern)
+    fn.histadd("search", pattern)
+    fn.setreg("/", pattern)
+    vim.o.hlsearch = true
+    local found = fn.search(pattern, backward and "bW" or "W")
+    if found == 0 then
+      api.nvim_win_set_cursor(0, origin)
+      notify("Pattern not found: " .. pattern)
+    end
+  end, function(pattern)
+    if pattern ~= "" then
+      fn.setreg("/", pattern)
+      vim.o.hlsearch = true
+    end
+  end)
+end
+
 local Welcome = {}
 function Welcome.show()
   if fn.argc() > 0 or api.nvim_buf_get_name(0) ~= "" or api.nvim_buf_line_count(0) > 1 then return end
@@ -2152,6 +2209,12 @@ function Keymaps.register()
   keymap("x", "<Space>", function()
     LeaderMenu.show("x")
   end, { desc = "Leader Menu", nowait = true })
+  keymap("n", "/", function()
+    Search.current_file(false)
+  end, { desc = "Search Current File" })
+  keymap("n", "?", function()
+    Search.current_file(true)
+  end, { desc = "Search Current File Backward" })
   keymap("n", ":", function()
     Float.command_line(false)
   end, { desc = "Command Line" })
