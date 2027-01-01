@@ -1865,6 +1865,7 @@ function LeaderMenu.maps(mode, prefix)
     ["[q"] = "Previous Quickfix", ["]q"] = "Next Quickfix", ["[t"] = "Previous Tab", ["]t"] = "Next Tab",
     ["<C-W>h"] = "Window Left", ["<C-W>j"] = "Window Down", ["<C-W>k"] = "Window Up", ["<C-W>l"] = "Window Right",
     ["<C-W>s"] = "Split Horizontal", ["<C-W>v"] = "Split Vertical", ["<C-W>q"] = "Close Window",
+    ["<C-W><Left>"] = "Window Left", ["<C-W><Down>"] = "Window Down", ["<C-W><Up>"] = "Window Up", ["<C-W><Right>"] = "Window Right",
     ["<C-W>o"] = "Only Window", ["<C-W>="] = "Equalize Windows", ["<C-W>T"] = "Window to Tab",
   }
   for keys, desc in pairs(builtin_keys) do
@@ -1996,7 +1997,7 @@ function LeaderMenu.show(mode, start_prefix)
         break
       end
     else
-      local token = key == "\t" and "<Tab>" or key
+      local token = ({ ["\t"] = "<Tab>", ["\128ku"] = "<Up>", ["\128kd"] = "<Down>", ["\128kl"] = "<Left>", ["\128kr"] = "<Right>" })[key] or key
       local candidate = prefix .. token
       local has_longer = false
       for keys in pairs(maps) do
