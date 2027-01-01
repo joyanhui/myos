@@ -400,8 +400,8 @@ api.nvim_create_autocmd("BufEnter", {
   group = autocmd_group,
   callback = function(event)
     if vim.bo[event.buf].buftype == "" and vim.bo[event.buf].filetype ~= "lyn-welcome" then
-      vim.wo.number = vim.go.number
-      vim.wo.relativenumber = vim.go.relativenumber
+      vim.wo.number = vim.g.line_numbers ~= false
+      vim.wo.relativenumber = vim.g.line_numbers ~= false
       vim.wo.signcolumn = "yes"
       vim.wo.cursorline = true
     end
@@ -1997,9 +1997,10 @@ function Keymaps.register()
     end, { desc = entry[5] })
   end
   keymap("n", "<leader>ul", function()
-    vim.o.number = not vim.o.number
-    vim.o.relativenumber = vim.o.number
-    notify("line number: " .. tostring(vim.o.number))
+    vim.g.line_numbers = vim.g.line_numbers == false
+    vim.wo.number = vim.g.line_numbers
+    vim.wo.relativenumber = vim.g.line_numbers
+    notify("line number: " .. tostring(vim.g.line_numbers))
   end, { desc = "Toggle Line Number" })
   keymap("n", "<leader>ud", function()
     local enabled = not vim.diagnostic.is_enabled()
