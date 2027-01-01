@@ -1972,11 +1972,12 @@ function Keymaps.register()
     for _, line in ipairs(lines) do
       width = math.max(width, math.min(100, vim.fn.strdisplaywidth(line) + 4))
     end
-    local buffer, window = Float.make(" Inspect Pos ", width, math.min(#lines + 2, math.floor(vim.o.lines * 0.8)), " q close ")
+    local buffer = api.nvim_create_buf(false, true)
+    local window = Float.center(buffer, width, math.min(#lines, math.floor(vim.o.lines * 0.8)), "Inspect Pos", " q close ")
     api.nvim_buf_set_lines(buffer, 0, -1, false, lines)
     vim.bo[buffer].modifiable = false
     keymap("n", "q", function()
-      Float.close(window)
+      Float.close(buffer, window)
     end, { buffer = buffer, desc = "Close" })
   end, { desc = "Inspect Pos" })
   keymap("n", "<leader>uI", function()
