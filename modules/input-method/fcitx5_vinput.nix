@@ -6,7 +6,13 @@
   ...
 }:
 let
-  vinput = pkgs.unstable.fcitx5-vinput;
+  vinput = pkgs.unstable.fcitx5-vinput.overrideAttrs (_: {
+    version = "3.0.1";
+    src = pkgs.fetchurl {
+      url = "https://github.com/vinput-universe/vinput/archive/refs/tags/v3.0.1.tar.gz";
+      hash = "sha256-945wRGYApjsiRw1Uu0ffXn8Afxeor63sFAJV38CmpqM=";
+    };
+  });
 
   homeConfig = {
     systemd.user.packages = [ vinput ];
