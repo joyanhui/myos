@@ -6,45 +6,38 @@
 --   [d / ]d / <leader>dd / <leader>dq                          diagnostics
 --   <leader>sg / <leader>sr / <leader>sF                       grep project, replace project, replace buffer
 
+vim.o.loadplugins = false
+vim.cmd("packadd netrw")
+vim.cmd("packadd matchit")
+vim.cmd("runtime plugin/editorconfig.lua")
+vim.cmd("runtime plugin/osc52.lua")
+vim.cmd("runtime plugin/man.lua")
+vim.cmd("runtime plugin/shada.lua")
+
 local api = vim.api
 local fn = vim.fn
+local win = fn.has("win32") == 1
 
 vim.g.mapleader = " "
-vim.g.maplocalleader = " "
+vim.g.maplocalleader = "\\"
+vim.g.autoformat = true
+vim.g.markdown_recommended_style = 0
+vim.filetype.add({ extension = { json5 = "json5", tel = "netlist", tle = "netlist" } })
 
--- options
-vim.o.termguicolors = true
-vim.o.number = true
-vim.o.relativenumber = true
-vim.o.signcolumn = "yes:1"
-vim.o.cursorline = true
-vim.o.scrolloff = 4
-vim.o.splitright = true
-vim.o.splitbelow = true
-vim.o.timeoutlen = 400
-vim.o.updatetime = 250
-vim.o.confirm = true
-vim.o.hidden = true
-vim.o.swapfile = false
-vim.o.undofile = true
-vim.o.undodir = fn.stdpath("state") .. "/undo"
-fn.mkdir(vim.o.undodir, "p")
-vim.o.ignorecase = true
-vim.o.smartcase = true
-vim.o.inccommand = "nosplit"
-vim.o.expandtab = true
-vim.o.shiftwidth = 4
-vim.o.tabstop = 4
-vim.o.list = true
-vim.o.listchars = "tab:» ,trail:·,nbsp:␣"
-vim.o.completeopt = "menu,menuone,popup,fuzzy,noselect"
-vim.o.pumheight = 12
-vim.o.wildmode = "longest:full,full"
-vim.o.wildoptions = "pum,fuzzy"
-vim.o.grepprg = "rg --vimgrep --no-heading --smart-case --no-messages"
-vim.o.grepformat = "%f:%l:%c:%m"
-if fn.has("clipboard") == 1 or fn.executable("wl-copy") == 1 then
-  vim.o.clipboard = "unnamedplus"
+local function notify(msg)
+  vim.notify(tostring(msg), vim.log.levels.INFO, { title = "nvim_init_zero_plus" })
+end
+
+local function notify_missing(tool, feature)
+  vim.notify(("未安装 %s，%s不可用"):format(tool, feature), vim.log.levels.WARN, { title = "nvim_init_zero_plus" })
+  return false
+end
+
+local function has_tool(tool, feature)
+  if fn.executable(tool) == 1 then
+    return true
+  end
+  return notify_missing(tool, feature)
 end
 
 local map = function(mode, lhs, rhs, opts)
@@ -52,11 +45,134 @@ local map = function(mode, lhs, rhs, opts)
   vim.keymap.set(mode, lhs, rhs, opts)
 end
 
-local function notify(msg, level)
-  vim.notify(tostring(msg), level or vim.log.levels.INFO, { title = "nzp" })
+local group = api.nvim_create_augroup("NzpCore", { clear = true })
+
+local function root_dir()
+  return vim.fs.root(0, { ".git" }) or fn.getcwd()
 end
 
-local group = api.nvim_create_augroup("NzpCore", { clear = true })
+vim.o.autowrite = true
+vim.o.completeopt = "menu,menuone,noselect,popup,fuzzy"
+vim.o.conceallevel = 2
+vim.o.confirm = true
+vim.o.cursorline = true
+vim.o.expandtab = true
+vim.o.fillchars = "foldopen:,foldclose:,fold: ,foldsep: ,diff:╱,eob: "
+vim.o.foldlevel = 99
+vim.o.foldmethod = "indent"
+vim.o.foldtext = ""
+vim.o.formatoptions = "jcroqlnt"
+vim.o.grepformat = "%f:%l:%c:%m"
+if fn.executable("rg") == 1 then
+  vim.o.grepprg = "rg --vimgrep --no-heading --smart-case --no-messages"
+end
+vim.o.hidden = true
+vim.o.ignorecase = true
+vim.o.inccommand = "nosplit"
+vim.o.jumpoptions = "view"
+vim.o.laststatus = 3
+vim.o.linebreak = true
+vim.o.list = true
+vim.o.listchars = "tab:» ,trail:·,nbsp:␣"
+vim.o.mouse = "a"
+vim.o.number = true
+vim.o.pumblend = 10
+vim.o.pumheight = 10
+vim.o.relativenumber = true
+vim.o.ruler = false
+vim.o.scrolloff = 4
+vim.o.sessionoptions = "buffers,curdir,tabpages,winsize,help,globals,skiprtp,folds"
+vim.o.shiftround = true
+vim.o.shiftwidth = 2
+vim.o.shortmess = vim.o.shortmess .. "WIcC"
+vim.o.showmode = false
+vim.o.showtabline = 2
+vim.o.sidescrolloff = 8
+vim.o.signcolumn = "yes"
+vim.o.smartcase = true
+vim.o.smartindent = true
+vim.o.smoothscroll = true
+vim.o.spell = false
+vim.o.splitbelow = true
+vim.o.splitkeep = "screen"
+vim.o.splitright = true
+vim.o.tabstop = 2
+vim.o.termguicolors = true
+vim.o.timeoutlen = 300
+vim.o.undofile = true
+vim.o.undodir = fn.stdpath("state") .. "/undo"
+fn.mkdir(vim.o.undodir, "p")
+vim.o.undolevels = 10000
+vim.o.updatetime = 200
+vim.o.virtualedit = "block"
+vim.o.wildmode = "longest:full,full"
+vim.o.wildoptions = "pum,fuzzy"
+vim.o.winminwidth = 5
+vim.o.wrap = false
+pcall(vim.cmd.colorscheme, "habamax")
+
+if vim.env.SSH_CONNECTION then
+  vim.o.clipboard = ""
+else
+  local providers = { "wl-copy", "xclip", "xsel", "pbcopy", "clip.exe", "win32yank.exe" }
+  local has_clipboard = fn.has("clipboard") == 1
+  for _, provider in ipairs(providers) do
+    if fn.executable(provider) == 1 then
+      has_clipboard = true
+    end
+  end
+  if has_clipboard then
+    vim.o.clipboard = "unnamedplus"
+  end
+end
+
+function _G.NzpStatusline()
+  local name = api.nvim_buf_get_name(0)
+  name = name == "" and "[No Name]" or fn.fnamemodify(name, ":~:.")
+  name = name:gsub("%%", "%%%%")
+  local modified = vim.bo.modified and " [+]" or ""
+  local readonly = vim.bo.readonly and " [RO]" or ""
+  local counts = vim.diagnostic.count(0)
+  local errors = counts[vim.diagnostic.severity.ERROR] or 0
+  local warnings = counts[vim.diagnostic.severity.WARN] or 0
+  local diagnostics = ""
+  if errors > 0 then
+    diagnostics = diagnostics .. " E:" .. errors
+  end
+  if warnings > 0 then
+    diagnostics = diagnostics .. " W:" .. warnings
+  end
+  local filetype = vim.bo.filetype == "" and "" or " " .. vim.bo.filetype
+  return (" %s%s%s%s%s %%= %d:%d  %d%%%% "):format(name, modified, readonly, diagnostics, filetype, fn.line("."), fn.col("."), math.floor(fn.line(".") * 100 / math.max(fn.line("$"), 1)))
+end
+vim.o.statusline = "%!v:lua.NzpStatusline()"
+
+function _G.NzpTabline()
+  local parts = {}
+  for _, buf in ipairs(api.nvim_list_bufs()) do
+    if vim.bo[buf].buflisted then
+      local name = api.nvim_buf_get_name(buf)
+      name = name == "" and "[No Name]" or fn.fnamemodify(name, ":t")
+      name = name:gsub("%%", "%%%%")
+      if vim.bo[buf].modified then
+        name = name .. " [+]"
+      end
+      local highlight = buf == api.nvim_get_current_buf() and "%#TabLineSel#" or "%#TabLine#"
+      parts[#parts + 1] = highlight .. " " .. name .. " "
+    end
+  end
+  return table.concat(parts) .. "%#TabLineFill#"
+end
+vim.o.tabline = "%!v:lua.NzpTabline()"
+
+api.nvim_create_autocmd({ "FocusGained", "TermClose", "TermLeave" }, {
+  group = group,
+  callback = function()
+    if vim.o.buftype ~= "nofile" then
+      vim.cmd("checktime")
+    end
+  end,
+})
 
 api.nvim_create_autocmd("TextYankPost", {
   group = group,
@@ -65,9 +181,22 @@ api.nvim_create_autocmd("TextYankPost", {
   end,
 })
 
+api.nvim_create_autocmd("VimResized", {
+  group = group,
+  callback = function()
+    local current_tab = fn.tabpagenr()
+    vim.cmd("tabdo wincmd =")
+    vim.cmd("tabnext " .. current_tab)
+  end,
+})
+
 api.nvim_create_autocmd("BufReadPost", {
   group = group,
   callback = function(ev)
+    if vim.bo[ev.buf].filetype == "gitcommit" or vim.b[ev.buf].nzp_last_loc then
+      return
+    end
+    vim.b[ev.buf].nzp_last_loc = true
     local mark = api.nvim_buf_get_mark(ev.buf, '"')
     if mark[1] > 0 and mark[1] <= api.nvim_buf_line_count(ev.buf) then
       pcall(api.nvim_win_set_cursor, 0, mark)
@@ -77,78 +206,506 @@ api.nvim_create_autocmd("BufReadPost", {
 
 api.nvim_create_autocmd("FileType", {
   group = group,
-  pattern = { "markdown", "text", "gitcommit" },
-  callback = function()
-    vim.wo.wrap = true
-    vim.wo.linebreak = true
-    vim.wo.list = false
+  pattern = { "checkhealth", "help", "lspinfo", "notify", "qf" },
+  callback = function(ev)
+    vim.bo[ev.buf].buflisted = false
+    vim.schedule(function()
+      vim.keymap.set("n", "q", function()
+        vim.cmd("close")
+        pcall(api.nvim_buf_delete, ev.buf, { force = true })
+      end, { buffer = ev.buf, silent = true, desc = "Quit buffer" })
+    end)
   end,
 })
 
--- window and quickfix keys
-map("n", "<Esc>", "<cmd>nohlsearch<cr>", { desc = "clear search highlight" })
-map("n", "<C-h>", "<C-w>h", { silent = true, desc = "left window" })
-map("n", "<C-j>", "<C-w>j", { silent = true, desc = "down window" })
-map("n", "<C-k>", "<C-w>k", { silent = true, desc = "up window" })
-map("n", "<C-l>", "<C-w>l", { silent = true, desc = "right window" })
-map("n", "<S-h>", "<cmd>bprevious<cr>", { desc = "previous buffer" })
-map("n", "<S-l>", "<cmd>bnext<cr>", { desc = "next buffer" })
-map("n", "<leader>xx", "<cmd>copen<cr>", { desc = "open quickfix" })
-map("n", "<leader>xX", "<cmd>cclose<cr>", { desc = "close quickfix" })
-map("n", "]q", "<cmd>cnext<cr>", { desc = "next quickfix item" })
-map("n", "[q", "<cmd>cprevious<cr>", { desc = "previous quickfix item" })
+api.nvim_create_autocmd("FileType", {
+  group = group,
+  pattern = { "man" },
+  callback = function(ev)
+    vim.bo[ev.buf].buflisted = false
+  end,
+})
 
-vim.g.netrw_banner = 0
-map("n", "<leader>e", "<cmd>Lexplore<cr>", { desc = "file explorer" })
-
--- treesitter
 api.nvim_create_autocmd("FileType", {
   group = group,
   callback = function(ev)
-    if vim.bo[ev.buf].buftype == "" then
-      pcall(vim.treesitter.start, ev.buf)
+    local text_filetypes = { text = true, plaintex = true, typst = true, gitcommit = true, markdown = true }
+    vim.opt_local.spell = false
+    if text_filetypes[ev.match] then
+      vim.opt_local.wrap = true
+      vim.opt_local.linebreak = true
+      vim.opt_local.list = false
+    else
+      vim.opt_local.wrap = false
+      vim.opt_local.list = true
     end
   end,
 })
 
--- lsp
-local servers = {
-  { name = "lua_ls", cmd = { "lua-language-server" }, filetypes = { "lua" } },
-  { name = "gopls", cmd = { "gopls" }, filetypes = { "go", "gomod", "gowork" } },
-  { name = "rust_analyzer", cmd = { "rust-analyzer" }, filetypes = { "rust" } },
-  { name = "clangd", cmd = { "clangd" }, filetypes = { "c", "cpp", "objc", "objcpp" } },
-  { name = "pyright", cmd = { "pyright-langserver", "--stdio" }, filetypes = { "python" } },
-  { name = "ruff", cmd = { "ruff", "server" }, filetypes = { "python" } },
-  { name = "zls", cmd = { "zls" }, filetypes = { "zig" } },
-  {
-    name = "ts_ls",
-    cmd = { "typescript-language-server", "--stdio" },
-    filetypes = { "javascript", "javascriptreact", "typescript", "typescriptreact" },
-  },
-  { name = "jsonls", cmd = { "vscode-json-language-server", "--stdio" }, filetypes = { "json", "jsonc" } },
-  { name = "yamlls", cmd = { "yaml-language-server", "--stdio" }, filetypes = { "yaml" } },
-  { name = "taplo", cmd = { "taplo", "lsp", "stdio" }, filetypes = { "toml" } },
-  { name = "nixd", cmd = { "nixd" }, filetypes = { "nix" } },
-}
+api.nvim_create_autocmd("FileType", {
+  group = group,
+  pattern = { "json", "jsonc", "json5" },
+  callback = function()
+    vim.opt_local.conceallevel = 0
+  end,
+})
 
+api.nvim_create_autocmd("BufWritePre", {
+  group = group,
+  callback = function(ev)
+    if ev.match:match("^%w%w+:[\\/][\\/]") then
+      return
+    end
+    local file = vim.uv.fs_realpath(ev.match) or ev.match
+    fn.mkdir(fn.fnamemodify(file, ":p:h"), "p")
+  end,
+})
+
+map({ "n", "x" }, "j", "v:count == 0 ? 'gj' : 'j'", { expr = true, silent = true, desc = "Down" })
+map({ "n", "x" }, "<Down>", "v:count == 0 ? 'gj' : 'j'", { expr = true, silent = true, desc = "Down" })
+map({ "n", "x" }, "k", "v:count == 0 ? 'gk' : 'k'", { expr = true, silent = true, desc = "Up" })
+map({ "n", "x" }, "<Up>", "v:count == 0 ? 'gk' : 'k'", { expr = true, silent = true, desc = "Up" })
+map("n", "<C-h>", "<C-w>h", { silent = true, desc = "Go to Left Window" })
+map("n", "<C-j>", "<C-w>j", { silent = true, desc = "Go to Lower Window" })
+map("n", "<C-k>", "<C-w>k", { silent = true, desc = "Go to Upper Window" })
+map("n", "<C-l>", "<C-w>l", { silent = true, desc = "Go to Right Window" })
+map("n", "<C-Up>", "<cmd>resize +2<cr>", { desc = "Increase Window Height" })
+map("n", "<C-Down>", "<cmd>resize -2<cr>", { desc = "Decrease Window Height" })
+map("n", "<C-Left>", "<cmd>vertical resize -2<cr>", { desc = "Decrease Window Width" })
+map("n", "<C-Right>", "<cmd>vertical resize +2<cr>", { desc = "Increase Window Width" })
+map("n", "<A-j>", "<cmd>execute 'move .+' . v:count1<cr>==", { desc = "Move Down" })
+map("n", "<A-k>", "<cmd>execute 'move .-' . (v:count1 + 1)<cr>==", { desc = "Move Up" })
+map("i", "<A-j>", "<esc><cmd>m .+1<cr>==gi", { desc = "Move Down" })
+map("i", "<A-k>", "<esc><cmd>m .-2<cr>==gi", { desc = "Move Up" })
+map("v", "<A-j>", ":<C-u>execute \"'<,'>move '>+\" . v:count1<cr>gv=gv", { desc = "Move Down" })
+map("v", "<A-k>", ":<C-u>execute \"'<,'>move '<-\" . (v:count1 + 1)<cr>gv=gv", { desc = "Move Up" })
+map("n", "<S-h>", "<cmd>bprevious<cr>", { desc = "Prev Buffer" })
+map("n", "<S-l>", "<cmd>bnext<cr>", { desc = "Next Buffer" })
+map("n", "[b", "<cmd>bprevious<cr>", { desc = "Prev Buffer" })
+map("n", "]b", "<cmd>bnext<cr>", { desc = "Next Buffer" })
+map("n", "<leader>bb", "<cmd>e #<cr>", { desc = "Switch to Other Buffer" })
+map("n", "<leader>`", "<cmd>e #<cr>", { desc = "Switch to Other Buffer" })
+map("n", "<leader>bd", function()
+  local buf = api.nvim_get_current_buf()
+  vim.cmd("bprevious")
+  if api.nvim_get_current_buf() == buf then
+    vim.cmd("enew")
+  end
+  pcall(api.nvim_buf_delete, buf, {})
+end, { desc = "Delete Buffer" })
+map("n", "<leader>bo", function()
+  local current = api.nvim_get_current_buf()
+  for _, buf in ipairs(api.nvim_list_bufs()) do
+    if buf ~= current and vim.bo[buf].buflisted then
+      pcall(api.nvim_buf_delete, buf, {})
+    end
+  end
+end, { desc = "Delete Other Buffers" })
+map("n", "<leader>bi", function()
+  local visible = {}
+  for _, tab in ipairs(api.nvim_list_tabpages()) do
+    for _, window in ipairs(api.nvim_tabpage_list_wins(tab)) do
+      visible[api.nvim_win_get_buf(window)] = true
+    end
+  end
+  for _, buf in ipairs(api.nvim_list_bufs()) do
+    if not visible[buf] and vim.bo[buf].buflisted then
+      pcall(api.nvim_buf_delete, buf, {})
+    end
+  end
+end, { desc = "Delete Invisible Buffers" })
+map("n", "<leader>bD", "<cmd>bd<cr>", { desc = "Delete Buffer and Window" })
+map({ "i", "n", "s" }, "<esc>", function()
+  vim.cmd("nohlsearch")
+  if vim.snippet and vim.snippet.active() then
+    vim.snippet.stop()
+  end
+  return "<esc>"
+end, { expr = true, desc = "Escape and Clear hlsearch" })
+map("n", "<leader>ur", "<cmd>nohlsearch<bar>diffupdate<bar>normal! <C-L><cr>", { desc = "Redraw / Clear hlsearch / Diff Update" })
+map("n", "n", "'Nn'[v:searchforward].'zv'", { expr = true, desc = "Next Search Result" })
+map("x", "n", "'Nn'[v:searchforward]", { expr = true, desc = "Next Search Result" })
+map("o", "n", "'Nn'[v:searchforward]", { expr = true, desc = "Next Search Result" })
+map("n", "N", "'nN'[v:searchforward].'zv'", { expr = true, desc = "Prev Search Result" })
+map("x", "N", "'nN'[v:searchforward]", { expr = true, desc = "Prev Search Result" })
+map("o", "N", "'nN'[v:searchforward]", { expr = true, desc = "Prev Search Result" })
+map("i", ",", ",<c-g>u")
+map("i", ".", ".<c-g>u")
+map("i", ";", ";<c-g>u")
+map({ "i", "x", "n", "s" }, "<C-s>", "<cmd>w<cr><esc>", { desc = "Save File" })
+map("n", "<leader>K", "<cmd>norm! K<cr>", { desc = "Keywordprg" })
+map("x", "<", "<gv")
+map("x", ">", ">gv")
+map("n", "gco", "o<esc>Vcx<esc><cmd>normal gcc<cr>fxa<bs>", { desc = "Add Comment Below" })
+map("n", "gcO", "O<esc>Vcx<esc><cmd>normal gcc<cr>fxa<bs>", { desc = "Add Comment Above" })
+map("n", "<leader>fn", "<cmd>enew<cr>", { desc = "New File" })
+map("n", "<leader>xl", function()
+  local ok, err = pcall(fn.getloclist(0, { winid = 0 }).winid ~= 0 and vim.cmd.lclose or vim.cmd.lopen)
+  if not ok then
+    notify(err)
+  end
+end, { desc = "Location List" })
+map("n", "<leader>xq", function()
+  local ok, err = pcall(fn.getqflist({ winid = 0 }).winid ~= 0 and vim.cmd.cclose or vim.cmd.copen)
+  if not ok then
+    notify(err)
+  end
+end, { desc = "Quickfix List" })
+map("n", "[q", vim.cmd.cprevious, { desc = "Previous Quickfix" })
+map("n", "]q", vim.cmd.cnext, { desc = "Next Quickfix" })
+map("n", "<leader>qq", "<cmd>qa<cr>", { desc = "Quit All" })
+map("n", "<leader>ui", vim.show_pos, { desc = "Inspect Pos" })
+map("n", "<leader>uI", function()
+  vim.treesitter.inspect_tree()
+  api.nvim_input("I")
+end, { desc = "Inspect Tree" })
+map("n", "<leader>-", "<C-W>s", { desc = "Split Window Below" })
+map("n", "<leader>|", "<C-W>v", { desc = "Split Window Right" })
+map("n", "<leader>wd", "<C-W>c", { desc = "Delete Window" })
+map("n", "<leader><tab>l", "<cmd>tablast<cr>", { desc = "Last Tab" })
+map("n", "<leader><tab>o", "<cmd>tabonly<cr>", { desc = "Close Other Tabs" })
+map("n", "<leader><tab>f", "<cmd>tabfirst<cr>", { desc = "First Tab" })
+map("n", "<leader><tab><tab>", "<cmd>tabnew<cr>", { desc = "New Tab" })
+map("n", "<leader><tab>]", "<cmd>tabnext<cr>", { desc = "Next Tab" })
+map("n", "<leader><tab>d", "<cmd>tabclose<cr>", { desc = "Close Tab" })
+map("n", "<leader><tab>[", "<cmd>tabprevious<cr>", { desc = "Previous Tab" })
+
+local function toggle_option(name, on_value, off_value)
+  if on_value == nil then
+    vim.o[name] = not vim.o[name]
+  elseif vim.o[name] == on_value then
+    vim.o[name] = off_value
+  else
+    vim.o[name] = on_value
+  end
+  notify(name .. ": " .. tostring(vim.o[name]))
+end
+
+map("n", "<leader>uw", function()
+  toggle_option("wrap")
+end, { desc = "Toggle Wrap" })
+map("n", "<leader>uL", function()
+  toggle_option("relativenumber")
+end, { desc = "Toggle Relative Number" })
+map("n", "<leader>ul", function()
+  vim.o.number = not vim.o.number
+  vim.o.relativenumber = vim.o.number
+  notify("line number: " .. tostring(vim.o.number))
+end, { desc = "Toggle Line Number" })
+map("n", "<leader>uc", function()
+  toggle_option("conceallevel", 2, 0)
+end, { desc = "Toggle Conceal Level" })
+map("n", "<leader>uA", function()
+  toggle_option("showtabline", 2, 0)
+end, { desc = "Toggle Tabline" })
+map("n", "<leader>ub", function()
+  toggle_option("background", "dark", "light")
+end, { desc = "Toggle Dark Background" })
+map("n", "<leader>ud", function()
+  local enabled = not vim.diagnostic.is_enabled()
+  vim.diagnostic.enable(enabled)
+  notify("diagnostics: " .. tostring(enabled))
+end, { desc = "Toggle Diagnostics" })
+map("n", "<leader>uh", function()
+  local enabled = not vim.lsp.inlay_hint.is_enabled({ bufnr = 0 })
+  vim.lsp.inlay_hint.enable(enabled, { bufnr = 0 })
+  notify("inlay hints: " .. tostring(enabled))
+end, { desc = "Toggle Inlay Hints" })
+map("n", "<leader>uT", function()
+  if vim.b.nzp_treesitter then
+    vim.treesitter.stop(0)
+    vim.b.nzp_treesitter = false
+  else
+    vim.b.nzp_treesitter = pcall(vim.treesitter.start, 0)
+  end
+  notify("treesitter: " .. tostring(vim.b.nzp_treesitter))
+end, { desc = "Toggle Treesitter Highlight" })
+
+vim.g.netrw_banner = 0
+vim.g.netrw_liststyle = 3
+vim.g.netrw_winsize = 25
+vim.g.netrw_mousemaps = 0
+vim.g.netrw_hide = 1
+vim.g.netrw_list_hide = [[\(^\|\s\s\)\zs\.\S\+]]
+
+api.nvim_create_autocmd("FileType", {
+  group = group,
+  pattern = { "netrw" },
+  callback = function(ev)
+    local function m(lhs, rhs, opts)
+      opts = opts or {}
+      opts.buffer = ev.buf
+      vim.keymap.set("n", lhs, rhs, opts)
+    end
+    m("<2-LeftMouse>", "<CR>", { remap = true, desc = "Open" })
+    m("a", "<Plug>NetrwOpenFile", { desc = "New File" })
+    m("A", "<Plug>NetrwMakeDir", { desc = "New Directory" })
+    m("d", "D", { remap = true, desc = "Delete" })
+    m("r", "R", { remap = true, desc = "Rename" })
+    m("h", "-", { remap = true, desc = "Up Directory" })
+    m("l", "<CR>", { remap = true, desc = "Open" })
+    m("q", "<cmd>close<cr>", { desc = "Close Explorer" })
+  end,
+})
+
+local function explorer(dir)
+  vim.cmd("Lexplore " .. fn.fnameescape(dir))
+end
+
+map("n", "<leader>e", function()
+  explorer(root_dir())
+end, { desc = "Explorer (Root Dir)" })
+map("n", "<leader>fe", function()
+  explorer(root_dir())
+end, { desc = "Explorer (Root Dir)" })
+map("n", "<leader>E", function()
+  explorer(fn.getcwd())
+end, { desc = "Explorer (cwd)" })
+map("n", "<leader>fE", function()
+  explorer(fn.getcwd())
+end, { desc = "Explorer (cwd)" })
+
+local function float_window(buf, title)
+  local width = math.floor(vim.o.columns * 0.9)
+  local height = math.floor(vim.o.lines * 0.85)
+  return api.nvim_open_win(buf, true, {
+    relative = "editor",
+    width = width,
+    height = height,
+    col = math.floor((vim.o.columns - width) / 2),
+    row = math.floor((vim.o.lines - height) / 2),
+    style = "minimal",
+    border = "rounded",
+    title = title,
+  })
+end
+
+local function float_term(cmd, opts)
+  opts = opts or {}
+  local buf = api.nvim_create_buf(false, true)
+  local window = float_window(buf, opts.title or "")
+  fn.termopen(cmd, {
+    cwd = opts.cwd,
+    env = opts.env,
+    on_exit = function(_, code)
+      vim.schedule(function()
+        if api.nvim_win_is_valid(window) then
+          api.nvim_win_close(window, true)
+        end
+        if api.nvim_buf_is_valid(buf) then
+          api.nvim_buf_delete(buf, { force = true })
+        end
+        vim.cmd("checktime")
+        if opts.on_exit then
+          opts.on_exit(code)
+        end
+      end)
+    end,
+  })
+  vim.cmd("startinsert")
+end
+
+local function lazygit(cwd, filter)
+  if not has_tool("lazygit", "Git 界面") then
+    return
+  end
+  local cmd = { "lazygit" }
+  if filter and filter ~= "" then
+    cmd[#cmd + 1] = "-f"
+    cmd[#cmd + 1] = filter
+  end
+  float_term(cmd, { cwd = cwd, title = "lazygit" })
+end
+
+map("n", "<leader>gg", function()
+  lazygit(root_dir())
+end, { desc = "Lazygit (Root Dir)" })
+map("n", "<leader>gG", function()
+  lazygit(fn.getcwd())
+end, { desc = "Lazygit (cwd)" })
+map("n", "<leader>gf", function()
+  lazygit(root_dir(), api.nvim_buf_get_name(0))
+end, { desc = "Git Current File History" })
+
+local function yazi(path)
+  if not has_tool("yazi", "文件管理") then
+    return
+  end
+  local chooser = fn.tempname()
+  float_term({ "yazi", "--chooser-file", chooser, path }, {
+    title = "yazi",
+    env = { EDITOR = "nvim" },
+    on_exit = function()
+      if fn.filereadable(chooser) == 1 then
+        local files = fn.readfile(chooser)
+        fn.delete(chooser)
+        for index, file in ipairs(files) do
+          if file ~= "" then
+            if index == 1 then
+              vim.cmd("edit " .. fn.fnameescape(file))
+            else
+              vim.cmd("badd " .. fn.fnameescape(file))
+            end
+          end
+        end
+      end
+    end,
+  })
+end
+
+map("n", "<leader>fy", function()
+  local file = api.nvim_buf_get_name(0)
+  yazi(file == "" and fn.getcwd() or file)
+end, { desc = "Open Yazi at the current file" })
+map("n", "<leader>fY", function()
+  yazi(fn.getcwd())
+end, { desc = "Open Yazi in the current working directory" })
+
+local terminal_buf = nil
+local terminal_win = nil
+local function toggle_terminal(cwd)
+  if terminal_win and api.nvim_win_is_valid(terminal_win) then
+    api.nvim_win_close(terminal_win, false)
+    terminal_win = nil
+    return
+  end
+  if not terminal_buf or not api.nvim_buf_is_valid(terminal_buf) then
+    terminal_buf = api.nvim_create_buf(false, true)
+    terminal_win = float_window(terminal_buf, "terminal")
+    fn.termopen(vim.o.shell, { cwd = cwd })
+  else
+    terminal_win = float_window(terminal_buf, "terminal")
+  end
+  vim.cmd("startinsert")
+end
+
+map("n", "<leader>ft", function()
+  toggle_terminal(root_dir())
+end, { desc = "Terminal (Root Dir)" })
+map("n", "<leader>fT", function()
+  toggle_terminal(fn.getcwd())
+end, { desc = "Terminal (cwd)" })
+map({ "n", "t" }, "<C-/>", function()
+  toggle_terminal(root_dir())
+end, { desc = "Terminal (Root Dir)" })
+map({ "n", "t" }, "<C-_>", function()
+  toggle_terminal(root_dir())
+end, { desc = "Terminal (Root Dir)" })
+
+local session_dir = fn.stdpath("state") .. "/sessions"
+local session_recording = true
+local function session_file()
+  return session_dir .. "/" .. fn.sha256(fn.getcwd()) .. ".vim"
+end
+
+local function save_session()
+  if not session_recording then
+    return
+  end
+  local has_file = false
+  for _, buf in ipairs(api.nvim_list_bufs()) do
+    if vim.bo[buf].buflisted and api.nvim_buf_get_name(buf) ~= "" then
+      has_file = true
+    end
+  end
+  if not has_file then
+    return
+  end
+  fn.mkdir(session_dir, "p")
+  vim.cmd("mksession! " .. fn.fnameescape(session_file()))
+  vim.cmd("mksession! " .. fn.fnameescape(session_dir .. "/last.vim"))
+end
+
+api.nvim_create_autocmd("VimLeavePre", {
+  group = group,
+  callback = save_session,
+})
+
+map("n", "<leader>qs", function()
+  if fn.filereadable(session_file()) == 1 then
+    session_recording = true
+    vim.cmd("source " .. fn.fnameescape(session_file()))
+  else
+    notify("当前目录没有已保存的会话")
+  end
+end, { desc = "Restore Session" })
+map("n", "<leader>ql", function()
+  local last = session_dir .. "/last.vim"
+  if fn.filereadable(last) == 1 then
+    session_recording = true
+    vim.cmd("source " .. fn.fnameescape(last))
+  else
+    notify("没有上次会话")
+  end
+end, { desc = "Restore Last Session" })
+map("n", "<leader>qd", function()
+  session_recording = false
+  notify("已停止记录会话")
+end, { desc = "Don't Save Current Session" })
+
+api.nvim_create_autocmd("FileType", {
+  group = group,
+  callback = function(ev)
+    if vim.bo[ev.buf].buftype == "" then
+      vim.b[ev.buf].nzp_treesitter = pcall(vim.treesitter.start, ev.buf)
+      if vim.b[ev.buf].nzp_treesitter then
+        vim.wo.foldmethod = "expr"
+        vim.wo.foldexpr = "v:lua.vim.treesitter.foldexpr()"
+        if vim.treesitter.indentexpr then
+          vim.bo[ev.buf].indentexpr = "v:lua.vim.treesitter.indentexpr()"
+        end
+      end
+    end
+  end,
+})
+
+local servers = {
+  { name = "lua_ls", cmd = { "lua-language-server" }, filetypes = { "lua" }, root_markers = { ".luarc.json", ".luarc.jsonc", ".git" }, settings = { Lua = { runtime = { version = "LuaJIT" }, diagnostics = { globals = { "vim" } }, workspace = { checkThirdParty = false }, codeLens = { enable = true }, completion = { callSnippet = "Replace" }, doc = { privateName = { "^_" } }, hint = { enable = true, setType = false, paramType = true }, telemetry = { enable = false } } } },
+  { name = "bashls", cmd = { "bash-language-server", "start" }, filetypes = { "bash", "sh" }, root_markers = { ".git" } },
+  { name = "ts_ls", cmd = { "typescript-language-server", "--stdio" }, filetypes = { "javascript", "javascriptreact", "typescript", "typescriptreact" }, root_markers = { "tsconfig.json", "jsconfig.json", "package.json", ".git" }, settings = { typescript = { inlayHints = { includeInlayParameterNameHints = "all", includeInlayFunctionParameterTypeHints = true, includeInlayVariableTypeHints = true } }, javascript = { inlayHints = { includeInlayParameterNameHints = "all", includeInlayFunctionParameterTypeHints = true, includeInlayVariableTypeHints = true } } } },
+  { name = "jsonls", cmd = { "vscode-json-language-server", "--stdio" }, filetypes = { "json", "jsonc", "json5" }, root_markers = { "package.json", ".git" }, settings = { json = { schemas = {}, validate = { enable = true } } }, init_options = { provideFormatter = true } },
+  { name = "rust_analyzer", cmd = { "rust-analyzer" }, filetypes = { "rust" }, root_markers = { "Cargo.toml", "rust-project.json", ".git" } },
+  { name = "gopls", cmd = { "gopls" }, filetypes = { "go", "gomod", "gowork", "gotmpl" }, root_markers = { "go.work", "go.mod", ".git" } },
+  { name = "zls", cmd = { "zls" }, filetypes = { "zig", "zir" }, root_markers = { "build.zig", "zls.json", ".git" } },
+  { name = "nim_langserver", cmd = { "nimlangserver" }, filetypes = { "nim" }, root_markers = { "*.nimble", ".git" } },
+  { name = "ols", cmd = { "ols" }, filetypes = { "odin" }, root_markers = { "ols.json", ".git" } },
+  { name = "yamlls", cmd = { "yaml-language-server", "--stdio" }, filetypes = { "yaml", "yaml.docker-compose", "yaml.gitlab" }, root_markers = { ".git" }, settings = { yaml = { schemaStore = { enable = true, url = "https://www.schemastore.org/api/json/catalog.json" }, validate = true } } },
+  { name = "taplo", cmd = { "taplo", "lsp", "stdio" }, filetypes = { "toml" }, root_markers = { "taplo.toml", ".taplo.toml", ".git" } },
+  { name = "pyright", cmd = { "pyright-langserver", "--stdio" }, filetypes = { "python" }, root_markers = { "pyproject.toml", "setup.py", "setup.cfg", "requirements.txt", "Pipfile", ".git" } },
+  { name = "ruff", cmd = { "ruff", "server" }, filetypes = { "python" }, root_markers = { "pyproject.toml", "ruff.toml", ".ruff.toml", ".git" } },
+  { name = "marksman", cmd = { "marksman", "server" }, filetypes = { "markdown", "markdown.mdx" }, root_markers = { ".marksman.toml", ".git" } },
+  { name = "clangd", cmd = { "clangd" }, filetypes = { "c", "cpp", "objc", "objcpp", "cuda" }, root_markers = { "compile_commands.json", "compile_flags.txt", ".clangd", ".git" } },
+}
+if not win then
+  servers[#servers + 1] = { name = "nixd", cmd = { "nixd" }, filetypes = { "nix" }, root_markers = { "flake.nix", ".git" } }
+end
+
+local capabilities = vim.lsp.protocol.make_client_capabilities()
+capabilities.workspace = capabilities.workspace or {}
+capabilities.workspace.fileOperations = { didRename = true, willRename = true }
 vim.lsp.config("*", {
-  capabilities = vim.lsp.protocol.make_client_capabilities(),
-  root_markers = { ".git", "go.work", "Cargo.toml", "pyproject.toml", "package.json", "flake.nix" },
+  capabilities = capabilities,
+  root_markers = { ".git" },
 })
 
 for _, server in ipairs(servers) do
   if fn.executable(server.cmd[1]) == 1 then
+    local cmd = vim.deepcopy(server.cmd)
+    if win then
+      local path = fn.exepath(cmd[1]):lower()
+      if path:sub(-4) == ".cmd" or path:sub(-4) == ".bat" then
+        cmd = { "cmd.exe", "/c", fn.exepath(server.cmd[1]) }
+        for index = 2, #server.cmd do
+          cmd[#cmd + 1] = server.cmd[index]
+        end
+      end
+    end
     vim.lsp.config(server.name, {
-      cmd = server.cmd,
+      cmd = cmd,
       filetypes = server.filetypes,
-      settings = server.name == "lua_ls" and {
-        Lua = {
-          runtime = { version = "LuaJIT" },
-          diagnostics = { globals = { "vim" } },
-          workspace = { checkThirdParty = false },
-          telemetry = { enable = false },
-        },
-      } or nil,
+      root_markers = server.root_markers,
+      settings = server.settings,
+      init_options = server.init_options,
     })
     vim.lsp.enable(server.name)
   end
@@ -159,8 +716,92 @@ vim.diagnostic.config({
   update_in_insert = false,
   underline = true,
   signs = { text = { "✘", "▲", "●", "◆" } },
-  virtual_text = { spacing = 2, prefix = "●", source = false },
+  virtual_text = { spacing = 4, prefix = "●", source = "if_many" },
   float = { border = "rounded", source = true },
+})
+
+local function format_buffer(buf, silent)
+  buf = buf or api.nvim_get_current_buf()
+  local filetype = vim.bo[buf].filetype
+  local formatters = {
+    lua = { tool = "stylua", cmd = { "stylua", "--stdin-filepath", api.nvim_buf_get_name(buf), "-" } },
+    fish = { tool = "fish_indent", cmd = { "fish_indent" } },
+    sh = { tool = "shfmt", cmd = { "shfmt" } },
+    json5 = { tool = "prettier", cmd = { "prettier", "--parser", "json5", "--print-width", "180" } },
+  }
+  local formatter = formatters[filetype]
+  if formatter and fn.executable(formatter.tool) == 1 then
+    local lines = api.nvim_buf_get_lines(buf, 0, -1, false)
+    local result = vim.system(formatter.cmd, { stdin = table.concat(lines, "\n") .. "\n", text = true, timeout = 10000 }):wait()
+    if result.code == 0 and result.stdout then
+      local view = fn.winsaveview()
+      api.nvim_buf_set_lines(buf, 0, -1, false, vim.split(result.stdout:gsub("\n$", ""), "\n", { plain = true }))
+      fn.winrestview(view)
+      return true
+    end
+    if not silent then
+      notify(formatter.tool .. " 格式化失败")
+    end
+    return false
+  end
+  local clients = vim.lsp.get_clients({ bufnr = buf, method = "textDocument/formatting" })
+  if #clients == 0 then
+    if not silent then
+      notify_missing("格式化工具和语言服务器", "格式化")
+    end
+    return false
+  end
+  local chosen = clients[1]
+  for _, client in ipairs(clients) do
+    if client.name == "ruff" then
+      chosen = client
+    end
+  end
+  local ok = pcall(vim.lsp.buf.format, {
+    bufnr = buf,
+    async = false,
+    timeout_ms = 2000,
+    filter = function(client)
+      return client.id == chosen.id
+    end,
+  })
+  if not ok and not silent then
+    notify("格式化失败")
+  end
+  return ok
+end
+
+map({ "n", "x" }, "<leader>cf", function()
+  format_buffer(0, false)
+end, { desc = "Format" })
+
+local function toggle_format(buffer_only)
+  if buffer_only then
+    vim.b.autoformat = not (vim.b.autoformat ~= false)
+    notify("format on save (buffer): " .. tostring(vim.b.autoformat))
+  else
+    vim.g.autoformat = not vim.g.autoformat
+    notify("format on save: " .. tostring(vim.g.autoformat))
+  end
+end
+
+map("n", "<leader>uf", function()
+  toggle_format(false)
+end, { desc = "Toggle Auto Format (Global)" })
+map("n", "<leader>uF", function()
+  toggle_format(true)
+end, { desc = "Toggle Auto Format (Buffer)" })
+map("n", "<leader>tf", function()
+  toggle_format(false)
+end, { desc = "Toggle Auto Format (Global)" })
+
+api.nvim_create_autocmd("BufWritePre", {
+  group = group,
+  callback = function(ev)
+    if vim.g.autoformat and vim.b[ev.buf].autoformat ~= false then
+      pcall(format_buffer, ev.buf, true)
+    end
+  end,
 })
 
 api.nvim_create_autocmd("LspAttach", {
@@ -174,141 +815,303 @@ api.nvim_create_autocmd("LspAttach", {
     local function m(mode, lhs, rhs, desc)
       vim.keymap.set(mode, lhs, rhs, { buffer = bufnr, desc = desc })
     end
-    m("n", "gd", vim.lsp.buf.definition, "definition")
-    m("n", "gD", vim.lsp.buf.declaration, "declaration")
-    m("n", "gr", vim.lsp.buf.references, "references")
-    m("n", "K", vim.lsp.buf.hover, "hover")
-    m({ "n", "i" }, "<C-k>", vim.lsp.buf.signature_help, "signature help")
-    m({ "n", "x" }, "<leader>ca", vim.lsp.buf.code_action, "code action")
-    m("n", "<leader>cr", vim.lsp.buf.rename, "rename")
-    m("n", "<leader>cf", function()
-      vim.lsp.buf.format({ async = true })
-    end, "format")
-    m("n", "<leader>cd", vim.diagnostic.open_float, "line diagnostics")
-
-    if client:supports_method("textDocument/completion") then
+    m("n", "gd", vim.lsp.buf.definition, "Goto Definition")
+    m("n", "gr", vim.lsp.buf.references, "References")
+    m("n", "gI", vim.lsp.buf.implementation, "Goto Implementation")
+    m("n", "gy", vim.lsp.buf.type_definition, "Goto T[y]pe Definition")
+    m("n", "gD", vim.lsp.buf.declaration, "Goto Declaration")
+    m("n", "K", vim.lsp.buf.hover, "Hover")
+    m("n", "gK", vim.lsp.buf.signature_help, "Signature Help")
+    m("i", "<C-k>", vim.lsp.buf.signature_help, "Signature Help")
+    m({ "n", "x" }, "<leader>ca", vim.lsp.buf.code_action, "Code Action")
+    m("n", "<leader>cA", function()
+      vim.lsp.buf.code_action({ context = { only = { "source" }, diagnostics = {} } })
+    end, "Source Action")
+    m("n", "<leader>co", function()
+      vim.lsp.buf.code_action({ context = { only = { "source.organizeImports" }, diagnostics = {} }, apply = true })
+    end, "Organize Imports")
+    m({ "n", "x" }, "<leader>cc", vim.lsp.codelens.run, "Run Codelens")
+    m("n", "<leader>cC", vim.lsp.codelens.refresh, "Refresh & Display Codelens")
+    m("n", "<leader>cr", vim.lsp.buf.rename, "Rename")
+    m("n", "<leader>cd", vim.diagnostic.open_float, "Line Diagnostics")
+    if vim.bo[bufnr].filetype == "markdown" then
+      vim.bo[bufnr].omnifunc = ""
+    elseif client:supports_method("textDocument/completion") then
       vim.lsp.completion.enable(true, client.id, bufnr, { autotrigger = true })
     end
-    if client:supports_method("textDocument/inlayHint") then
+    if client:supports_method("textDocument/inlayHint") and not vim.tbl_contains({ "vue", "nim" }, vim.bo[bufnr].filetype) then
       pcall(vim.lsp.inlay_hint.enable, true, { bufnr = bufnr })
     end
+    if client:supports_method("textDocument/foldingRange") then
+      vim.wo.foldmethod = "expr"
+      vim.wo.foldexpr = "v:lua.vim.lsp.foldexpr()"
+    end
   end,
 })
 
-local format_on_save = true
-map("n", "<leader>tf", function()
-  format_on_save = not format_on_save
-  notify("format on save: " .. tostring(format_on_save))
-end, { desc = "toggle format on save" })
-
-api.nvim_create_autocmd("BufWritePre", {
-  group = group,
-  callback = function(ev)
-    if not format_on_save then
-      return
-    end
-    if #vim.lsp.get_clients({ bufnr = ev.buf, method = "textDocument/formatting" }) == 0 then
-      return
-    end
-    pcall(vim.lsp.buf.format, { bufnr = ev.buf, async = false, timeout_ms = 2000 })
-  end,
-})
-
-local function diag_jump(dir)
-  if vim.diagnostic.jump then
-    vim.diagnostic.jump({ count = dir, float = true })
-  else
-    local jump = dir > 0 and vim.diagnostic.goto_next or vim.diagnostic.goto_prev
-    jump({ float = true })
+map("n", "<leader>cl", function()
+  local clients = vim.lsp.get_clients({ bufnr = 0 })
+  if #clients == 0 then
+    notify("当前文件没有挂上的语言服务器")
+    return
   end
+  local names = {}
+  for _, client in ipairs(clients) do
+    names[#names + 1] = client.name .. " (" .. (client.root_dir or "no root") .. ")"
+  end
+  notify(table.concat(names, "\n"))
+end, { desc = "Lsp Info" })
+map("n", "<leader>ss", vim.lsp.buf.document_symbol, { desc = "LSP Symbols" })
+map("n", "<leader>sS", function()
+  vim.ui.input({ prompt = "Workspace Symbol: " }, function(value)
+    if value and value ~= "" then
+      vim.lsp.buf.workspace_symbol(value)
+    end
+  end)
+end, { desc = "LSP Workspace Symbols" })
+
+map("i", "<Tab>", function()
+  if fn.pumvisible() == 1 then
+    return "<C-n>"
+  end
+  if vim.snippet and vim.snippet.active({ direction = 1 }) then
+    return "<cmd>lua vim.snippet.jump(1)<cr>"
+  end
+  return "<Tab>"
+end, { expr = true, desc = "Next Completion Item" })
+map("i", "<S-Tab>", function()
+  if fn.pumvisible() == 1 then
+    return "<C-p>"
+  end
+  if vim.snippet and vim.snippet.active({ direction = -1 }) then
+    return "<cmd>lua vim.snippet.jump(-1)<cr>"
+  end
+  return "<S-Tab>"
+end, { expr = true, desc = "Previous Completion Item" })
+map("i", "<CR>", function()
+  if fn.pumvisible() == 1 and fn.complete_info({ "selected" }).selected ~= -1 then
+    return "<C-y>"
+  end
+  return "<CR>"
+end, { expr = true, desc = "Confirm Completion Item" })
+map("i", "<C-Space>", function()
+  vim.lsp.completion.get()
+end, { desc = "Trigger Completion" })
+map("i", "<C-e>", function()
+  return fn.pumvisible() == 1 and "<C-e>" or "<C-e>"
+end, { expr = true, desc = "Hide Completion" })
+
+local function diagnostic_jump(next, severity)
+  vim.diagnostic.jump({
+    count = (next and 1 or -1) * vim.v.count1,
+    severity = severity,
+    float = true,
+  })
 end
 
-map("n", "[d", function()
-  diag_jump(-1)
-end, { desc = "previous diagnostic" })
 map("n", "]d", function()
-  diag_jump(1)
-end, { desc = "next diagnostic" })
-map("n", "<leader>dd", vim.diagnostic.open_float, { desc = "line diagnostics" })
+  diagnostic_jump(true)
+end, { desc = "Next Diagnostic" })
+map("n", "[d", function()
+  diagnostic_jump(false)
+end, { desc = "Prev Diagnostic" })
+map("n", "]e", function()
+  diagnostic_jump(true, vim.diagnostic.severity.ERROR)
+end, { desc = "Next Error" })
+map("n", "[e", function()
+  diagnostic_jump(false, vim.diagnostic.severity.ERROR)
+end, { desc = "Prev Error" })
+map("n", "]w", function()
+  diagnostic_jump(true, vim.diagnostic.severity.WARN)
+end, { desc = "Next Warning" })
+map("n", "[w", function()
+  diagnostic_jump(false, vim.diagnostic.severity.WARN)
+end, { desc = "Prev Warning" })
+map("n", "<leader>cd", vim.diagnostic.open_float, { desc = "Line Diagnostics" })
+map("n", "<leader>dd", vim.diagnostic.open_float, { desc = "Line Diagnostics" })
+map("n", "<leader>xx", function()
+  vim.diagnostic.setqflist()
+  vim.cmd("copen")
+end, { desc = "Diagnostics" })
+map("n", "<leader>xX", function()
+  vim.diagnostic.setloclist()
+  vim.cmd("lopen")
+end, { desc = "Buffer Diagnostics" })
 map("n", "<leader>dq", function()
   vim.diagnostic.setqflist()
   vim.cmd("copen")
-end, { desc = "diagnostics to quickfix" })
+end, { desc = "Diagnostics to Quickfix" })
 
--- search and replace
-local function list_files()
-  local res = vim.system({ "rg", "--files", "--hidden", "--glob", "!.git" }, { text = true, timeout = 15000 }):wait()
-  return vim.split((res and res.stdout) or "", "\n", { trimempty = true })
+local function list_files(cwd)
+  local result = vim.system({ "rg", "--files", "--hidden", "--glob", "!.git" }, { cwd = cwd, text = true, timeout = 15000 }):wait()
+  return vim.split((result and result.stdout) or "", "\n", { trimempty = true })
 end
 
-map("n", "<leader>sf", function()
-  local files = list_files()
+local function find_files(cwd)
+  if not has_tool("rg", "找文件") then
+    return
+  end
+  local files = list_files(cwd)
   vim.ui.input({ prompt = "File: " }, function(value)
     if not value or value == "" then
       return
     end
     local matches = fn.matchfuzzy(files, value)
     if #matches == 0 then
-      notify("no file: " .. value, vim.log.levels.WARN)
+      notify("没有匹配的文件：" .. value)
       return
     end
     if #matches == 1 then
-      vim.cmd("edit " .. fn.fnameescape(matches[1]))
+      vim.cmd("edit " .. fn.fnameescape(vim.fs.joinpath(cwd, matches[1])))
       return
     end
     local items = {}
     for _, file in ipairs(matches) do
-      items[#items + 1] = { filename = file, lnum = 1, col = 1, text = file }
+      items[#items + 1] = { filename = vim.fs.joinpath(cwd, file), lnum = 1, col = 1, text = file }
     end
     fn.setqflist({}, " ", { title = "Files: " .. value, items = items })
     vim.cmd("copen")
   end)
-end, { desc = "find files" })
+end
+
+map("n", "<leader>ff", function()
+  find_files(root_dir())
+end, { desc = "Find Files (Root Dir)" })
+map("n", "<leader><space>", function()
+  find_files(root_dir())
+end, { desc = "Find Files (Root Dir)" })
+map("n", "<leader>sf", function()
+  find_files(root_dir())
+end, { desc = "Find Files (Root Dir)" })
+map("n", "<leader>fF", function()
+  find_files(fn.getcwd())
+end, { desc = "Find Files (cwd)" })
+
+map("n", "<leader>fb", function()
+  local buffers = {}
+  for _, buf in ipairs(api.nvim_list_bufs()) do
+    if vim.bo[buf].buflisted then
+      buffers[#buffers + 1] = buf
+    end
+  end
+  vim.ui.select(buffers, {
+    prompt = "Buffers",
+    format_item = function(buf)
+      local name = api.nvim_buf_get_name(buf)
+      name = name == "" and "[No Name]" or fn.fnamemodify(name, ":~:.")
+      return name .. (vim.bo[buf].modified and " [+]" or "")
+    end,
+  }, function(buf)
+    if buf then
+      api.nvim_set_current_buf(buf)
+    end
+  end)
+end, { desc = "Buffers" })
+
+local function recent_files(cwd_only)
+  local files = {}
+  local cwd = fn.getcwd()
+  for _, file in ipairs(vim.v.oldfiles or {}) do
+    if fn.filereadable(file) == 1 and (not cwd_only or vim.startswith(file, cwd)) then
+      files[#files + 1] = file
+    end
+  end
+  if #files == 0 then
+    notify("没有最近打开的文件")
+    return
+  end
+  vim.ui.select(files, {
+    prompt = "Recent",
+    format_item = function(file)
+      return fn.fnamemodify(file, ":~:.")
+    end,
+  }, function(file)
+    if file then
+      vim.cmd("edit " .. fn.fnameescape(file))
+    end
+  end)
+end
+
+map("n", "<leader>fr", function()
+  recent_files(false)
+end, { desc = "Recent" })
+map("n", "<leader>fR", function()
+  recent_files(true)
+end, { desc = "Recent (cwd)" })
 
 local function rg_entries(pattern, opts)
   opts = opts or {}
-  local base = opts.cwd or (vim.fs.root(0, ".git") or fn.getcwd())
-  local argv = { "rg", "--vimgrep", "--no-heading", "--color=never", "--no-messages", "-e", pattern }
+  local base = opts.cwd or root_dir()
+  local argv = { "rg", "--json", "--no-messages", "-e", pattern }
   if opts.fixed then
     argv[#argv + 1] = "--fixed-strings"
   end
   vim.list_extend(argv, opts.paths or {})
-  local res = vim.system(argv, { cwd = base, text = true, timeout = 15000 }):wait()
+  local result = vim.system(argv, { cwd = base, text = true, timeout = 15000 }):wait()
   local entries = {}
-  for line in ((res and res.stdout) or ""):gmatch("[^\n]+") do
-    local path, lnum, col, text = line:match("^(.-):(%d+):(%d+):(.*)$")
-    if path then
+  for line in ((result and result.stdout) or ""):gmatch("[^\n]+") do
+    local ok, item = pcall(vim.json.decode, line)
+    if ok and item.type == "match" and item.data and item.data.path and item.data.path.text then
+      local path = item.data.path.text
+      local submatch = item.data.submatches and item.data.submatches[1]
       entries[#entries + 1] = {
-        filename = path:sub(1, 1) == "/" and path or vim.fs.joinpath(base, path),
-        lnum = tonumber(lnum),
-        col = tonumber(col),
-        text = (text:gsub("^%s+", "")),
+        filename = (path:sub(1, 1) == "/" or path:match("^%a:[/\\]") or path:sub(1, 2) == "\\\\") and path or vim.fs.joinpath(base, path),
+        lnum = item.data.line_number,
+        col = (submatch and submatch.start or 0) + 1,
+        text = ((item.data.lines and item.data.lines.text) or ""):gsub("^%s+", ""):gsub("%s+$", ""),
       }
     end
   end
   return entries, base
 end
 
-map("n", "<leader>sg", function()
-  vim.ui.input({ prompt = "Grep: ", default = fn.expand("<cword>") }, function(value)
+local function grep(cwd, pattern)
+  if not has_tool("rg", "全文搜索") then
+    return
+  end
+  local function run(value)
     if not value or value == "" then
       return
     end
-    local entries = rg_entries(value)
+    local entries = rg_entries(value, { cwd = cwd })
     if #entries == 0 then
-      notify("no match: " .. value, vim.log.levels.WARN)
+      notify("没有匹配：" .. value)
       return
     end
     fn.setqflist({}, " ", { title = "Grep: " .. value, items = entries })
     vim.cmd("copen")
-  end)
-end, { desc = "grep project" })
+  end
+  if pattern then
+    run(pattern)
+  else
+    vim.ui.input({ prompt = "Grep: " }, run)
+  end
+end
+
+map("n", "<leader>/", function()
+  grep(root_dir())
+end, { desc = "Grep (Root Dir)" })
+map("n", "<leader>sg", function()
+  grep(root_dir())
+end, { desc = "Grep (Root Dir)" })
+map("n", "<leader>sG", function()
+  grep(fn.getcwd())
+end, { desc = "Grep (cwd)" })
+map("n", "<leader>sw", function()
+  grep(root_dir(), fn.expand("<cword>"))
+end, { desc = "Word (Root Dir)" })
+map("x", "<leader>sw", function()
+  local start = fn.getpos("v")
+  local finish = fn.getpos(".")
+  local lines = fn.getregion(start, finish, { type = fn.mode() })
+  grep(root_dir(), table.concat(lines, "\n"))
+end, { desc = "Selection (Root Dir)" })
 
 local function apply_replace(entries, needle, replacement)
   local by_file = {}
-  for _, e in ipairs(entries) do
-    by_file[e.filename] = by_file[e.filename] or {}
-    table.insert(by_file[e.filename], e)
+  for _, entry in ipairs(entries) do
+    by_file[entry.filename] = by_file[entry.filename] or {}
+    table.insert(by_file[entry.filename], entry)
   end
   local changed, skipped = 0, 0
   for file, list in pairs(by_file) do
@@ -322,13 +1125,13 @@ local function apply_replace(entries, needle, replacement)
     fn.bufload(bufnr)
     local edited = false
     api.nvim_buf_call(bufnr, function()
-      for _, e in ipairs(list) do
-        local line = api.nvim_buf_get_lines(bufnr, e.lnum - 1, e.lnum, false)[1]
-        if line and line:sub(e.col, e.col + #needle - 1) == needle then
+      for _, entry in ipairs(list) do
+        local line = api.nvim_buf_get_lines(bufnr, entry.lnum - 1, entry.lnum, false)[1]
+        if line and line:sub(entry.col, entry.col + #needle - 1) == needle then
           if edited then
             pcall(vim.cmd, "undojoin")
           end
-          api.nvim_buf_set_text(bufnr, e.lnum - 1, e.col - 1, e.lnum - 1, e.col - 1 + #needle, { replacement })
+          api.nvim_buf_set_text(bufnr, entry.lnum - 1, entry.col - 1, entry.lnum - 1, entry.col - 1 + #needle, { replacement })
           changed = changed + 1
           edited = true
         else
@@ -341,6 +1144,9 @@ local function apply_replace(entries, needle, replacement)
 end
 
 local function replace(scope)
+  if not has_tool("rg", "查找替换") then
+    return
+  end
   vim.ui.input({ prompt = "Find (literal): ", default = fn.expand("<cword>") }, function(needle)
     if not needle or needle == "" or needle:find("\n", 1, true) then
       return
@@ -349,20 +1155,18 @@ local function replace(scope)
       if replacement == nil then
         return
       end
-      local opts = { fixed = true }
+      local opts = { fixed = true, cwd = root_dir() }
       if scope == "buffer" then
         local path = api.nvim_buf_get_name(0)
         if path == "" then
-          notify("buffer has no file", vim.log.levels.WARN)
+          notify("当前缓冲区没有对应文件")
           return
         end
-        local base = vim.fs.root(0, ".git") or fn.getcwd()
-        opts.cwd = base
         opts.paths = { path }
       end
       local entries = rg_entries(needle, opts)
       if #entries == 0 then
-        notify("no match: " .. needle, vim.log.levels.WARN)
+        notify("没有匹配：" .. needle)
         return
       end
       fn.setqflist({}, " ", { title = "Replace: " .. needle, items = entries })
@@ -372,7 +1176,7 @@ local function replace(scope)
           return
         end
         local changed, skipped = apply_replace(entries, needle, replacement)
-        notify(("replaced %d, skipped %d (modified, not saved)"):format(changed, skipped))
+        notify(("已替换 %d 处，跳过 %d 处，改动未保存"):format(changed, skipped))
       end)
     end)
   end)
@@ -380,7 +1184,7 @@ end
 
 map("n", "<leader>sr", function()
   replace("project")
-end, { desc = "replace in project" })
+end, { desc = "Replace in Project" })
 map("n", "<leader>sF", function()
   replace("buffer")
-end, { desc = "replace in buffer" })
+end, { desc = "Replace in Buffer" })
