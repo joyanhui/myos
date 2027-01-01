@@ -176,7 +176,7 @@ let
     # Rust 一律用日更版，锁定 nightly-2027-01-01，不用稳定版；交叉编译用 zig
     # cargo install cargo-release cargo-nextest cargo-binstall cargo-edit
     # cargo install cargo-tauri
-    packages = pkgList "rustup|zig_0_17|sccache|mold|lldb|llvmPackages_19.clang|llvmPackages_19.libclang|llvmPackages_19.libllvm|llvmPackages_19.lld|gcc|gnumake|cmake|ninja|binutils|patchelf";
+    packages = pkgList "rustup|zig_0_17|sccache|mold|lldb|llvmPackages_21.clang|llvmPackages_21.libclang|llvmPackages_21.libllvm|llvmPackages_21.lld|gcc|gnumake|cmake|ninja|binutils|patchelf";
     env = {
       RUSTFLAGS = rustFlags;
       RUSTC_WRAPPER = "sccache";
