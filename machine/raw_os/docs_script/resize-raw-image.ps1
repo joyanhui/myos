@@ -134,7 +134,6 @@ $oldBackupEntries = $null
 $primaryEntriesOffset = 0L
 $oldBackupEntriesLba = 0L
 $oldBackupLba = 0L
-$btrfsUpdates = @()
 $canRollback = $false
 $committed = $false
 
@@ -202,6 +201,20 @@ try {
         throw 'GPT partition 2 is missing or invalid.'
     }
 
+    for ($entryIndex = 0; $entryIndex -lt $entryCount; $entryIndex++) {
+        if ($entryIndex -eq 1) { continue }
+        $entryOffset = $entryIndex * $entrySize
+        $entryTypePresent = $false
+        for ($i = 0; $i -lt 16; $i++) {
+            if ($oldPrimaryEntries[$entryOffset + $i] -ne 0) { $entryTypePresent = $true; break }
+        }
+        if (-not $entryTypePresent) { continue }
+        $entryEnd = [long](Get-U64 $oldPrimaryEntries ($entryOffset + 40))
+        if ($entryEnd -ge $partition2Start) {
+            throw 'GPT partition 2 is not the last partition; refusing to extend it over another partition.'
+        }
+    }
+
     $oldPartitionBytes = ($oldPartition2End - $partition2Start + 1L) * $SectorSize
     $newLastLba = ($newBytes / $SectorSize) - 1L
     $newBackupEntriesLba = $newLastLba - $entrySectors
@@ -209,46 +222,53 @@ try {
     if ($newLastUsableLba -le $oldLastUsableLba) {
         throw 'New image size does not provide a larger usable GPT area.'
     }
-    $newPartitionBytes = ($newLastUsableLba - $partition2Start + 1L) * $SectorSize
+    $sectorsPerBlock = 4096L / $SectorSize
+    $newPartitionSectors = $newLastUsableLba - $partition2Start + 1L
+    $newPartitionSectors = $newPartitionSectors - ($newPartitionSectors % $sectorsPerBlock)
+    $newPartitionEndLba = $partition2Start + $newPartitionSectors - 1L
+    if ($newPartitionEndLba -le $oldPartition2End) {
+        throw 'New image size does not provide a larger partition 2.'
+    }
+    $newPartitionBytes = $newPartitionSectors * $SectorSize
 
-    $btrfsUpdates = @()
-    if ($ResizeBtrfs) {
-        $btrfsOffsets = @(65536L, 67108864L, 274877906944L, 1125899906842624L)
-        foreach ($relativeOffset in $btrfsOffsets) {
-            if (($relativeOffset + $BtrfsSuperblockSize) -gt $oldPartitionBytes) {
-                continue
-            }
-            $absoluteOffset = ($partition2Start * $SectorSize) + $relativeOffset
-            $super = Read-Bytes $stream $absoluteOffset $BtrfsSuperblockSize
-            $magic = [Text.Encoding]::ASCII.GetString($super, 64, 8)
-            if ($magic -ne '_BHRfS_M' -or [long](Get-U64 $super 48) -ne $relativeOffset) {
-                continue
-            }
-            $oldTotalBytes = [long](Get-U64 $super 112)
-            if ($oldTotalBytes -le 0 -or $oldTotalBytes -gt $oldPartitionBytes) {
-                throw "Invalid Btrfs total_bytes at relative offset $relativeOffset."
-            }
-            $btrfsUpdates += [pscustomobject]@{
-                Offset = $absoluteOffset
-                RelativeOffset = $relativeOffset
-                Data = $super
-                OldTotal = $oldTotalBytes
-            }
+    $btrfsOffsets = @(65536L, 67108864L, 274877906944L, 1125899906842624L)
+    $btrfsSuperblocksFound = 0
+    foreach ($relativeOffset in $btrfsOffsets) {
+        if (($relativeOffset + $BtrfsSuperblockSize) -gt $oldPartitionBytes) {
+            continue
         }
-        if ($btrfsUpdates.Count -eq 0) {
-            throw 'No valid Btrfs superblock was found in partition 2.'
+        $absoluteOffset = ($partition2Start * $SectorSize) + $relativeOffset
+        $super = Read-Bytes $stream $absoluteOffset $BtrfsSuperblockSize
+        $magic = [Text.Encoding]::ASCII.GetString($super, 64, 8)
+        if ($magic -ne '_BHRfS_M' -or [long](Get-U64 $super 48) -ne $relativeOffset) {
+            continue
         }
-        $newBtrfsTotal = $newPartitionBytes - $SectorSize
-        foreach ($update in $btrfsUpdates) {
-            if ($update.OldTotal -ge $newBtrfsTotal) {
-                throw 'New image size does not provide a larger Btrfs filesystem.'
-            }
+        $btrfsSuperblocksFound++
+        $oldTotalBytes = [long](Get-U64 $super 112)
+        if ($oldTotalBytes -le 0) {
+            throw "Invalid Btrfs total_bytes at relative offset $relativeOffset."
+        }
+        if ($oldTotalBytes -gt $oldPartitionBytes) {
+            throw 'Btrfs total_bytes is larger than partition 2. Fix it offline first with: btrfs rescue fix-device-size <partition 2 device>'
+        }
+    }
+    if ($btrfsSuperblocksFound -eq 0) {
+        throw 'No valid Btrfs superblock was found in partition 2.'
+    }
+
+    $imageFullPath = [System.IO.Path]::GetFullPath($ImagePath)
+    $driveRoot = [System.IO.Path]::GetPathRoot($imageFullPath)
+    if ($driveRoot) {
+        $driveInfo = New-Object System.IO.DriveInfo($driveRoot)
+        $extraBytes = $newBytes - $oldLength
+        if ($driveInfo.AvailableFreeSpace -lt $extraBytes) {
+            throw "Not enough free space on $driveRoot to grow the image by $extraBytes bytes."
         }
     }
 
     $canRollback = $true
     $newPrimaryEntries = [byte[]]$oldPrimaryEntries.Clone()
-    Set-U64 $newPrimaryEntries ($partition2Offset + 40) ([uint64]$newLastUsableLba)
+    Set-U64 $newPrimaryEntries ($partition2Offset + 40) ([uint64]$newPartitionEndLba)
     $newBackupEntries = [byte[]]$newPrimaryEntries.Clone()
     $partitionArrayCrc = Get-Crc32 $newPrimaryEntries 0 $newPrimaryEntries.Length
 
@@ -275,15 +295,6 @@ try {
     Write-Bytes $stream $primaryEntriesOffset $newPrimaryEntries
     Write-Bytes $stream $SectorSize $newPrimaryHeader
 
-    if ($ResizeBtrfs) {
-        foreach ($update in $btrfsUpdates) {
-            $newSuper = [byte[]]$update.Data.Clone()
-            Set-U64 $newSuper 112 ([uint64]$newBtrfsTotal)
-            Set-U32 $newSuper 0 0
-            Set-U32 $newSuper 0 (Get-Crc32C $newSuper 32 4064)
-            Write-Bytes $stream $update.Offset $newSuper
-        }
-    }
     $stream.Flush($true)
 
     $verifyHeader = Read-Bytes $stream $SectorSize $SectorSize
@@ -291,39 +302,33 @@ try {
         throw 'Primary GPT verification failed.'
     }
     $verifyEntries = Read-Bytes $stream $primaryEntriesOffset $entryArrayBytes
-    if ((Get-U64 $verifyEntries ($partition2Offset + 40)) -ne $newLastUsableLba) {
+    if ((Get-U64 $verifyEntries ($partition2Offset + 40)) -ne $newPartitionEndLba) {
         throw 'GPT partition 2 verification failed.'
     }
-    if ($ResizeBtrfs) {
-        foreach ($update in $btrfsUpdates) {
-            $verifySuper = Read-Bytes $stream $update.Offset $BtrfsSuperblockSize
-            if ((Get-U64 $verifySuper 112) -ne $newBtrfsTotal -or (Get-Crc32C $verifySuper 32 4064) -ne (Get-U32 $verifySuper 0)) {
-                throw "Btrfs superblock verification failed at relative offset $($update.RelativeOffset)."
-            }
-        }
+    $verifyBackupHeader = Read-Bytes $stream ($newLastLba * $SectorSize) $SectorSize
+    if ((Get-U64 $verifyBackupHeader 24) -ne $newLastLba -or (Get-U64 $verifyBackupHeader 32) -ne 1L -or (Get-U64 $verifyBackupHeader 72) -ne $newBackupEntriesLba) {
+        throw 'Backup GPT verification failed.'
+    }
+    $verifyBackupEntries = Read-Bytes $stream ($newBackupEntriesLba * $SectorSize) $entryArrayBytes
+    if ((Get-U64 $verifyBackupEntries ($partition2Offset + 40)) -ne $newPartitionEndLba) {
+        throw 'Backup GPT partition 2 verification failed.'
     }
     $committed = $true
     $partitionGiB = [math]::Round($newPartitionBytes / 1GB, 2)
     Write-Output "image: $ImagePath"
     Write-Output "image size: $([math]::Round($newBytes / 1GB, 2)) GiB"
     Write-Output "partition 2 size: $partitionGiB GiB"
-    if ($ResizeBtrfs) {
-        Write-Output "Btrfs size: $([math]::Round($newBtrfsTotal / 1GB, 2)) GiB"
-    } else {
-        Write-Output 'Btrfs resize skipped'
-    }
+    Write-Output 'Btrfs total_bytes was not edited. The filesystem grows to the new partition size on next boot (systemd-growfs) or with: btrfs filesystem resize max <mountpoint>'
 } catch {
     if ($stream -and $canRollback -and -not $committed) {
         try {
-            if ($stream.Length -ne $oldLength) {
-                $stream.SetLength($oldLength)
-            }
             Write-Bytes $stream $SectorSize $oldPrimaryHeader
             Write-Bytes $stream $primaryEntriesOffset $oldPrimaryEntries
             Write-Bytes $stream ($oldBackupEntriesLba * $SectorSize) $oldBackupEntries
             Write-Bytes $stream ($oldBackupLba * $SectorSize) $oldBackupHeader
-            foreach ($update in $btrfsUpdates) {
-                Write-Bytes $stream $update.Offset $update.Data
+            $stream.Flush($true)
+            if ($stream.Length -ne $oldLength) {
+                $stream.SetLength($oldLength)
             }
             $stream.Flush($true)
         } catch {

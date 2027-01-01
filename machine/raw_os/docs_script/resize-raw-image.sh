@@ -8,7 +8,7 @@ usage() {
   exit 2
 }
 
-[ "$#" -ge 2 ] || usage
+[ "$#" -ge 2 ] && [ "$#" -le 3 ] || usage
 image=$1
 new_size=$2
 resize_btrfs=0
@@ -45,10 +45,37 @@ if [ "$new_bytes" -le "$current_bytes" ]; then
   exit 1
 fi
 
-start=$(LC_ALL=C sgdisk -i 2 "$image" | sed -n 's/^First sector: *\([0-9][0-9]*\).*/\1/p')
+if command -v fuser >/dev/null && fuser "$image" >/dev/null 2>&1; then
+  echo "error: image is in use: $image" >&2; exit 1
+fi
+if command -v losetup >/dev/null && [ -n "$(losetup -j "$image" 2>/dev/null)" ]; then
+  echo "error: image is attached to a loop device: $image" >&2; exit 1
+fi
+
+partition_info=$(LC_ALL=C sgdisk -i 2 "$image")
+start=$(printf '%s\n' "$partition_info" | sed -n 's/^First sector: *\([0-9][0-9]*\).*/\1/p')
 case "$start" in
   ''|*[!0-9]*) echo "error: partition 2 start sector could not be read" >&2; exit 1 ;;
 esac
+old_last=$(printf '%s\n' "$partition_info" | sed -n 's/^Last sector: *\([0-9][0-9]*\).*/\1/p')
+partition_guid=$(printf '%s\n' "$partition_info" | sed -n 's/^Partition unique GUID: *//p')
+partition_type=$(printf '%s\n' "$partition_info" | sed -n 's/^Partition GUID code: *\([0-9A-Fa-f-]*\).*/\1/p')
+partition_name=$(printf '%s\n' "$partition_info" | sed -n "s/^Partition name: *'\(.*\)'.*/\1/p")
+[ -n "$partition_guid" ] && [ -n "$partition_type" ] || { echo "error: partition 2 GUID could not be read" >&2; exit 1; }
+[ -n "$partition_name" ] || partition_name=nixos-root
+
+gpt_backup=$(mktemp)
+committed=0
+rollback() {
+  if [ "$committed" -ne 1 ]; then
+    sgdisk -l "$gpt_backup" "$image" >/dev/null 2>&1 || true
+    truncate -s "$current_bytes" "$image" 2>/dev/null || true
+    echo "error: resize failed, original GPT and image size restored" >&2
+  fi
+  rm -f "$gpt_backup"
+}
+trap rollback EXIT
+sgdisk -b "$gpt_backup" "$image" >/dev/null
 
 # Do not use a shrink operation: truncate is only reached after the size check above.
 truncate -s "$new_bytes" "$image"
@@ -58,10 +85,16 @@ if [ "$actual_bytes" -lt "$current_bytes" ] || [ "$actual_bytes" -ne "$new_bytes
   exit 1
 fi
 sgdisk -e "$image" >/dev/null
-sgdisk -d 2 -n "2:${start}:0" -t 2:8304 -c 2:nixos-root "$image" >/dev/null
+sgdisk -d 2 -n "2:${start}:0" -t "2:${partition_type}" -u "2:${partition_guid}" -c "2:${partition_name}" "$image" >/dev/null
 last=$(LC_ALL=C sgdisk -i 2 "$image" | sed -n 's/^Last sector: *\([0-9][0-9]*\).*/\1/p')
-expected_last=$((new_bytes / 512 - 34))
-[ "$last" = "$expected_last" ] || { echo "error: partition 2 resize verification failed: expected end $expected_last, got $last" >&2; exit 1; }
+max_last=$((new_bytes / 512 - 34))
+case "$last" in
+  ''|*[!0-9]*) echo "error: partition 2 end sector could not be read" >&2; exit 1 ;;
+esac
+if [ "$last" -le "$old_last" ] || [ "$last" -gt "$max_last" ]; then
+  echo "error: partition 2 resize verification failed: end $last, expected above $old_last and at most $max_last" >&2; exit 1
+fi
+committed=1
 
 echo "image and partition 2 expanded"
 [ "$resize_btrfs" -eq 1 ] || { echo 'Btrfs resize skipped'; exit 0; }
@@ -69,9 +102,12 @@ echo "image and partition 2 expanded"
 command -v losetup >/dev/null || { echo "error: losetup is required" >&2; exit 1; }
 loop=$(losetup --find --show --partscan "$image")
 cleanup() {
-  [ -n "${mountpoint:-}" ] && umount "$mountpoint" 2>/dev/null || true
-  losetup -d "$loop" 2>/dev/null || true
-  rmdir "${mountpoint:-}" 2>/dev/null || true
+  if [ -n "${mountpoint:-}" ]; then
+    umount "$mountpoint" 2>/dev/null || echo "warning: could not unmount $mountpoint" >&2
+  fi
+  losetup -d "$loop" 2>/dev/null || echo "warning: could not detach $loop" >&2
+  [ -n "${mountpoint:-}" ] && rmdir "$mountpoint" 2>/dev/null || true
+  rm -f "$gpt_backup"
 }
 trap cleanup EXIT
 udevadm settle 2>/dev/null || true

@@ -28,96 +28,14 @@ let
 in
 {
   imports = [
+    ../base_image.nix
     ./raw-os-runtime.nix
     ../../modules/system/nix_config.nix
     (modulesPath + "/image/repart.nix")
   ];
 
   system.image.id = "nixos-img";
-
-  i18n.defaultLocale = "C.UTF-8";
-  i18n.supportedLocales = [ "C.UTF-8/UTF-8" ];
-
-  networking.networkmanager.enable = true;
-  time.timeZone = "Asia/Shanghai";
-
-  users.users.nixos = {
-    isNormalUser = true;
-    extraGroups = [ "wheel" ];
-    password = "nixos";
-    shell = lib.mkForce pkgs.bash;
-  };
-  security.sudo.wheelNeedsPassword = false;
-
-  programs.git.enable = true;
   system.stateVersion = global_settings.stateVersion;
-
-  environment.systemPackages = with pkgs; [
-    coreutils
-    bash
-    brush
-    systemd
-    util-linux
-    procps
-    gnugrep
-    gnused
-    gawk
-    findutils
-    gnutar
-    git-crypt
-    transcrypt
-    gzip
-    bzip2
-    xz
-    zstd
-    which
-    less
-    file
-    diffutils
-    patch
-    e2fsprogs
-    kmod
-    git
-    networkmanager
-    helix
-    neovim
-    vim
-    usbutils
-    pciutils
-    parted
-    gptfdisk
-    btrfs-progs
-    dosfstools
-    fastfetch
-    wget
-    curl
-    yazi
-    unzip
-    p7zip
-    psmisc
-    htop
-    iftop
-    fd
-    tree
-    jq
-    bat
-    dos2unix
-    dnsutils
-    iproute2
-    tcpdump
-    tmux
-    openssl
-    ntfs3g
-    inetutils
-    exfat
-    sshfs-fuse
-    smartmontools
-    nvme-cli
-    efibootmgr
-    cryptsetup
-    qemu-utils
-    rsync
-  ];
 
   image.repart = {
     enable = true;
