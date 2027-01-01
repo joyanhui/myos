@@ -1496,13 +1496,14 @@ local function leader_menu(mode)
     api.nvim_buf_set_lines(menu_buf, 0, -1, false, lines)
     vim.bo[menu_buf].modifiable = false
     local title = " Space" .. (prefix == " " and "" or " " .. prefix:sub(2)) .. " "
+    local row = math.max(vim.o.lines - height - 3, 0)
     if menu_win and api.nvim_win_is_valid(menu_win) then
       api.nvim_win_set_config(menu_win, {
         relative = "editor",
         width = width,
         height = height,
         col = math.max(vim.o.columns - width - 1, 0),
-        row = 1,
+        row = row,
         title = title,
       })
     else
@@ -1511,7 +1512,7 @@ local function leader_menu(mode)
         width = width,
         height = height,
         col = math.max(vim.o.columns - width - 1, 0),
-        row = 1,
+        row = row,
         style = "minimal",
         border = "rounded",
         title = title,
@@ -1585,7 +1586,7 @@ end
 
 map("n", "<Space>", function()
   leader_menu("n")
-end, { desc = "Leader Menu" })
+end, { desc = "Leader Menu", nowait = true })
 map("x", "<Space>", function()
   leader_menu("x")
-end, { desc = "Leader Menu" })
+end, { desc = "Leader Menu", nowait = true })
