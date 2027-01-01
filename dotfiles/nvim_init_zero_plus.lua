@@ -1416,3 +1416,176 @@ end, { desc = "Replace in Project" })
 map("n", "<leader>sF", function()
   replace("buffer")
 end, { desc = "Replace in Buffer" })
+
+local leader_group_names = {
+  b = "Buffer",
+  c = "Code",
+  d = "Diagnostics",
+  f = "File / Find",
+  g = "Git",
+  q = "Quit / Session",
+  s = "Search",
+  t = "Toggle",
+  u = "UI / Toggle",
+  w = "Window",
+  x = "Diagnostics / Quickfix",
+  ["<Tab>"] = "Tabs",
+}
+
+local function leader_maps(mode)
+  local maps = {}
+  for _, item in ipairs(api.nvim_get_keymap(mode)) do
+    if item.lhs:sub(1, 1) == " " and #item.lhs > 1 then
+      maps[item.lhs] = item
+    end
+  end
+  for _, item in ipairs(api.nvim_buf_get_keymap(0, mode)) do
+    if item.lhs:sub(1, 1) == " " and #item.lhs > 1 then
+      maps[item.lhs] = item
+    end
+  end
+  return maps
+end
+
+local function next_token(rest)
+  return rest:match("^<[^>]+>") or rest:sub(1, 1)
+end
+
+local function leader_menu(mode)
+  local maps = leader_maps(mode)
+  local prefix = " "
+  local menu_buf = api.nvim_create_buf(false, true)
+  local menu_win = nil
+  local shown = false
+
+  local function close_menu()
+    if menu_win and api.nvim_win_is_valid(menu_win) then
+      api.nvim_win_close(menu_win, true)
+    end
+    menu_win = nil
+  end
+
+  local function show_menu()
+    local items = {}
+    for lhs, item in pairs(maps) do
+      if lhs:sub(1, #prefix) == prefix and #lhs > #prefix then
+        local token = next_token(lhs:sub(#prefix + 1))
+        local exact = lhs == prefix .. token
+        if not items[token] then
+          items[token] = { desc = exact and (item.desc or "") or (leader_group_names[token] or "+more"), group = not exact }
+        elseif exact and not items[token].group then
+          items[token].desc = item.desc or items[token].desc
+        end
+      end
+    end
+    local tokens = {}
+    for token in pairs(items) do
+      tokens[#tokens + 1] = token
+    end
+    table.sort(tokens, function(a, b)
+      return a:lower() < b:lower()
+    end)
+    local lines = {}
+    for _, token in ipairs(tokens) do
+      local label = token == " " and "<Space>" or token
+      lines[#lines + 1] = (" %-8s %s%s"):format(label, items[token].group and "+ " or "  ", items[token].desc)
+    end
+    local width = 46
+    local height = math.min(#lines, math.max(vim.o.lines - 6, 1))
+    vim.bo[menu_buf].modifiable = true
+    api.nvim_buf_set_lines(menu_buf, 0, -1, false, lines)
+    vim.bo[menu_buf].modifiable = false
+    local title = " Space" .. (prefix == " " and "" or " " .. prefix:sub(2)) .. " "
+    if menu_win and api.nvim_win_is_valid(menu_win) then
+      api.nvim_win_set_config(menu_win, {
+        relative = "editor",
+        width = width,
+        height = height,
+        col = math.max(vim.o.columns - width - 1, 0),
+        row = 1,
+        title = title,
+      })
+    else
+      menu_win = api.nvim_open_win(menu_buf, false, {
+        relative = "editor",
+        width = width,
+        height = height,
+        col = math.max(vim.o.columns - width - 1, 0),
+        row = 1,
+        style = "minimal",
+        border = "rounded",
+        title = title,
+        focusable = false,
+        zindex = 200,
+      })
+      vim.wo[menu_win].wrap = false
+      vim.wo[menu_win].cursorline = false
+    end
+    shown = true
+    vim.cmd("redraw")
+  end
+
+  local function execute(item)
+    close_menu()
+    if api.nvim_buf_is_valid(menu_buf) then
+      api.nvim_buf_delete(menu_buf, { force = true })
+    end
+    vim.schedule(function()
+      if mode == "x" then
+        api.nvim_feedkeys("gv", "mx", false)
+      end
+      if item.callback then
+        item.callback()
+      elseif item.rhs and item.rhs ~= "" then
+        api.nvim_feedkeys(api.nvim_replace_termcodes(item.rhs, true, false, true), item.noremap == 1 and "nt" or "mt", false)
+      end
+    end)
+  end
+
+  while true do
+    show_menu()
+    local ok, key = pcall(fn.getcharstr)
+    if not ok or key == "\27" or key == "\3" then
+      break
+    end
+    if key == "\127" or key == "\8" or key == "\128kb" then
+      if #prefix > 1 then
+        local rest = prefix:sub(2)
+        local last = rest:match("<[^>]+>$") or rest:sub(-1)
+        prefix = prefix:sub(1, #prefix - #last)
+        shown = true
+      else
+        break
+      end
+    else
+      local token = key == "\t" and "<Tab>" or key
+      local candidate = prefix .. token
+      local has_longer = false
+      for lhs in pairs(maps) do
+        if #lhs > #candidate and lhs:sub(1, #candidate) == candidate then
+          has_longer = true
+        end
+      end
+      if maps[candidate] and not has_longer then
+        execute(maps[candidate])
+        return
+      elseif has_longer then
+        prefix = candidate
+        shown = true
+      else
+        break
+      end
+    end
+  end
+  close_menu()
+  if api.nvim_buf_is_valid(menu_buf) then
+    api.nvim_buf_delete(menu_buf, { force = true })
+  end
+end
+
+map("n", "<Space>", function()
+  leader_menu("n")
+end, { desc = "Leader Menu" })
+map("x", "<Space>", function()
+  leader_menu("x")
+end, { desc = "Leader Menu" })
