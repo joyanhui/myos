@@ -1825,6 +1825,117 @@ function Welcome.show()
 end
 api.nvim_create_autocmd("VimEnter", { group = autocmd_group, callback = Welcome.show })
 
+local Preview = {}
+Preview.image_patterns = { "*.png", "*.jpg", "*.jpeg", "*.jfif", "*.gif", "*.bmp", "*.webp", "*.tiff", "*.tif", "*.heic", "*.heif", "*.avif", "*.ico", "*.cur", "*.svg", "*.jxl", "*.jp2", "*.psd", "*.tga" }
+Preview.video_patterns = { "*.mp4", "*.mkv", "*.webm", "*.mov", "*.avi", "*.m4v", "*.flv", "*.wmv" }
+function Preview.render(buffer, path, kind)
+  if not api.nvim_buf_is_valid(buffer) then return end
+  local page = vim.b[buffer].preview_page or 0
+  local width = math.max(20, api.nvim_win_get_width(0) - 4)
+  local rows = math.max(10, api.nvim_win_get_height(0) - 3)
+  local source = path
+  if kind == "pdf" then source = path .. "[" .. page .. "]" end
+  if kind == "video" then
+    if fn.executable("ffmpeg") == 0 then notify_missing_tool("ffmpeg", "Video preview") return end
+    source = fn.tempname() .. ".png"
+    vim.system({ "ffmpeg", "-y", "-v", "error", "-i", path, "-frames:v", "1", source }):wait()
+  end
+  if fn.executable("magick") == 0 and fn.executable("convert") == 0 then
+    notify_missing_tool("ImageMagick", "Image/PDF preview")
+    return
+  end
+  local tool = fn.executable("magick") == 1 and "magick" or "convert"
+  local ppm_file = fn.tempname() .. ".ppm"
+  local result = vim.system({ tool, source, "-resize", width .. "x" .. (rows * 2), "-depth", "8", "ppm:" .. ppm_file }):wait()
+  if result.code ~= 0 then
+    notify("Preview failed: " .. fn.fnamemodify(path, ":t"))
+    return
+  end
+  local handle = io.open(ppm_file, "rb")
+  if not handle then return end
+  local data = handle:read("*a")
+  handle:close()
+  fn.delete(ppm_file)
+  local header_end, image_width, image_height = data:match("^P6%s+(%d+)%s+(%d+)%s+255%s()")
+  if not header_end then return end
+  image_width, image_height = tonumber(image_width), tonumber(image_height)
+  local pixels = data:sub(header_end)
+  local function pixel(x, y)
+    local offset = (y * image_width + x) * 3
+    return pixels:byte(offset + 1) or 0, pixels:byte(offset + 2) or 0, pixels:byte(offset + 3) or 0
+  end
+  local title = fn.fnamemodify(path, ":t")
+  if kind == "pdf" then title = title .. "  page " .. (page + 1) .. "  (n/p page)" end
+  if kind == "video" then title = title .. "  (Enter play, q close)" end
+  local lines = { " " .. title }
+  local highlights = {}
+  local color_cache = {}
+  for row = 0, math.floor(image_height / 2) - 1 do
+    local line = " "
+    for x = 0, image_width - 1 do
+      local r1, g1, b1 = pixel(x, row * 2)
+      local r2, g2, b2 = pixel(x, row * 2 + 1)
+      local key = string.format("%02x%02x%02x%02x%02x%02x", r1, g1, b1, r2, g2, b2)
+      if not color_cache[key] then
+        color_cache[key] = "NzpPreview" .. key
+        api.nvim_set_hl(0, color_cache[key], { fg = "#" .. key:sub(1, 6), bg = "#" .. key:sub(7, 12) })
+      end
+      highlights[#highlights + 1] = { color_cache[key], row + 1, #line, #line + 3 }
+      line = line .. "▀"
+    end
+    lines[#lines + 1] = line
+  end
+  vim.bo[buffer].modifiable = true
+  api.nvim_buf_set_lines(buffer, 0, -1, false, lines)
+  vim.bo[buffer].modifiable = false
+  local namespace = api.nvim_create_namespace("nzp-preview")
+  api.nvim_buf_clear_namespace(buffer, namespace, 0, -1)
+  for _, item in ipairs(highlights) do
+    api.nvim_buf_add_highlight(buffer, namespace, item[1], item[2], item[3], item[4])
+  end
+  api.nvim_buf_add_highlight(buffer, namespace, "NzpFloatTitle", 0, 0, -1)
+end
+function Preview.open(path, kind)
+  local buffer = api.nvim_get_current_buf()
+  vim.bo[buffer].buftype, vim.bo[buffer].bufhidden, vim.bo[buffer].swapfile = "nofile", "hide", false
+  vim.bo[buffer].filetype = "nzp-preview"
+  vim.b[buffer].preview_page = 0
+  vim.wo.number, vim.wo.relativenumber, vim.wo.signcolumn, vim.wo.cursorline = false, false, "no", false
+  local function preview_keymap(keys, action, desc)
+    keymap("n", keys, action, { buffer = buffer, desc = desc })
+  end
+  preview_keymap("q", "<cmd>bdelete<cr>", "Close Preview")
+  preview_keymap("r", function() Preview.render(buffer, path, kind) end, "Refresh Preview")
+  if kind == "pdf" then
+    preview_keymap("n", function()
+      vim.b[buffer].preview_page = (vim.b[buffer].preview_page or 0) + 1
+      Preview.render(buffer, path, kind)
+    end, "Next Page")
+    preview_keymap("p", function()
+      vim.b[buffer].preview_page = math.max(0, (vim.b[buffer].preview_page or 0) - 1)
+      Preview.render(buffer, path, kind)
+    end, "Previous Page")
+  end
+  if kind == "video" then
+    preview_keymap("<CR>", function()
+      if fn.executable("mpv") == 0 then notify_missing_tool("mpv", "Video playback") return end
+      Float.terminal({ "mpv", "--vo=tct", "--really-quiet", path }, { title = fn.fnamemodify(path, ":t") })
+    end, "Play Video")
+  end
+  api.nvim_create_autocmd("VimResized", { group = autocmd_group, buffer = buffer, callback = function() Preview.render(buffer, path, kind) end })
+  Preview.render(buffer, path, kind)
+end
+api.nvim_create_autocmd("BufReadCmd", {
+  group = autocmd_group,
+  pattern = vim.list_extend(vim.list_extend({}, Preview.image_patterns), { "*.pdf" }),
+  callback = function(event) Preview.open(event.file, event.file:lower():match("%.pdf$") and "pdf" or "image") end,
+})
+api.nvim_create_autocmd("BufReadCmd", {
+  group = autocmd_group,
+  pattern = Preview.video_patterns,
+  callback = function(event) Preview.open(event.file, "video") end,
+})
+
 local Keymaps = {}
 function Keymaps.register()
   keymap({ "n", "x" }, "j", "v:count == 0 ? 'gj' : 'j'", { expr = true, silent = true, desc = "Down" })

@@ -18,7 +18,7 @@
 - 不依赖插件目录、包管理器目录和某台机器已有的残留文件。
 - 外部命令用参数列表调用，不拼接 shell 字符串，不写死某台机器的路径。
 - 修改后必须验证无第三方插件被加载，并验证外部依赖缺失时仍可正常启动和编辑。
-
+- lua中不要有注塑，但是应该适当使用函数/变量/结构体 做功能和分割和代码的规划管理，方便为主
 ## 外部依赖清单
 - 必需依赖：只有 Neovim 本身，下面全部可选，缺哪个只少哪个功能。
 - rg（ripgrep）：找文件、全文搜索、查找替换、TODO 搜索。
@@ -49,3 +49,5 @@
 - fc-list（fontconfig）：只用于检测有没有 Nerd Font 图标字体，没有它图标走几何符号回退。
 - Nerd Font 图标字体：文件树图标用，没有则自动回退几何符号或 ASCII，不影响功能。
 - tree-sitter 解析器：Neovim 自带 C、Lua、Markdown 等少数语言，其他语言的解析器装在系统里才有语法树高亮和折叠，没有则退回普通语法高亮。
+- ImageMagick (magick/convert): image and PDF preview rendering; without it preview is unavailable.
+- ffmpeg: video first-frame preview; mpv: video playback in a float terminal.
