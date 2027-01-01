@@ -18,3 +18,34 @@
 - 不依赖插件目录、包管理器目录和某台机器已有的残留文件。
 - 外部命令用参数列表调用，不拼接 shell 字符串，不写死某台机器的路径。
 - 修改后必须验证无第三方插件被加载，并验证外部依赖缺失时仍可正常启动和编辑。
+
+## 外部依赖清单
+- 必需依赖：只有 Neovim 本身，下面全部可选，缺哪个只少哪个功能。
+- rg（ripgrep）：找文件、全文搜索、查找替换、TODO 搜索。
+- lazygit：空格 gg、空格 gG、空格 gf 的 Git 界面，本身还需要 git。
+- yazi：空格 fy、空格 fY 的文件管理。
+- 系统 shell：浮动终端用 Neovim 的 shell 设置，系统自带即可。
+- stylua：Lua 格式化，没有时退回语言服务器格式化。
+- fish_indent：Fish 格式化，没有时退回语言服务器格式化。
+- shfmt：Shell 格式化，没有时退回语言服务器格式化。
+- prettier：json5 格式化，没有时退回语言服务器格式化。
+- lua-language-server：Lua 语言服务器。
+- bash-language-server：Bash、Shell 语言服务器。
+- typescript-language-server：JavaScript、TypeScript 语言服务器。
+- vscode-json-language-server：JSON、JSONC、json5 语言服务器。
+- rust-analyzer：Rust 语言服务器。
+- gopls：Go 语言服务器。
+- zls：Zig 语言服务器。
+- nimlangserver：Nim 语言服务器。
+- ols：Odin 语言服务器。
+- yaml-language-server：YAML 语言服务器。
+- taplo：TOML 语言服务器。
+- pyright-langserver：Python 语言服务器。
+- ruff：Python 检查和格式化语言服务器。
+- marksman：Markdown 语言服务器。
+- clangd：C、C++ 语言服务器。
+- nixd：Nix 语言服务器，只在非 Windows 启用。
+- 剪贴板工具六选一：wl-copy、xclip、xsel、pbcopy、clip.exe、win32yank.exe，按平台装对应的一个即可，没有则不同步系统剪贴板，SSH 时走 Neovim 自带 osc52 不需要工具。
+- fc-list（fontconfig）：只用于检测有没有 Nerd Font 图标字体，没有它图标走几何符号回退。
+- Nerd Font 图标字体：文件树图标用，没有则自动回退几何符号或 ASCII，不影响功能。
+- tree-sitter 解析器：Neovim 自带 C、Lua、Markdown 等少数语言，其他语言的解析器装在系统里才有语法树高亮和折叠，没有则退回普通语法高亮。
