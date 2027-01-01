@@ -180,6 +180,9 @@ for group, options in pairs({
   ["NzpFloatSelection"] = { bg = Theme.palette.surface, fg = Theme.palette.text, bold = true }, ["NzpFloatPrompt"] = { bg = Theme.palette.mantle, fg = Theme.palette.blue, bold = true },
   ["NzpTreeDir"] = { fg = Theme.palette.blue, bold = true }, ["NzpTreeFile"] = { fg = Theme.palette.text },
   ["NzpTreeRoot"] = { fg = Theme.palette.mauve, bold = true },
+  ["NzpGitModified"] = { fg = Theme.palette.yellow }, ["NzpGitUntracked"] = { fg = Theme.palette.green },
+  ["NzpGitAdded"] = { fg = Theme.palette.green }, ["NzpGitDeleted"] = { fg = Theme.palette.red },
+  ["NzpGitRenamed"] = { fg = Theme.palette.blue }, ["NzpGitConflict"] = { fg = Theme.palette.red, bold = true },
 }) do
   api.nvim_set_hl(0, group, options)
 end
@@ -565,7 +568,37 @@ function Icons.for_entry(name, is_dir, open)
   return Icons.use_nerd_font and "\u{f15b}" or (Icons.mode == "ascii" and "-" or "○"), "#a6adc8"
 end
 
+GitStatus = {}
 Tree.buffer, Tree.window, Tree.root, Tree.kind, Tree.expanded, Tree.entries = nil, nil, nil, nil, {}, {}
+
+function GitStatus.for_directory(directory)
+  local status = {}
+  if fn.executable("git") == 0 then
+    return status
+  end
+  local root = fn.systemlist({ "git", "-C", directory, "rev-parse", "--show-toplevel" })[1]
+  if vim.v.shell_error ~= 0 or not root then
+    return status
+  end
+  for _, line in ipairs(fn.systemlist({ "git", "-C", root, "status", "--porcelain=v1", "--untracked-files=all" })) do
+    local code, path = line:sub(1, 2), line:sub(4)
+    path = path:match(".* %-> (.*)") or path
+    local group = code == "??" and "NzpGitUntracked"
+      or (code:find("U") or code == "AA" or code == "DD") and "NzpGitConflict"
+      or code:find("D") and "NzpGitDeleted"
+      or code:find("R") and "NzpGitRenamed"
+      or code:find("A") and "NzpGitAdded"
+      or "NzpGitModified"
+    local absolute = vim.fs.joinpath(root, path)
+    status[absolute] = group
+    local parent = fn.fnamemodify(absolute, ":h")
+    while parent ~= root and #parent > #root do
+      status[parent] = status[parent] or "NzpGitModified"
+      parent = fn.fnamemodify(parent, ":h")
+    end
+  end
+  return status
+end
 
 function Tree.render()
   if not (Tree.buffer and api.nvim_buf_is_valid(Tree.buffer)) then
@@ -603,6 +636,10 @@ function Tree.render()
     end
   end
   walk(Tree.root, 0)
+  local git_status = GitStatus.for_directory(Tree.root)
+  for _, entry in ipairs(Tree.entries) do
+    entry.git_group = git_status[entry.path]
+  end
   vim.bo[Tree.buffer].modifiable = true
   api.nvim_buf_set_lines(Tree.buffer, 0, -1, false, lines)
   vim.bo[Tree.buffer].modifiable = false
@@ -610,7 +647,7 @@ function Tree.render()
   api.nvim_buf_clear_namespace(Tree.buffer, namespace, 0, -1)
   api.nvim_buf_add_highlight(Tree.buffer, namespace, "NzpTreeRoot", 0, 0, -1)
   for index, entry in ipairs(Tree.entries) do
-    api.nvim_buf_add_highlight(Tree.buffer, namespace, entry.is_dir and "NzpTreeDir" or "NzpTreeFile", index, entry.icon_end, -1)
+    api.nvim_buf_add_highlight(Tree.buffer, namespace, entry.git_group or (entry.is_dir and "NzpTreeDir" or "NzpTreeFile"), index, entry.icon_end, -1)
     local highlight_group = "NzpIcon" .. entry.icon_color:sub(2)
     api.nvim_set_hl(0, highlight_group, { fg = entry.icon_color })
     api.nvim_buf_add_highlight(Tree.buffer, namespace, highlight_group, index, entry.icon_start, entry.icon_end)
@@ -1187,6 +1224,11 @@ function Float.picker(options)
     vim.bo[buffer].modifiable = false
     api.nvim_buf_clear_namespace(buffer, namespace, 0, -1)
     api.nvim_buf_add_highlight(buffer, namespace, "NzpFloatPrompt", 0, 0, 2)
+    for index, entry in ipairs(items) do
+      if entry.highlight_group then
+        api.nvim_buf_add_highlight(buffer, namespace, entry.highlight_group, index + 1, 2, -1)
+      end
+    end
     if #items > 0 then
       api.nvim_win_set_cursor(window, { selected + 2, 0 })
     else
@@ -1246,6 +1288,7 @@ function Search.find_files(cwd)
     return
   end
   local files = Search.list_files(cwd)
+  local git_status = GitStatus.for_directory(cwd)
   Float.picker({
     title = "Find Files - " .. fn.fnamemodify(cwd, ":~"),
     empty = "No matching files",
@@ -1256,7 +1299,8 @@ function Search.find_files(cwd)
         if index > 300 then
           break
         end
-        items[#items + 1] = { label = file, file = vim.fs.joinpath(cwd, file) }
+        local absolute = vim.fs.joinpath(cwd, file)
+        items[#items + 1] = { label = file, file = absolute, highlight_group = git_status[absolute] }
       end
       return items
     end,
@@ -1280,6 +1324,7 @@ function Search.recent_files(cwd_only)
     notify("No recent files")
     return
   end
+  local git_status = GitStatus.for_directory(cwd)
   Float.picker({
     title = "Recent",
     items = function(query)
@@ -1289,7 +1334,7 @@ function Search.recent_files(cwd_only)
         if index > 300 then
           break
         end
-        items[#items + 1] = { label = fn.fnamemodify(file, ":~:."), file = file }
+        items[#items + 1] = { label = fn.fnamemodify(file, ":~:."), file = file, highlight_group = git_status[file] }
       end
       return items
     end,
@@ -1330,6 +1375,7 @@ function Search.grep(cwd, pattern)
   if not has_external_tool("rg", "Grep") then
     return
   end
+  local git_status = GitStatus.for_directory(cwd)
   Float.picker({
     title = "Grep - " .. fn.fnamemodify(cwd, ":~"),
     initial = pattern or "",
@@ -1350,6 +1396,7 @@ function Search.grep(cwd, pattern)
           file = entry.filename,
           lnum = entry.lnum,
           col = entry.col,
+          highlight_group = git_status[entry.filename],
         }
       end
       return items
