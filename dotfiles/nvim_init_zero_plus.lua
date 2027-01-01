@@ -42,6 +42,18 @@ local autocmd_group = api.nvim_create_augroup("NzpCore", { clear = true })
 
 local Buffers, Diagnostics, Float, Format, Icons, LeaderMenu, Search, Session, Tools, Tree = {}, {}, {}, {}, {}, {}, {}, {}, {}, {}
 
+local function open_in_main_window(path)
+  for _, window in ipairs(api.nvim_tabpage_list_wins(0)) do
+    if window ~= Tree.window and api.nvim_win_get_config(window).relative == "" then
+      api.nvim_set_current_win(window)
+      vim.cmd("edit " .. fn.fnameescape(path))
+      return
+    end
+  end
+  vim.cmd("vsplit")
+  vim.cmd("edit " .. fn.fnameescape(path))
+end
+
 local function workspace_root()
   return vim.fs.root(0, { ".git" }) or fn.getcwd()
 end
@@ -579,19 +591,7 @@ function Tree.entry()
 end
 
 function Tree.open_file(path)
-  local target = nil
-  for _, window in ipairs(api.nvim_tabpage_list_wins(0)) do
-    if window ~= Tree.window then
-      target = window
-      break
-    end
-  end
-  if target then
-    api.nvim_set_current_win(target)
-  else
-    vim.cmd("vsplit")
-  end
-  vim.cmd("edit " .. fn.fnameescape(path))
+  open_in_main_window(path)
 end
 
 function Tree.confirm()
@@ -853,7 +853,7 @@ function Tools.yazi(path)
         for index, file in ipairs(files) do
           if file ~= "" then
             if index == 1 then
-              vim.cmd("edit " .. fn.fnameescape(file))
+              open_in_main_window(file)
             else
               vim.cmd("badd " .. fn.fnameescape(file))
             end
@@ -1223,7 +1223,7 @@ function Search.find_files(cwd)
       return items
     end,
     on_select = function(entry)
-      vim.cmd("edit " .. fn.fnameescape(entry.file))
+      open_in_main_window(entry.file)
     end,
   })
 end
@@ -1256,7 +1256,7 @@ function Search.recent_files(cwd_only)
       return items
     end,
     on_select = function(entry)
-      vim.cmd("edit " .. fn.fnameescape(entry.file))
+      open_in_main_window(entry.file)
     end,
   })
 end
@@ -1317,7 +1317,7 @@ function Search.grep(cwd, pattern)
       return items
     end,
     on_select = function(entry)
-      vim.cmd("edit " .. fn.fnameescape(entry.file))
+      open_in_main_window(entry.file)
       pcall(api.nvim_win_set_cursor, 0, { entry.lnum, math.max(entry.col - 1, 0) })
     end,
   })
