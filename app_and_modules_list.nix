@@ -116,7 +116,7 @@ assert lib.assertMsg (unknownTags == [ ])
         ++ importIf (hasTag "editor" || hasTag "standaloneLinux") ./modules/dev/dev_editor_extras.nix
 
         ++ importIf (hasTag "editor" || hasTag "standaloneLinux") ./modules/dev/ide_flowcontrol.nix
-        ++ importIf (hasTag "editor" || hasTag "standaloneLinux") ./modules/dev/ide_fresh.nix
+        ++ importIf (hasTag "rawos_amd_tb14p") ./modules/dev/ide_fresh.nix
         ++ importIf (hasTag "editor" || hasTag "standaloneLinux") ./modules/dev/ide_helix.nix
         ++ importIf (hasTag "editor" || hasTag "standaloneLinux" || hasTag "darwin") ./modules/dev/ide_nvim.nix
         ++ importIf (hasTag "common") ./modules/dev/ide_vim.nix
