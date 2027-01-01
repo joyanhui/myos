@@ -197,7 +197,7 @@ for group, options in pairs({
   ["PmenuThumb"] = { bg = Theme.palette.surface1 }, ["WildMenu"] = { bg = Theme.palette.surface, fg = Theme.palette.text },
   ["Folded"] = { bg = Theme.palette.surface, fg = Theme.palette.subtext }, ["NonText"] = { fg = Theme.palette.surface1 },
   ["SpecialKey"] = { fg = Theme.palette.surface1 }, ["Directory"] = { fg = Theme.palette.blue, bold = true },
-  ["Title"] = { fg = Theme.palette.blue, bold = true }, ["Question"] = { fg = Theme.palette.green },
+  ["Title"] = { fg = Theme.palette.blue, bold = true }, ["Bold"] = { bold = true }, ["Question"] = { fg = Theme.palette.green },
   ["MoreMsg"] = { fg = Theme.palette.green }, ["WarningMsg"] = { fg = Theme.palette.yellow },
   ["ErrorMsg"] = { fg = Theme.palette.red, bold = true }, ["Comment"] = { fg = Theme.palette.overlay, italic = true },
   ["String"] = { fg = Theme.palette.green }, ["Character"] = { fg = Theme.palette.green },
@@ -3170,6 +3170,164 @@ function Keymaps.register()
   keymap("n", "<leader>cs", function()
     vim.lsp.buf.document_symbol()
   end, { desc = "Document Symbols" })
+
+  keymap("n", "<leader>um", function()
+    local buffer = api.nvim_get_current_buf()
+    local namespace = api.nvim_create_namespace("NzpMarkdown")
+    if vim.b[buffer].markdown_rendered then
+      api.nvim_buf_clear_namespace(buffer, namespace, 0, -1)
+      vim.b[buffer].markdown_rendered = false
+      return
+    end
+    local lines = api.nvim_buf_get_lines(buffer, 0, -1, false)
+    local in_code = false
+    local table_widths = {}
+    for _, line in ipairs(lines) do
+      if line:match("^|") and not line:match("^|[%s%-:|]+|$") then
+        local cells = vim.split(line, "|", { plain = true })
+        for index, cell in ipairs(cells) do
+          table_widths[index] = math.max(table_widths[index] or 0, fn.strdisplaywidth(vim.trim(cell)))
+        end
+      end
+    end
+    for index, line in ipairs(lines) do
+      if line:match("^```") then
+        in_code = not in_code
+        api.nvim_buf_set_extmark(buffer, namespace, index - 1, 0, {
+          virt_text = { { string.rep("─", 40), "Comment" } },
+          virt_text_pos = "overlay",
+        })
+      elseif in_code then
+        api.nvim_buf_set_extmark(buffer, namespace, index - 1, 0, {
+          end_col = #line,
+          hl_group = "CursorLine",
+          hl_eol = true,
+        })
+      elseif line:match("^|") then
+        local cells = vim.split(line, "|", { plain = true })
+        local parts = {}
+        for cell_index, cell in ipairs(cells) do
+          local text = vim.trim(cell)
+          if text:match("^[%-:]+$") then
+            text = string.rep("─", table_widths[cell_index] or 3)
+          end
+          parts[#parts + 1] = " " .. text .. string.rep(" ", (table_widths[cell_index] or 0) - fn.strdisplaywidth(text)) .. " "
+        end
+        api.nvim_buf_set_extmark(buffer, namespace, index - 1, 0, {
+          virt_text = { { table.concat(parts, "│"), "Normal" } },
+          virt_text_pos = "overlay",
+        })
+      else
+        local hashes = line:match("^(#+)%s")
+        if hashes then
+          api.nvim_buf_set_extmark(buffer, namespace, index - 1, 0, {
+            end_col = #line,
+            hl_group = "Title",
+          })
+        end
+        if line:match("^%s*[-*]%s%[[ xX]%]") then
+          local checked = line:match("%[[xX]%]") ~= nil
+          api.nvim_buf_set_extmark(buffer, namespace, index - 1, line:find("%[") - 1, {
+            end_col = line:find("%]"),
+            conceal = checked and "☑" or "☐",
+          })
+        elseif line:match("^%s*[-*]%s") then
+          api.nvim_buf_set_extmark(buffer, namespace, index - 1, line:find("[-*]") - 1, {
+            end_col = line:find("[-*]"),
+            conceal = "•",
+          })
+        end
+        if line:match("^>%s") then
+          api.nvim_buf_set_extmark(buffer, namespace, index - 1, 0, {
+            end_col = 1,
+            conceal = "▎",
+            hl_group = "Comment",
+          })
+        end
+        if line:match("^%-%-%-+$") or line:match("^%*%*%*+$") then
+          api.nvim_buf_set_extmark(buffer, namespace, index - 1, 0, {
+            virt_text = { { string.rep("─", 40), "Comment" } },
+            virt_text_pos = "overlay",
+          })
+        end
+        for bold_start, bold_end in line:gmatch("()%*%*[^*]+%*%*()") do
+          api.nvim_buf_set_extmark(buffer, namespace, index - 1, bold_start - 1, {
+            end_col = bold_start + 1,
+            conceal = "",
+          })
+          api.nvim_buf_set_extmark(buffer, namespace, index - 1, bold_end - 3, {
+            end_col = bold_end - 1,
+            conceal = "",
+          })
+          api.nvim_buf_set_extmark(buffer, namespace, index - 1, bold_start + 1, {
+            end_col = bold_end - 3,
+            hl_group = "Bold",
+          })
+        end
+      end
+    end
+    vim.wo.conceallevel = 2
+    vim.b[buffer].markdown_rendered = true
+  end, { desc = "Toggle Markdown Render" })
+  keymap("n", "<leader>uV", function()
+    local buffer = api.nvim_get_current_buf()
+    local namespace = api.nvim_create_namespace("NzpCsv")
+    if vim.b[buffer].csv_view then
+      api.nvim_buf_clear_namespace(buffer, namespace, 0, -1)
+      vim.b[buffer].csv_view = false
+      return
+    end
+    local widths = {}
+    local rows = {}
+    for _, line in ipairs(api.nvim_buf_get_lines(buffer, 0, -1, false)) do
+      local cells = vim.split(line, ",", { plain = true })
+      rows[#rows + 1] = cells
+      for index, cell in ipairs(cells) do
+        widths[index] = math.max(widths[index] or 0, fn.strdisplaywidth(cell))
+      end
+    end
+    for row_index, cells in ipairs(rows) do
+      local parts = {}
+      for index, cell in ipairs(cells) do
+        parts[#parts + 1] = cell .. string.rep(" ", widths[index] - fn.strdisplaywidth(cell))
+      end
+      api.nvim_buf_set_extmark(buffer, namespace, row_index - 1, 0, {
+        virt_text = { { table.concat(parts, " │ "), "Comment" } },
+        virt_text_pos = "overlay",
+      })
+    end
+    vim.b[buffer].csv_view = true
+  end, { desc = "Toggle CSV View" })
+
+  local function select_node(types, inner)
+    local node = vim.treesitter.get_node()
+    while node and not vim.tbl_contains(types, node:type()) do
+      node = node:parent()
+    end
+    if not node then
+      return
+    end
+    local start_row, start_col, end_row, end_col = node:range()
+    if inner then
+      local body = node:child(node:child_count() - 1)
+      if body then
+        start_row, start_col, end_row, end_col = body:range()
+      end
+    end
+    api.nvim_win_set_cursor(0, { start_row + 1, start_col })
+    vim.cmd("normal! v")
+    api.nvim_win_set_cursor(0, { end_row + 1, math.max(end_col - 1, 0) })
+  end
+  for _, item in ipairs({
+    { "af", { "function_declaration", "function_definition", "method_declaration", "arrow_function", "function" }, false },
+    { "if", { "function_declaration", "function_definition", "method_declaration", "arrow_function", "function" }, true },
+    { "ac", { "class_declaration", "class_definition", "struct_item", "impl_item", "type_declaration" }, false },
+    { "ic", { "class_declaration", "class_definition", "struct_item", "impl_item", "type_declaration" }, true },
+  }) do
+    keymap({ "x", "o" }, item[1], function()
+      select_node(item[2], item[3])
+    end, { desc = "Text Object " .. item[1] })
+  end
   keymap("n", "<leader>xx", Diagnostics.picker, { desc = "Diagnostics" })
   keymap("n", "<leader>xX", function()
     vim.diagnostic.setloclist()
@@ -3261,4 +3419,26 @@ function Keymaps.register()
     Float.command_line(true)
   end, { desc = "Command Line" })
 end
+api.nvim_create_autocmd("BufReadPost", {
+  group = autocmd_group,
+  pattern = "*.md",
+  callback = function()
+    vim.schedule(function()
+      if not vim.b.markdown_rendered then
+        api.nvim_feedkeys(" um", "mt", false)
+      end
+    end)
+  end,
+})
+api.nvim_create_autocmd("BufReadPost", {
+  group = autocmd_group,
+  pattern = "*.csv",
+  callback = function()
+    vim.schedule(function()
+      if not vim.b.csv_view then
+        api.nvim_feedkeys(" uV", "mt", false)
+      end
+    end)
+  end,
+})
 Keymaps.register()
