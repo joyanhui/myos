@@ -33,8 +33,30 @@ local function has_external_tool(tool, feature)
   return notify_missing_tool(tool, feature)
 end
 
+local menu_registry = {}
+local function register_menu_key(mode, keys, action, options)
+  local normalized = keys:gsub("^<leader>", " ")
+  if normalized == keys and not keys:match("^[gz%[%]][^%s]") then
+    return false
+  end
+  local modes = type(mode) == "table" and mode or { mode }
+  for _, item in ipairs(modes) do
+    menu_registry[item] = menu_registry[item] or {}
+    menu_registry[item][normalized] = {
+      lhs = normalized,
+      desc = options and options.desc or "",
+      callback = type(action) == "function" and action or nil,
+      rhs = type(action) == "string" and action or nil,
+      noremap = 1,
+    }
+  end
+  return true
+end
 local keymap = function(mode, keys, action, options)
   options = options or {}
+  if register_menu_key(mode, keys, action, options) then
+    return
+  end
   vim.keymap.set(mode, keys, action, options)
 end
 
@@ -138,6 +160,7 @@ vim.o.splitright = true
 vim.o.tabstop = 2
 vim.o.termguicolors = true
 vim.o.timeoutlen = 1000
+vim.o.ttimeoutlen = 10
 vim.o.undofile = true
 vim.o.undodir = fn.stdpath("state") .. "/undo"
 fn.mkdir(vim.o.undodir, "p")
@@ -1249,6 +1272,10 @@ api.nvim_create_autocmd("LspAttach", {
     end
     local bufnr = event.buf
     local function buffer_keymap(mode, keys, action, description)
+      if register_menu_key(mode, keys, action, { desc = description }) then
+        LeaderMenu.cache = {}
+        return
+      end
       vim.keymap.set(mode, keys, action, { buffer = bufnr, desc = description })
     end
     for _, entry in ipairs({
@@ -1640,6 +1667,11 @@ function LeaderMenu.maps(mode, prefix)
       maps[keys] = { lhs = keys, desc = desc, rhs = keys, noremap = 0 }
     end
   end
+  for keys, entry in pairs(menu_registry[mode] or {}) do
+    if keys:sub(1, #prefix) == prefix then
+      maps[keys] = entry
+    end
+  end
   LeaderMenu.cache[cache_key] = maps
   return maps
 end
@@ -1647,6 +1679,7 @@ end
 local function next_token(rest)
   return rest:match("^<[^>]+>") or rest:sub(1, 1)
 end
+
 
 function LeaderMenu.show(mode, start_prefix)
   local maps = LeaderMenu.maps(mode, start_prefix or " ")
