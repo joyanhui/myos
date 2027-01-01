@@ -731,10 +731,6 @@ end, { desc = "Toggle Treesitter Highlight" })
 
 
 local icon_mode = (function()
-  local override = vim.env.NZP_ICONS
-  if override == "nerd" or override == "text" or override == "ascii" then
-    return override
-  end
   local term = vim.env.TERM or ""
   if term == "" or term == "dumb" or term == "linux" then
     return "ascii"
