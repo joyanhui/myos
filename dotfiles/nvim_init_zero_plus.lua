@@ -98,7 +98,7 @@ vim.o.splitkeep = "screen"
 vim.o.splitright = true
 vim.o.tabstop = 2
 vim.o.termguicolors = true
-vim.o.timeoutlen = 300
+vim.o.timeoutlen = 1000
 vim.o.undofile = true
 vim.o.undodir = fn.stdpath("state") .. "/undo"
 fn.mkdir(vim.o.undodir, "p")
