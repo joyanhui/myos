@@ -147,6 +147,33 @@ function _G.NzpStatusline()
 end
 vim.o.statusline = "%!v:lua.NzpStatusline()"
 
+function _G.NzpBufferClick(buf, _, button)
+  if not api.nvim_buf_is_valid(buf) then
+    return
+  end
+  if button == "m" then
+    _G.NzpBufferCloseClick(buf)
+  elseif button == "l" then
+    if vim.bo[api.nvim_get_current_buf()].filetype == "netrw" then
+      vim.cmd("wincmd p")
+    end
+    api.nvim_set_current_buf(buf)
+  end
+end
+
+function _G.NzpBufferCloseClick(buf)
+  if not api.nvim_buf_is_valid(buf) then
+    return
+  end
+  if buf == api.nvim_get_current_buf() then
+    vim.cmd("bprevious")
+    if api.nvim_get_current_buf() == buf then
+      vim.cmd("enew")
+    end
+  end
+  pcall(api.nvim_buf_delete, buf, {})
+end
+
 function _G.NzpTabline()
   local parts = {}
   for _, buf in ipairs(api.nvim_list_bufs()) do
@@ -158,7 +185,16 @@ function _G.NzpTabline()
         name = name .. " [+]"
       end
       local highlight = buf == api.nvim_get_current_buf() and "%#TabLineSel#" or "%#TabLine#"
-      parts[#parts + 1] = highlight .. " " .. name .. " "
+      parts[#parts + 1] = highlight .. "%" .. buf .. "@v:lua.NzpBufferClick@ " .. name .. " %X"
+      parts[#parts + 1] = highlight .. "%" .. buf .. "@v:lua.NzpBufferCloseClick@× %X"
+    end
+  end
+  local tabs = api.nvim_list_tabpages()
+  if #tabs > 1 then
+    parts[#parts + 1] = "%#TabLineFill#%="
+    for index, tab in ipairs(tabs) do
+      local highlight = tab == api.nvim_get_current_tabpage() and "%#TabLineSel#" or "%#TabLine#"
+      parts[#parts + 1] = highlight .. "%" .. index .. "T " .. index .. " %T"
     end
   end
   return table.concat(parts) .. "%#TabLineFill#"
@@ -448,22 +484,58 @@ api.nvim_create_autocmd("FileType", {
   end,
 })
 
-local function explorer(dir)
+local explorer_kind = nil
+local function explorer(dir, kind)
+  dir = vim.fs.normalize(dir)
+  local explorer_win = nil
+  for _, window in ipairs(api.nvim_tabpage_list_wins(0)) do
+    if vim.bo[api.nvim_win_get_buf(window)].filetype == "netrw" then
+      explorer_win = window
+    end
+  end
+  if explorer_win and explorer_kind == kind then
+    api.nvim_win_close(explorer_win, false)
+    explorer_kind = nil
+    return
+  end
+  if explorer_win then
+    api.nvim_win_close(explorer_win, false)
+  end
   vim.cmd("Lexplore " .. fn.fnameescape(dir))
+  explorer_kind = kind
 end
 
 map("n", "<leader>e", function()
-  explorer(root_dir())
+  explorer(root_dir(), "root")
 end, { desc = "Explorer (Root Dir)" })
 map("n", "<leader>fe", function()
-  explorer(root_dir())
+  explorer(root_dir(), "root")
 end, { desc = "Explorer (Root Dir)" })
+local last_file_dir = nil
+api.nvim_create_autocmd("BufEnter", {
+  group = group,
+  callback = function(ev)
+    local file = api.nvim_buf_get_name(ev.buf)
+    if file ~= "" and vim.bo[ev.buf].filetype ~= "netrw" and vim.bo[ev.buf].buftype == "" then
+      last_file_dir = fn.fnamemodify(file, ":p:h")
+    end
+  end,
+})
+
+local function current_file_dir()
+  local file = api.nvim_buf_get_name(0)
+  if file == "" or vim.bo.filetype == "netrw" then
+    return last_file_dir or fn.getcwd()
+  end
+  return fn.fnamemodify(file, ":p:h")
+end
+
 map("n", "<leader>E", function()
-  explorer(fn.getcwd())
-end, { desc = "Explorer (cwd)" })
+  explorer(current_file_dir(), "file")
+end, { desc = "Explorer (Current File Dir)" })
 map("n", "<leader>fE", function()
-  explorer(fn.getcwd())
-end, { desc = "Explorer (cwd)" })
+  explorer(current_file_dir(), "file")
+end, { desc = "Explorer (Current File Dir)" })
 
 local function float_window(buf, title)
   local width = math.floor(vim.o.columns * 0.9)
