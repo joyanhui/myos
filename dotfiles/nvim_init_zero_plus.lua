@@ -185,9 +185,33 @@ for group, options in pairs({
 end
 
 vim.o.clipboard = ""
-if vim.env.SSH_CONNECTION then
+local function setup_system_clipboard()
+  if vim.env.SSH_CONNECTION or vim.env.SSH_TTY or vim.env.TMUX then
+    vim.g.clipboard = "osc52"
+    return
+  end
+  local providers = {
+    { tool = "wl-copy", copy = { "wl-copy", "--type", "text/plain" }, paste = { "wl-paste", "--no-newline" } },
+    { tool = "xclip", copy = { "xclip", "-selection", "clipboard" }, paste = { "xclip", "-selection", "clipboard", "-o" } },
+    { tool = "xsel", copy = { "xsel", "--clipboard", "--input" }, paste = { "xsel", "--clipboard", "--output" } },
+    { tool = "pbcopy", copy = { "pbcopy" }, paste = { "pbpaste" } },
+    { tool = "win32yank.exe", copy = { "win32yank.exe", "-i", "--crlf" }, paste = { "win32yank.exe", "-o", "--lf" } },
+    { tool = "clip.exe", copy = { "clip.exe" }, paste = { "powershell.exe", "-NoProfile", "-Command", "Get-Clipboard" } },
+  }
+  for _, provider in ipairs(providers) do
+    if fn.executable(provider.tool) == 1 then
+      vim.g.clipboard = {
+        name = provider.tool,
+        copy = { ["+"] = provider.copy, ["*"] = provider.copy },
+        paste = { ["+"] = provider.paste, ["*"] = provider.paste },
+        cache_enabled = 0,
+      }
+      return
+    end
+  end
   vim.g.clipboard = "osc52"
 end
+setup_system_clipboard()
 
 function _G.NzpStatusline()
   local name = api.nvim_buf_get_name(0)
