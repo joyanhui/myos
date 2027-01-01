@@ -396,6 +396,18 @@ api.nvim_create_autocmd("FileType", {
   end,
 })
 
+api.nvim_create_autocmd("BufEnter", {
+  group = autocmd_group,
+  callback = function(event)
+    if vim.bo[event.buf].buftype == "" and vim.bo[event.buf].filetype ~= "lyn-welcome" then
+      vim.wo.number = vim.go.number
+      vim.wo.relativenumber = vim.go.relativenumber
+      vim.wo.signcolumn = "yes"
+      vim.wo.cursorline = true
+    end
+  end,
+})
+
 api.nvim_create_autocmd("BufWritePre", {
   group = autocmd_group,
   callback = function(event)
@@ -1028,6 +1040,7 @@ function Format.buffer(buffer, silent)
       chosen = client
     end
   end
+  local view = fn.winsaveview()
   local ok = pcall(vim.lsp.buf.format, {
     bufnr = buffer,
     async = false,
@@ -1036,6 +1049,7 @@ function Format.buffer(buffer, silent)
       return client.id == chosen.id
     end,
   })
+  fn.winrestview(view)
   if not ok and not silent then
     notify("Format failed")
   end
