@@ -1965,7 +1965,20 @@ function Keymaps.register()
   end, { desc = "Quickfix List" })
   keymap("n", "[q", vim.cmd.cprevious, { desc = "Previous Quickfix" })
   keymap("n", "]q", vim.cmd.cnext, { desc = "Next Quickfix" })
-  keymap("n", "<leader>ui", vim.show_pos, { desc = "Inspect Pos" })
+  keymap("n", "<leader>ui", function()
+    local output = api.nvim_exec2("Inspect", { output = true }).output
+    local lines = vim.split(output, "\n", { plain = true })
+    local width = 40
+    for _, line in ipairs(lines) do
+      width = math.max(width, math.min(100, vim.fn.strdisplaywidth(line) + 4))
+    end
+    local buffer, window = Float.make(" Inspect Pos ", width, math.min(#lines + 2, math.floor(vim.o.lines * 0.8)), " q close ")
+    api.nvim_buf_set_lines(buffer, 0, -1, false, lines)
+    vim.bo[buffer].modifiable = false
+    keymap("n", "q", function()
+      Float.close(window)
+    end, { buffer = buffer, desc = "Close" })
+  end, { desc = "Inspect Pos" })
   keymap("n", "<leader>uI", function()
     vim.treesitter.inspect_tree()
     api.nvim_input("I")
