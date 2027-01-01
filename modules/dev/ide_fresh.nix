@@ -8,7 +8,7 @@
 }:
 let
   homeConfig = { config, ... }: {
-      home.packages = [ pkgs.fresh-editor ];
+      home.packages = [ pkgs.unstable.fresh-editor ];
       xdg.configFile."fresh/config.json".source =
         config.lib.file.mkOutOfStoreSymlink "${global_settings.repoDir}/dotfiles/fresh_config.json";
     };
