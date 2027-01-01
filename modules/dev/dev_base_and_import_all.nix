@@ -33,7 +33,7 @@ let
       odinPackages
       wchPackages
       pythonPackages.packages
-      flutterPackages
+      # flutterPackages
     ]
   );
   devEnvAll = pkgs.buildEnv {
