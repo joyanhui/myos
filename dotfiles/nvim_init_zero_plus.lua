@@ -1581,7 +1581,7 @@ function Float.command_line(visual)
   local namespace = api.nvim_create_namespace("NzpCmdline")
 
   local function update()
-    local lines = { "  : " .. input }
+    local lines = { "  : │ " .. input }
     if #candidates > 0 then
       lines[#lines + 1] = string.rep("─", width)
       for index, candidate in ipairs(candidates) do
@@ -1596,11 +1596,11 @@ function Float.command_line(visual)
     vim.bo[buffer].modifiable = false
     api.nvim_win_set_config(window, { height = #lines })
     api.nvim_buf_clear_namespace(buffer, namespace, 0, -1)
-    api.nvim_buf_add_highlight(buffer, namespace, "NzpFloatPrompt", 0, 0, 4)
+    api.nvim_buf_add_highlight(buffer, namespace, "NzpFloatPrompt", 0, 0, 8)
     if candidate_index > 0 then
       api.nvim_buf_add_highlight(buffer, namespace, "NzpFloatSelection", candidate_index + 1, 0, -1)
     end
-    api.nvim_win_set_cursor(window, { 1, 4 + #input })
+    api.nvim_win_set_cursor(window, { 1, 8 + #input })
     vim.cmd("redraw")
   end
 
@@ -1691,11 +1691,11 @@ function Float.input_box(title, prefix, footer, history_name, on_enter, on_chang
   local namespace = api.nvim_create_namespace("NzpInputBox")
   local function update()
     vim.bo[buffer].modifiable = true
-    api.nvim_buf_set_lines(buffer, 0, -1, false, { "  " .. prefix .. " " .. input })
+    api.nvim_buf_set_lines(buffer, 0, -1, false, { "  " .. prefix .. " │ " .. input })
     vim.bo[buffer].modifiable = false
     api.nvim_buf_clear_namespace(buffer, namespace, 0, -1)
-    api.nvim_buf_add_highlight(buffer, namespace, "NzpFloatPrompt", 0, 0, 3 + #prefix)
-    api.nvim_win_set_cursor(window, { 1, 3 + #prefix + #input })
+    api.nvim_buf_add_highlight(buffer, namespace, "NzpFloatPrompt", 0, 0, 7 + #prefix)
+    api.nvim_win_set_cursor(window, { 1, 7 + #prefix + #input })
     vim.cmd("redraw")
   end
   update()
