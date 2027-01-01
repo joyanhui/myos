@@ -730,19 +730,21 @@ map("n", "<leader>uT", function()
 end, { desc = "Toggle Treesitter Highlight" })
 
 
-local use_nerd_icons = (function()
+local icon_mode = (function()
   local override = vim.env.NZP_ICONS
-  if override == "nerd" then
-    return true
+  if override == "nerd" or override == "text" or override == "ascii" then
+    return override
   end
-  if override == "text" then
-    return false
+  local term = vim.env.TERM or ""
+  if term == "" or term == "dumb" or term == "linux" then
+    return "ascii"
   end
   if fn.executable("fc-list") == 1 then
-    return fn.system("fc-list"):lower():find("nerd", 1, true) ~= nil
+    return fn.system("fc-list"):lower():find("nerd", 1, true) and "nerd" or "text"
   end
-  return false
+  return "text"
 end)()
+local use_nerd_icons = icon_mode == "nerd"
 
 local file_icons = {
   lua = { "\u{e620}", "#89b4fa" }, py = { "\u{e606}", "#f9e2af" }, js = { "\u{e74e}", "#f9e2af" },
@@ -774,13 +776,13 @@ local function tree_icon(name, is_dir, open)
     if use_nerd_icons then
       return open and "\u{f07c}" or "\u{f07b}", "#89b4fa"
     end
-    return "■", "#89b4fa"
+    return icon_mode == "ascii" and "+" or "■", "#89b4fa"
   end
   local icon = name_icons[name] or file_icons[name:match("%.([^.]+)$") or ""]
   if icon then
-    return use_nerd_icons and icon[1] or "●", icon[2]
+    return use_nerd_icons and icon[1] or (icon_mode == "ascii" and "*" or "●"), icon[2]
   end
-  return use_nerd_icons and "\u{f15b}" or "○", "#a6adc8"
+  return use_nerd_icons and "\u{f15b}" or (icon_mode == "ascii" and "-" or "○"), "#a6adc8"
 end
 
 local tree = { buf = nil, win = nil, root = nil, kind = nil, expanded = {}, entries = {} }
@@ -789,7 +791,7 @@ local function tree_render()
   if not (tree.buf and api.nvim_buf_is_valid(tree.buf)) then
     return
   end
-  local root_icon = use_nerd_icons and "\u{f07c}" or "■"
+  local root_icon = use_nerd_icons and "\u{f07c}" or (icon_mode == "ascii" and "+" or "■")
   local lines = { " " .. root_icon .. " " .. fn.fnamemodify(tree.root, ":t") }
   tree.entries = {}
   local function walk(dir, depth)
@@ -808,7 +810,8 @@ local function tree_render()
       local indent = string.rep("  ", depth)
       local open = is_dir and tree.expanded[path]
       local icon, color = tree_icon(name, is_dir, open)
-      local prefix = indent .. (is_dir and (open and " ▾ " or " ▸ ") or "   ")
+      local arrow = icon_mode == "ascii" and (open and " v " or " > ") or (open and " ▾ " or " ▸ ")
+      local prefix = indent .. (is_dir and arrow or "   ")
       tree.entries[#tree.entries + 1] = {
         path = path, name = name, is_dir = is_dir, depth = depth,
         icon_color = color, icon_start = #prefix, icon_end = #prefix + #icon,
