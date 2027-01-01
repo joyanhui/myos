@@ -543,7 +543,7 @@ function Tree.render()
     for _, name in ipairs(names) do
       local path = vim.fs.joinpath(dir, name)
       local is_dir = fn.isdirectory(path) == 1
-      local indent = string.rep("  ", depth)
+      local indent = string.rep("", depth)
       local open = is_dir and Tree.expanded[path]
       local icon, color = Icons.for_entry(name, is_dir, open)
       local arrow = Icons.mode == "ascii" and (open and " v " or " > ") or (open and " ▾ " or " ▸ ")
@@ -772,7 +772,7 @@ function Float.make(buffer, width, height, col, row, title, footer)
   local window = api.nvim_open_win(buffer, true, {
     relative = "editor", width = width, height = height, col = col, row = row,
     style = "minimal", border = "rounded",
-    title = " " .. title .. " ", title_pos = "center",
+    title = " " .. title .. "", title_pos = "center",
     footer = footer, footer_pos = "center",
   })
   vim.wo[window].winhighlight = "NormalFloat:NzpFloat,FloatBorder:NzpFloatBorder,FloatTitle:NzpFloatTitle,FloatFooter:NzpFloatBorder,CursorLine:NzpFloatSelection"
@@ -1386,7 +1386,7 @@ function Search.replace(scope)
         notify("No matches: " .. needle)
         return
       end
-      fn.setqflist({}, " ", { title = "Replace: " .. needle, items = entries })
+      fn.setqflist({}, "", { title = "Replace: " .. needle, items = entries })
       vim.cmd("copen")
       vim.ui.input({ prompt = ("%d matches, replace? [y/N]: "):format(#entries) }, function(answer)
         if not answer or not answer:lower():match("^y") then
@@ -1418,13 +1418,13 @@ local leader_group_names = {
 function LeaderMenu.maps(mode)
   local maps = {}
   for _, entry in ipairs(api.nvim_get_keymap(mode)) do
-    if entry.keys:sub(1, 1) == " " and #entry.keys > 1 then
-      maps[entry.keys] = entry
+    if entry.lhs:sub(1, 1) == " " and #entry.lhs > 1 then
+      maps[entry.lhs] = entry
     end
   end
   for _, entry in ipairs(api.nvim_buf_get_keymap(0, mode)) do
-    if entry.keys:sub(1, 1) == " " and #entry.keys > 1 then
-      maps[entry.keys] = entry
+    if entry.lhs:sub(1, 1) == " " and #entry.lhs > 1 then
+      maps[entry.lhs] = entry
     end
   end
   return maps
@@ -1471,7 +1471,7 @@ function LeaderMenu.show(mode)
     local lines = {}
     for _, token in ipairs(tokens) do
       local label = token == " " and "<Space>" or token
-      lines[#lines + 1] = (" %-8s %s%s"):format(label, items[token].group and "+ " or "  ", items[token].desc)
+      lines[#lines + 1] = (" %-8s %s%s"):format(label, items[token].group and "+ " or "", items[token].desc)
     end
     local width = 46
     local height = math.min(#lines, math.max(vim.o.lines - 6, 1))
@@ -1688,11 +1688,11 @@ function Welcome.show()
   end
   local buffer = api.nvim_get_current_buf()
   local art = {
-    "█      █   █  █   █         █   █  █   █  █████  █   █",
-    "█       █ █   ██  █         ██  █  █   █    █    ██ ██",
-    "█        █    █ █ █  █████  █ █ █  █   █    █    █ █ █",
-    "█        █    █  ██         █  ██   █ █     █    █   █",
-    "█████    █    █   █         █   █    █    █████  █   █",
+    "██            ██      ██    ██      ██                  ██      ██    ██      ██    ██████████    ██      ██",
+    "██              ██  ██      ████    ██                  ████    ██    ██      ██        ██        ████  ████",
+    "██                ██        ██  ██  ██    ██████████    ██  ██  ██    ██      ██        ██        ██  ██  ██",
+    "██                ██        ██    ████                  ██    ████      ██  ██          ██        ██      ██",
+    "██████████        ██        ██      ██                  ██      ██        ██        ██████████    ██      ██",
   }
   local hints = {
     "Space e    File Tree",
@@ -1710,7 +1710,7 @@ function Welcome.show()
     local lines, marks = {}, {}
     local function centered(text, highlight)
       local padding = math.max(0, math.floor((width - fn.strdisplaywidth(text)) / 2))
-      lines[#lines + 1] = string.rep(" ", padding) .. text
+      lines[#lines + 1] = string.rep("", padding) .. text
       if highlight then
         marks[#marks + 1] = { #lines - 1, padding, highlight }
       end
@@ -1718,14 +1718,14 @@ function Welcome.show()
     for _ = 1, math.max(1, math.floor((height - #art - #hints - 4) / 2)) do
       lines[#lines + 1] = ""
     end
-    local colors = { Theme.palette.red, Theme.palette.peach, Theme.palette.yellow, Theme.palette.green, Theme.palette.blue }
+    local colors = { Theme.palette.blue, Theme.palette.blue, Theme.palette.blue, Theme.palette.blue, Theme.palette.blue }
     for index, line in ipairs(art) do
       api.nvim_set_hl(0, "LynWelcome" .. index, { fg = colors[index], bold = true })
       centered(line, "LynWelcome" .. index)
     end
     lines[#lines + 1] = ""
     centered("LYN-nvim", "LynWelcomeTitle")
-    api.nvim_set_hl(0, "LynWelcomeTitle", { fg = Theme.palette.mauve, bold = true })
+    api.nvim_set_hl(0, "LynWelcomeTitle", { fg = Theme.palette.blue, bold = true })
     lines[#lines + 1] = ""
     for _, hint in ipairs(hints) do
       centered(hint, "Comment")
@@ -1736,7 +1736,7 @@ function Welcome.show()
     local namespace = api.nvim_create_namespace("lyn-welcome")
     api.nvim_buf_clear_namespace(buffer, namespace, 0, -1)
     for _, mark in ipairs(marks) do
-      api.nvim_buf_set_extmark(buffer, namespace, mark[1], mark[2], { end_col = #lines[mark[1] + 1], hl_group = mark[3] })
+      api.nvim_buf_add_highlight(buffer, namespace, mark[3], mark[1], mark[2], -1)
     end
   end
   vim.bo[buffer].buftype = "nofile"
@@ -1749,6 +1749,7 @@ function Welcome.show()
   vim.wo.signcolumn = "no"
   vim.wo.cursorline = false
   render()
+  vim.schedule(render)
   api.nvim_create_autocmd("VimResized", { group = autocmd_group, callback = render })
 end
 api.nvim_create_autocmd("VimEnter", { group = autocmd_group, callback = Welcome.show })
