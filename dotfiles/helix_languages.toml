@@ -54,13 +54,23 @@ formatter = { command = "ruff", args = ["format", "-"] }
 [[language]]
 name = "json"
 auto-format = true
-formatter = { command = "prettier", args = ["--parser", "json", "--print-width", "180"] }
+formatter = { command = "prettier", args = [
+  "--parser",
+  "json",
+  "--print-width",
+  "180",
+] }
 
 [[language]]
 name = "json5"
 file-types = ["json5"]
 auto-format = true
-formatter = { command = "prettier", args = ["--parser", "json5", "--print-width", "180"] }
+formatter = { command = "prettier", args = [
+  "--parser",
+  "json5",
+  "--print-width",
+  "180",
+] }
 language-servers = []
 
 [[language]]

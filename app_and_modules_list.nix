@@ -54,9 +54,15 @@ assert lib.assertMsg (unknownTags == [ ])
         ++ importIf (hasTag "wsl") ./modules/system/swap_zram_wsl.nix
         ++ importIf (hasTag "common") ./modules/services/openssh.nix
         ++ importIf (hasTag "common") ./modules/services/cron.nix
-        ++ importIf (hasTag "common" || hasTag "standaloneLinux" || hasTag "darwin") ./modules/term/shell_bash_fish.nix
-        ++ importIf (hasTag "common" || hasTag "standaloneLinux" || hasTag "darwin") ./modules/term/shell_brush.nix
-        ++ importIf (hasTag "common" || hasTag "standaloneLinux" || hasTag "darwin") ./modules/term/tool_tmux_zellij.nix
+        ++ importIf (
+          hasTag "common" || hasTag "standaloneLinux" || hasTag "darwin"
+        ) ./modules/term/shell_bash_fish.nix
+        ++ importIf (
+          hasTag "common" || hasTag "standaloneLinux" || hasTag "darwin"
+        ) ./modules/term/shell_brush.nix
+        ++ importIf (
+          hasTag "common" || hasTag "standaloneLinux" || hasTag "darwin"
+        ) ./modules/term/tool_tmux_zellij.nix
         ++ importIf (hasTag "common") (import "${global_settings.secretRelDir}/user_credentials.nix")
         ++ importIf (
           hasTag "common" || hasTag "standaloneLinux"
@@ -93,7 +99,9 @@ assert lib.assertMsg (unknownTags == [ ])
 
         ++ importIf (hasTag "dev" || hasTag "standaloneLinux") ./modules/system/font_i18n.nix
         ++ importIf (hasTag "dev") ./modules/system/nix_ld.nix
-        ++ importIf (hasTag "dev" || hasTag "standaloneLinux" || hasTag "darwin") ./modules/term/term_kitty.nix
+        ++ importIf (
+          hasTag "dev" || hasTag "standaloneLinux" || hasTag "darwin"
+        ) ./modules/term/term_kitty.nix
         ++ importIf (
           (hasTag "gui" && !hasTag "wsl") || hasTag "standaloneLinux"
         ) ./modules/term/term_vte.nix
@@ -117,11 +125,15 @@ assert lib.assertMsg (unknownTags == [ ])
 
         ++ importIf (hasTag "editor" || hasTag "standaloneLinux") ./modules/dev/ide_flowcontrol.nix
         ++ importIf (hasTag "editor" || hasTag "standaloneLinux") ./modules/dev/ide_helix.nix
-        ++ importIf (hasTag "editor" || hasTag "standaloneLinux" || hasTag "darwin") ./modules/dev/ide_nvim.nix
+        ++ importIf (
+          hasTag "editor" || hasTag "standaloneLinux" || hasTag "darwin"
+        ) ./modules/dev/ide_nvim.nix
         ++ importIf (hasTag "common") ./modules/dev/ide_vim.nix
         # ++ importIf (hasTag "editor" && !hasTag "wsl") ./modules/dev/ide_antigravity.nix
         ++ importIf (hasTag "gui" || hasTag "standaloneLinux") ./modules/dev/ide_thonny.nix
-        ++ importIf (hasTag "editor" || hasTag "standaloneLinux" || hasTag "darwin") ./modules/dev/ide_common.nix
+        ++ importIf (
+          hasTag "editor" || hasTag "standaloneLinux" || hasTag "darwin"
+        ) ./modules/dev/ide_common.nix
         # ++ importIf (hasTag "dev") ./modules/dev/tool_easy_eda.nix
         ++ importIf (hasTag "standaloneLinux") ./modules/dev/tool_easy_eda.nix
         ++ importIf (hasTag "dev") ./modules/dev/dev_lot_freerouting.nix
@@ -134,7 +146,9 @@ assert lib.assertMsg (unknownTags == [ ])
         ++ importIf (hasTag "gui" || hasTag "standaloneLinux") ./modules/apps/graphics_photocraft.nix
         ++ importIf (hasTag "gui" || hasTag "standaloneLinux") ./modules/apps/graphics_freecad.nix
         ++ importIf (hasTag "gui" || hasTag "standaloneLinux") ./modules/apps/graphics_openscad.nix
-        ++ importIf ((hasTag "gui" || hasTag "standaloneLinux") && !hasTag "darwin") ./modules/apps/browser/brave.nix
+        ++ importIf (
+          (hasTag "gui" || hasTag "standaloneLinux") && !hasTag "darwin"
+        ) ./modules/apps/browser/brave.nix
         ++ importIf (hasTag "standaloneLinux" || hasTag "dailyPC") ./modules/apps/browser/chromium.nix
         #++ importIf (hasTag "dev") ./modules/apps/browser/firefox.nix
         ++ importIf (hasTag "gui" || hasTag "standaloneLinux") ./modules/apps/office_obsidian.nix
@@ -145,7 +159,7 @@ assert lib.assertMsg (unknownTags == [ ])
         ++ importIf (hasTag "dailyPC") ./modules/apps/im/qq.nix
         ++ importIf (hasTag "gui" || hasTag "standaloneLinux") ./modules/apps/im/telegram.nix
         ++ importIf (hasTag "gui" || hasTag "standaloneLinux") ./modules/apps/im/wechat.nix
-        ++ importIf (hasTag "dailyPC") ./modules/apps/im/wechat_devtools.nix
+        #  ++ importIf (hasTag "dailyPC") ./modules/apps/im/wechat_devtools.nix
         ++ importIf (hasTag "dailyPC") ./modules/apps/android_mobile_connect.nix
         ++ importIf (hasTag "dailyPC") ./modules/apps/compat_wine_bottles.nix
         ++ importIf (hasTag "gui") ./modules/apps/download_motrix_rayburst.nix
