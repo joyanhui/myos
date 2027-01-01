@@ -1681,8 +1681,9 @@ function Float.command_line(visual)
   end
 end
 
-function Float.input_box(title, prefix, footer, on_enter, on_change)
+function Float.input_box(title, prefix, footer, history_name, on_enter, on_change)
   local input = ""
+  local history_index = fn.histnr(history_name) + 1
   local buffer = api.nvim_create_buf(false, true)
   local width = math.min(80, math.floor(vim.o.columns * 0.7))
   local window = Float.make(buffer, width, 1, math.floor((vim.o.columns - width) / 2), math.floor(vim.o.lines / 3), title, footer)
@@ -1711,6 +1712,19 @@ function Float.input_box(title, prefix, footer, on_enter, on_change)
       input = vim.fn.strcharpart(input, 0, math.max(fn.strchars(input) - 1, 0))
     elseif key == "\21" then
       input = ""
+    elseif key == "\128ku" then
+      if history_index > 1 then
+        history_index = history_index - 1
+        input = fn.histget(history_name, history_index)
+      end
+    elseif key == "\128kd" then
+      if history_index < fn.histnr(history_name) then
+        history_index = history_index + 1
+        input = fn.histget(history_name, history_index)
+      else
+        history_index = fn.histnr(history_name) + 1
+        input = ""
+      end
     elseif fn.strchars(key) == 1 and key >= " " then
       input = input .. key
     end
@@ -1721,7 +1735,7 @@ end
 
 function Search.current_file(backward)
   local origin = api.nvim_win_get_cursor(0)
-  Float.input_box(backward and "Search Backward" or "Search", backward and "?" or "/", " Enter search - Esc cancel ", function(pattern)
+  Float.input_box(backward and "Search Backward" or "Search", backward and "?" or "/", " Enter search - n next - Shift-n previous - Up/Down history - Esc cancel ", "search", function(pattern)
     fn.histadd("search", pattern)
     fn.setreg("/", pattern)
     vim.o.hlsearch = true
