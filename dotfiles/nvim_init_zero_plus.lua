@@ -1,10 +1,4 @@
--- nvim_init_zero_plus.lua
--- Simple single-file IDE config for Neovim >= 0.12, no third-party plugins.
---
--- keys:
---   gd / gD / gr / K / <leader>ca / <leader>cr / <leader>cf   lsp: definition, declaration, references, hover, action, rename, format
---   [d / ]d / <leader>dd / <leader>dq                          diagnostics
---   <leader>sg / <leader>sr / <leader>sF                       grep project, replace project, replace buffer
+-- Single-file Neovim config: no plugins, no downloads, no network access; optional external tools only enhance their own feature.
 
 vim.o.loadplugins = false
 vim.cmd("packadd matchit")
@@ -27,26 +21,28 @@ local function notify(msg)
   vim.notify(tostring(msg), vim.log.levels.INFO, { title = "nvim_init_zero_plus" })
 end
 
-local function notify_missing(tool, feature)
+local function notify_missing_tool(tool, feature)
   vim.notify(("%s is not installed, %s unavailable"):format(tool, feature), vim.log.levels.WARN, { title = "nvim_init_zero_plus" })
   return false
 end
 
-local function has_tool(tool, feature)
+local function has_external_tool(tool, feature)
   if fn.executable(tool) == 1 then
     return true
   end
-  return notify_missing(tool, feature)
+  return notify_missing_tool(tool, feature)
 end
 
-local map = function(mode, lhs, rhs, opts)
+local keymap = function(mode, lhs, rhs, opts)
   opts = opts or {}
   vim.keymap.set(mode, lhs, rhs, opts)
 end
 
 local group = api.nvim_create_augroup("NzpCore", { clear = true })
 
-local function root_dir()
+local Buffers, Diagnostics, Float, Format, Icons, LeaderMenu, Search, Session, Tools, Tree = {}, {}, {}, {}, {}, {}, {}, {}, {}, {}
+
+local function workspace_root()
   return vim.fs.root(0, { ".git" }) or fn.getcwd()
 end
 
@@ -108,7 +104,8 @@ vim.o.wildmode = "longest:full,full"
 vim.o.wildoptions = "pum,fuzzy"
 vim.o.winminwidth = 5
 vim.o.wrap = false
-local palette = {
+local Theme = {}
+Theme.palette = {
   base = "#1e1e2e", mantle = "#181825", crust = "#11111b", text = "#cdd6f4",
   subtext = "#a6adc8", overlay = "#6c7086", surface = "#313244", surface1 = "#45475a",
   blue = "#89b4fa", lavender = "#b4befe", sapphire = "#74c7ec", sky = "#89dceb",
@@ -117,60 +114,60 @@ local palette = {
   flamingo = "#f2cdcd", rosewater = "#f5e0dc",
 }
 for group, opts in pairs({
-  ["Normal"] = { bg = palette.base, fg = palette.text }, ["NormalNC"] = { bg = palette.base, fg = palette.text },
-  ["NormalFloat"] = { bg = palette.mantle, fg = palette.text }, ["FloatBorder"] = { bg = palette.mantle, fg = palette.blue },
-  ["FloatTitle"] = { bg = palette.mantle, fg = palette.blue, bold = true }, ["SignColumn"] = { bg = palette.base },
-  ["LineNr"] = { bg = palette.base, fg = palette.surface1 }, ["CursorLineNr"] = { bg = palette.surface, fg = palette.lavender, bold = true },
-  ["CursorLine"] = { bg = palette.surface }, ["CursorColumn"] = { bg = palette.surface },
-  ["ColorColumn"] = { bg = palette.surface }, ["Visual"] = { bg = palette.surface1 },
-  ["Search"] = { bg = palette.yellow, fg = palette.crust }, ["IncSearch"] = { bg = palette.peach, fg = palette.crust },
-  ["CurSearch"] = { bg = palette.peach, fg = palette.crust }, ["MatchParen"] = { bg = palette.surface1, fg = palette.peach, bold = true },
-  ["StatusLine"] = { bg = palette.mantle, fg = palette.text }, ["StatusLineNC"] = { bg = palette.mantle, fg = palette.overlay },
-  ["TabLine"] = { bg = palette.mantle, fg = palette.subtext }, ["TabLineSel"] = { bg = palette.surface, fg = palette.text, bold = true },
-  ["TabLineFill"] = { bg = palette.crust }, ["WinSeparator"] = { fg = palette.surface1 },
-  ["VertSplit"] = { fg = palette.surface1 }, ["Pmenu"] = { bg = palette.mantle, fg = palette.text },
-  ["PmenuSel"] = { bg = palette.surface, fg = palette.text, bold = true }, ["PmenuSbar"] = { bg = palette.surface },
-  ["PmenuThumb"] = { bg = palette.surface1 }, ["WildMenu"] = { bg = palette.surface, fg = palette.text },
-  ["Folded"] = { bg = palette.surface, fg = palette.subtext }, ["NonText"] = { fg = palette.surface1 },
-  ["SpecialKey"] = { fg = palette.surface1 }, ["Directory"] = { fg = palette.blue, bold = true },
-  ["Title"] = { fg = palette.blue, bold = true }, ["Question"] = { fg = palette.green },
-  ["MoreMsg"] = { fg = palette.green }, ["WarningMsg"] = { fg = palette.yellow },
-  ["ErrorMsg"] = { fg = palette.red, bold = true }, ["Comment"] = { fg = palette.overlay, italic = true },
-  ["String"] = { fg = palette.green }, ["Character"] = { fg = palette.green },
-  ["Number"] = { fg = palette.peach }, ["Boolean"] = { fg = palette.peach },
-  ["Float"] = { fg = palette.peach }, ["Constant"] = { fg = palette.peach },
-  ["Identifier"] = { fg = palette.text }, ["Function"] = { fg = palette.blue },
-  ["Statement"] = { fg = palette.mauve }, ["Keyword"] = { fg = palette.mauve },
-  ["Conditional"] = { fg = palette.mauve }, ["Repeat"] = { fg = palette.mauve },
-  ["Label"] = { fg = palette.sapphire }, ["Operator"] = { fg = palette.sky },
-  ["PreProc"] = { fg = palette.pink }, ["Include"] = { fg = palette.mauve },
-  ["Type"] = { fg = palette.yellow }, ["StorageClass"] = { fg = palette.yellow },
-  ["Structure"] = { fg = palette.yellow }, ["Typedef"] = { fg = palette.yellow },
-  ["Special"] = { fg = palette.pink }, ["Delimiter"] = { fg = palette.subtext },
-  ["Todo"] = { bg = palette.yellow, fg = palette.crust, bold = true }, ["Underlined"] = { fg = palette.blue, underline = true },
-  ["DiagnosticError"] = { fg = palette.red }, ["DiagnosticWarn"] = { fg = palette.yellow },
-  ["DiagnosticInfo"] = { fg = palette.sapphire }, ["DiagnosticHint"] = { fg = palette.teal },
-  ["DiagnosticUnderlineError"] = { undercurl = true, sp = palette.red }, ["DiagnosticUnderlineWarn"] = { undercurl = true, sp = palette.yellow },
-  ["DiagnosticUnderlineInfo"] = { undercurl = true, sp = palette.sapphire }, ["DiagnosticUnderlineHint"] = { undercurl = true, sp = palette.teal },
-  ["DiffAdd"] = { bg = "#2a3a2e", fg = palette.green }, ["DiffChange"] = { bg = "#2e2a3a", fg = palette.yellow },
-  ["DiffDelete"] = { bg = "#3a2a32", fg = palette.red }, ["DiffText"] = { bg = "#3a3550", fg = palette.text, bold = true },
-  ["@variable"] = { fg = palette.text }, ["@variable.parameter"] = { fg = palette.maroon, italic = true },
-  ["@variable.member"] = { fg = palette.lavender }, ["@property"] = { fg = palette.lavender },
-  ["@function"] = { fg = palette.blue }, ["@function.call"] = { fg = palette.blue },
-  ["@function.builtin"] = { fg = palette.peach }, ["@keyword"] = { fg = palette.mauve },
-  ["@keyword.operator"] = { fg = palette.mauve }, ["@string"] = { fg = palette.green },
-  ["@number"] = { fg = palette.peach }, ["@boolean"] = { fg = palette.peach },
-  ["@constant"] = { fg = palette.peach }, ["@constant.builtin"] = { fg = palette.peach },
-  ["@type"] = { fg = palette.yellow }, ["@type.builtin"] = { fg = palette.yellow },
-  ["@operator"] = { fg = palette.sky }, ["@punctuation.bracket"] = { fg = palette.subtext },
-  ["@punctuation.delimiter"] = { fg = palette.subtext }, ["@comment"] = { fg = palette.overlay, italic = true },
-  ["@tag"] = { fg = palette.mauve }, ["@tag.attribute"] = { fg = palette.lavender, italic = true },
-  ["@markup.heading"] = { fg = palette.blue, bold = true }, ["@markup.link"] = { fg = palette.blue, underline = true },
-  ["@markup.raw"] = { fg = palette.green }, ["NzpFloat"] = { bg = palette.mantle, fg = palette.text },
-  ["NzpFloatBorder"] = { bg = palette.mantle, fg = palette.blue }, ["NzpFloatTitle"] = { bg = palette.mantle, fg = palette.blue, bold = true },
-  ["NzpFloatSelection"] = { bg = palette.surface, fg = palette.text, bold = true }, ["NzpFloatPrompt"] = { bg = palette.mantle, fg = palette.blue, bold = true },
-  ["NzpTreeDir"] = { fg = palette.blue, bold = true }, ["NzpTreeFile"] = { fg = palette.text },
-  ["NzpTreeRoot"] = { fg = palette.mauve, bold = true },
+  ["Normal"] = { bg = Theme.palette.base, fg = Theme.palette.text }, ["NormalNC"] = { bg = Theme.palette.base, fg = Theme.palette.text },
+  ["NormalFloat"] = { bg = Theme.palette.mantle, fg = Theme.palette.text }, ["FloatBorder"] = { bg = Theme.palette.mantle, fg = Theme.palette.blue },
+  ["FloatTitle"] = { bg = Theme.palette.mantle, fg = Theme.palette.blue, bold = true }, ["SignColumn"] = { bg = Theme.palette.base },
+  ["LineNr"] = { bg = Theme.palette.base, fg = Theme.palette.surface1 }, ["CursorLineNr"] = { bg = Theme.palette.surface, fg = Theme.palette.lavender, bold = true },
+  ["CursorLine"] = { bg = Theme.palette.surface }, ["CursorColumn"] = { bg = Theme.palette.surface },
+  ["ColorColumn"] = { bg = Theme.palette.surface }, ["Visual"] = { bg = Theme.palette.surface1 },
+  ["Search"] = { bg = Theme.palette.yellow, fg = Theme.palette.crust }, ["IncSearch"] = { bg = Theme.palette.peach, fg = Theme.palette.crust },
+  ["CurSearch"] = { bg = Theme.palette.peach, fg = Theme.palette.crust }, ["MatchParen"] = { bg = Theme.palette.surface1, fg = Theme.palette.peach, bold = true },
+  ["StatusLine"] = { bg = Theme.palette.mantle, fg = Theme.palette.text }, ["StatusLineNC"] = { bg = Theme.palette.mantle, fg = Theme.palette.overlay },
+  ["TabLine"] = { bg = Theme.palette.mantle, fg = Theme.palette.subtext }, ["TabLineSel"] = { bg = Theme.palette.surface, fg = Theme.palette.text, bold = true },
+  ["TabLineFill"] = { bg = Theme.palette.crust }, ["WinSeparator"] = { fg = Theme.palette.surface1 },
+  ["VertSplit"] = { fg = Theme.palette.surface1 }, ["Pmenu"] = { bg = Theme.palette.mantle, fg = Theme.palette.text },
+  ["PmenuSel"] = { bg = Theme.palette.surface, fg = Theme.palette.text, bold = true }, ["PmenuSbar"] = { bg = Theme.palette.surface },
+  ["PmenuThumb"] = { bg = Theme.palette.surface1 }, ["WildMenu"] = { bg = Theme.palette.surface, fg = Theme.palette.text },
+  ["Folded"] = { bg = Theme.palette.surface, fg = Theme.palette.subtext }, ["NonText"] = { fg = Theme.palette.surface1 },
+  ["SpecialKey"] = { fg = Theme.palette.surface1 }, ["Directory"] = { fg = Theme.palette.blue, bold = true },
+  ["Title"] = { fg = Theme.palette.blue, bold = true }, ["Question"] = { fg = Theme.palette.green },
+  ["MoreMsg"] = { fg = Theme.palette.green }, ["WarningMsg"] = { fg = Theme.palette.yellow },
+  ["ErrorMsg"] = { fg = Theme.palette.red, bold = true }, ["Comment"] = { fg = Theme.palette.overlay, italic = true },
+  ["String"] = { fg = Theme.palette.green }, ["Character"] = { fg = Theme.palette.green },
+  ["Number"] = { fg = Theme.palette.peach }, ["Boolean"] = { fg = Theme.palette.peach },
+  ["Float"] = { fg = Theme.palette.peach }, ["Constant"] = { fg = Theme.palette.peach },
+  ["Identifier"] = { fg = Theme.palette.text }, ["Function"] = { fg = Theme.palette.blue },
+  ["Statement"] = { fg = Theme.palette.mauve }, ["Keyword"] = { fg = Theme.palette.mauve },
+  ["Conditional"] = { fg = Theme.palette.mauve }, ["Repeat"] = { fg = Theme.palette.mauve },
+  ["Label"] = { fg = Theme.palette.sapphire }, ["Operator"] = { fg = Theme.palette.sky },
+  ["PreProc"] = { fg = Theme.palette.pink }, ["Include"] = { fg = Theme.palette.mauve },
+  ["Type"] = { fg = Theme.palette.yellow }, ["StorageClass"] = { fg = Theme.palette.yellow },
+  ["Structure"] = { fg = Theme.palette.yellow }, ["Typedef"] = { fg = Theme.palette.yellow },
+  ["Special"] = { fg = Theme.palette.pink }, ["Delimiter"] = { fg = Theme.palette.subtext },
+  ["Todo"] = { bg = Theme.palette.yellow, fg = Theme.palette.crust, bold = true }, ["Underlined"] = { fg = Theme.palette.blue, underline = true },
+  ["DiagnosticError"] = { fg = Theme.palette.red }, ["DiagnosticWarn"] = { fg = Theme.palette.yellow },
+  ["DiagnosticInfo"] = { fg = Theme.palette.sapphire }, ["DiagnosticHint"] = { fg = Theme.palette.teal },
+  ["DiagnosticUnderlineError"] = { undercurl = true, sp = Theme.palette.red }, ["DiagnosticUnderlineWarn"] = { undercurl = true, sp = Theme.palette.yellow },
+  ["DiagnosticUnderlineInfo"] = { undercurl = true, sp = Theme.palette.sapphire }, ["DiagnosticUnderlineHint"] = { undercurl = true, sp = Theme.palette.teal },
+  ["DiffAdd"] = { bg = "#2a3a2e", fg = Theme.palette.green }, ["DiffChange"] = { bg = "#2e2a3a", fg = Theme.palette.yellow },
+  ["DiffDelete"] = { bg = "#3a2a32", fg = Theme.palette.red }, ["DiffText"] = { bg = "#3a3550", fg = Theme.palette.text, bold = true },
+  ["@variable"] = { fg = Theme.palette.text }, ["@variable.parameter"] = { fg = Theme.palette.maroon, italic = true },
+  ["@variable.member"] = { fg = Theme.palette.lavender }, ["@property"] = { fg = Theme.palette.lavender },
+  ["@function"] = { fg = Theme.palette.blue }, ["@function.call"] = { fg = Theme.palette.blue },
+  ["@function.builtin"] = { fg = Theme.palette.peach }, ["@keyword"] = { fg = Theme.palette.mauve },
+  ["@keyword.operator"] = { fg = Theme.palette.mauve }, ["@string"] = { fg = Theme.palette.green },
+  ["@number"] = { fg = Theme.palette.peach }, ["@boolean"] = { fg = Theme.palette.peach },
+  ["@constant"] = { fg = Theme.palette.peach }, ["@constant.builtin"] = { fg = Theme.palette.peach },
+  ["@type"] = { fg = Theme.palette.yellow }, ["@type.builtin"] = { fg = Theme.palette.yellow },
+  ["@operator"] = { fg = Theme.palette.sky }, ["@punctuation.bracket"] = { fg = Theme.palette.subtext },
+  ["@punctuation.delimiter"] = { fg = Theme.palette.subtext }, ["@comment"] = { fg = Theme.palette.overlay, italic = true },
+  ["@tag"] = { fg = Theme.palette.mauve }, ["@tag.attribute"] = { fg = Theme.palette.lavender, italic = true },
+  ["@markup.heading"] = { fg = Theme.palette.blue, bold = true }, ["@markup.link"] = { fg = Theme.palette.blue, underline = true },
+  ["@markup.raw"] = { fg = Theme.palette.green }, ["NzpFloat"] = { bg = Theme.palette.mantle, fg = Theme.palette.text },
+  ["NzpFloatBorder"] = { bg = Theme.palette.mantle, fg = Theme.palette.blue }, ["NzpFloatTitle"] = { bg = Theme.palette.mantle, fg = Theme.palette.blue, bold = true },
+  ["NzpFloatSelection"] = { bg = Theme.palette.surface, fg = Theme.palette.text, bold = true }, ["NzpFloatPrompt"] = { bg = Theme.palette.mantle, fg = Theme.palette.blue, bold = true },
+  ["NzpTreeDir"] = { fg = Theme.palette.blue, bold = true }, ["NzpTreeFile"] = { fg = Theme.palette.text },
+  ["NzpTreeRoot"] = { fg = Theme.palette.mauve, bold = true },
 }) do
   api.nvim_set_hl(0, group, opts)
 end
@@ -211,9 +208,9 @@ function _G.NzpStatusline()
 end
 vim.o.statusline = "%!v:lua.NzpStatusline()"
 
-local buffer_order = {}
-local pinned_buffers = {}
-local function ordered_buffers()
+Buffers.order = {}
+Buffers.pinned = {}
+function Buffers.ordered()
   local listed = {}
   for _, buf in ipairs(api.nvim_list_bufs()) do
     if vim.bo[buf].buflisted then
@@ -221,7 +218,7 @@ local function ordered_buffers()
     end
   end
   local order = {}
-  for _, buf in ipairs(buffer_order) do
+  for _, buf in ipairs(Buffers.order) do
     if listed[buf] then
       order[#order + 1] = buf
       listed[buf] = nil
@@ -232,15 +229,15 @@ local function ordered_buffers()
       order[#order + 1] = buf
     end
   end
-  buffer_order = order
+  Buffers.order = order
   local result = {}
   for _, buf in ipairs(order) do
-    if pinned_buffers[buf] then
+    if Buffers.pinned[buf] then
       result[#result + 1] = buf
     end
   end
   for _, buf in ipairs(order) do
-    if not pinned_buffers[buf] then
+    if not Buffers.pinned[buf] then
       result[#result + 1] = buf
     end
   end
@@ -276,11 +273,11 @@ end
 
 function _G.NzpTabline()
   local parts = {}
-  for _, buf in ipairs(ordered_buffers()) do
+  for _, buf in ipairs(Buffers.ordered()) do
     local name = api.nvim_buf_get_name(buf)
     name = name == "" and "[No Name]" or fn.fnamemodify(name, ":t")
     name = name:gsub("%%", "%%%%")
-    if pinned_buffers[buf] then
+    if Buffers.pinned[buf] then
       name = "◆ " .. name
     end
     if vim.bo[buf].modified then
@@ -398,59 +395,9 @@ api.nvim_create_autocmd("BufWritePre", {
   end,
 })
 
-map({ "n", "x" }, "j", "v:count == 0 ? 'gj' : 'j'", { expr = true, silent = true, desc = "Down" })
-map({ "n", "x" }, "<Down>", "v:count == 0 ? 'gj' : 'j'", { expr = true, silent = true, desc = "Down" })
-map({ "n", "x" }, "k", "v:count == 0 ? 'gk' : 'k'", { expr = true, silent = true, desc = "Up" })
-map({ "n", "x" }, "<Up>", "v:count == 0 ? 'gk' : 'k'", { expr = true, silent = true, desc = "Up" })
-map("n", "<C-h>", "<C-w>h", { silent = true, desc = "Go to Left Window" })
-map("n", "<C-j>", "<C-w>j", { silent = true, desc = "Go to Lower Window" })
-map("n", "<C-k>", "<C-w>k", { silent = true, desc = "Go to Upper Window" })
-map("n", "<C-l>", "<C-w>l", { silent = true, desc = "Go to Right Window" })
-map("n", "<C-Up>", "<cmd>resize +2<cr>", { desc = "Increase Window Height" })
-map("n", "<C-Down>", "<cmd>resize -2<cr>", { desc = "Decrease Window Height" })
-map("n", "<C-Left>", "<cmd>vertical resize -2<cr>", { desc = "Decrease Window Width" })
-map("n", "<C-Right>", "<cmd>vertical resize +2<cr>", { desc = "Increase Window Width" })
-map("n", "<A-j>", "<cmd>execute 'move .+' . v:count1<cr>==", { desc = "Move Down" })
-map("n", "<A-k>", "<cmd>execute 'move .-' . (v:count1 + 1)<cr>==", { desc = "Move Up" })
-map("i", "<A-j>", "<esc><cmd>m .+1<cr>==gi", { desc = "Move Down" })
-map("i", "<A-k>", "<esc><cmd>m .-2<cr>==gi", { desc = "Move Up" })
-map("v", "<A-j>", ":<C-u>execute \"'<,'>move '>+\" . v:count1<cr>gv=gv", { desc = "Move Down" })
-map("v", "<A-k>", ":<C-u>execute \"'<,'>move '<-\" . (v:count1 + 1)<cr>gv=gv", { desc = "Move Up" })
-map("n", "<leader>bb", "<cmd>e #<cr>", { desc = "Switch to Other Buffer" })
-map("n", "<leader>`", "<cmd>e #<cr>", { desc = "Switch to Other Buffer" })
-map("n", "<leader>bd", function()
-  local buf = api.nvim_get_current_buf()
-  vim.cmd("bprevious")
-  if api.nvim_get_current_buf() == buf then
-    vim.cmd("enew")
-  end
-  pcall(api.nvim_buf_delete, buf, {})
-end, { desc = "Delete Buffer" })
-map("n", "<leader>bo", function()
-  local current = api.nvim_get_current_buf()
-  for _, buf in ipairs(api.nvim_list_bufs()) do
-    if buf ~= current and vim.bo[buf].buflisted then
-      pcall(api.nvim_buf_delete, buf, {})
-    end
-  end
-end, { desc = "Delete Other Buffers" })
-map("n", "<leader>bi", function()
-  local visible = {}
-  for _, tab in ipairs(api.nvim_list_tabpages()) do
-    for _, window in ipairs(api.nvim_tabpage_list_wins(tab)) do
-      visible[api.nvim_win_get_buf(window)] = true
-    end
-  end
-  for _, buf in ipairs(api.nvim_list_bufs()) do
-    if not visible[buf] and vim.bo[buf].buflisted then
-      pcall(api.nvim_buf_delete, buf, {})
-    end
-  end
-end, { desc = "Delete Invisible Buffers" })
-map("n", "<leader>bD", "<cmd>bd<cr>", { desc = "Delete Buffer and Window" })
 
-local function cycle_buffer(step)
-  local buffers = ordered_buffers()
+function Buffers.cycle(step)
+  local buffers = Buffers.ordered()
   if #buffers == 0 then
     return
   end
@@ -464,32 +411,20 @@ local function cycle_buffer(step)
   api.nvim_set_current_buf(buffers[1])
 end
 
-map("n", "<S-h>", function()
-  cycle_buffer(-1)
-end, { desc = "Prev Buffer" })
-map("n", "<S-l>", function()
-  cycle_buffer(1)
-end, { desc = "Next Buffer" })
-map("n", "[b", function()
-  cycle_buffer(-1)
-end, { desc = "Prev Buffer" })
-map("n", "]b", function()
-  cycle_buffer(1)
-end, { desc = "Next Buffer" })
 
-local function move_buffer(step)
-  local buffers = ordered_buffers()
+function Buffers.move(step)
+  local buffers = Buffers.ordered()
   local current = api.nvim_get_current_buf()
   for index, buf in ipairs(buffers) do
     if buf == current then
       local target = buffers[index + step]
-      if target and (pinned_buffers[target] or false) == (pinned_buffers[current] or false) then
+      if target and (Buffers.pinned[target] or false) == (Buffers.pinned[current] or false) then
         local order_index = {}
-        for position, item in ipairs(buffer_order) do
+        for position, item in ipairs(Buffers.order) do
           order_index[item] = position
         end
         local from, to = order_index[current], order_index[target]
-        buffer_order[from], buffer_order[to] = buffer_order[to], buffer_order[from]
+        Buffers.order[from], Buffers.order[to] = Buffers.order[to], Buffers.order[from]
         vim.cmd("redrawtabline")
       end
       return
@@ -497,34 +432,19 @@ local function move_buffer(step)
   end
 end
 
-map("n", "[B", function()
-  move_buffer(-1)
-end, { desc = "Move buffer prev" })
-map("n", "]B", function()
-  move_buffer(1)
-end, { desc = "Move buffer next" })
 
-map("n", "<leader>bp", function()
-  local buf = api.nvim_get_current_buf()
-  pinned_buffers[buf] = not pinned_buffers[buf] or nil
-  vim.cmd("redrawtabline")
-  notify(pinned_buffers[buf] and "Buffer pinned" or "Buffer unpinned")
-end, { desc = "Toggle Pin" })
 
-local function delete_buffers(buffers)
+function Buffers.delete(buffers)
   local current = api.nvim_get_current_buf()
   for _, buf in ipairs(buffers) do
-    if buf ~= current and not pinned_buffers[buf] then
+    if buf ~= current and not Buffers.pinned[buf] then
       pcall(api.nvim_buf_delete, buf, {})
     end
   end
 end
 
-map("n", "<leader>bP", function()
-  delete_buffers(ordered_buffers())
-end, { desc = "Delete Non-Pinned Buffers" })
-local function delete_buffers_side(side)
-  local buffers = ordered_buffers()
+function Buffers.delete_side(side)
+  local buffers = Buffers.ordered()
   local current = api.nvim_get_current_buf()
   local targets, seen = {}, false
   for _, buf in ipairs(buffers) do
@@ -534,88 +454,7 @@ local function delete_buffers_side(side)
       targets[#targets + 1] = buf
     end
   end
-  delete_buffers(targets)
-end
-map("n", "<leader>bl", function()
-  delete_buffers_side("left")
-end, { desc = "Delete Buffers to the Left" })
-map("n", "<leader>br", function()
-  delete_buffers_side("right")
-end, { desc = "Delete Buffers to the Right" })
-map("n", "<leader>bj", function()
-  local buffers = ordered_buffers()
-  local letters = "abcdefghijklmnopqrstuvwxyz"
-  local lines = {}
-  for index, buf in ipairs(buffers) do
-    local name = api.nvim_buf_get_name(buf)
-    name = name == "" and "[No Name]" or fn.fnamemodify(name, ":t")
-    lines[#lines + 1] = letters:sub(index, index) .. "  " .. name
-  end
-  notify(table.concat(lines, "\n"))
-  vim.ui.input({ prompt = "Pick Buffer: " }, function(value)
-    local index = value and letters:find(value:sub(1, 1), 1, true)
-    if index and buffers[index] then
-      api.nvim_set_current_buf(buffers[index])
-    end
-  end)
-end, { desc = "Pick Buffer" })
-map({ "i", "n", "s" }, "<esc>", function()
-  vim.cmd("nohlsearch")
-  if vim.snippet and vim.snippet.active() then
-    vim.snippet.stop()
-  end
-  return "<esc>"
-end, { expr = true, desc = "Escape and Clear hlsearch" })
-map("n", "<leader>ur", "<cmd>nohlsearch<bar>diffupdate<bar>normal! <C-L><cr>", { desc = "Redraw / Clear hlsearch / Diff Update" })
-map("n", "n", "'Nn'[v:searchforward].'zv'", { expr = true, desc = "Next Search Result" })
-map("x", "n", "'Nn'[v:searchforward]", { expr = true, desc = "Next Search Result" })
-map("o", "n", "'Nn'[v:searchforward]", { expr = true, desc = "Next Search Result" })
-map("n", "N", "'nN'[v:searchforward].'zv'", { expr = true, desc = "Prev Search Result" })
-map("x", "N", "'nN'[v:searchforward]", { expr = true, desc = "Prev Search Result" })
-map("o", "N", "'nN'[v:searchforward]", { expr = true, desc = "Prev Search Result" })
-map("i", ",", ",<c-g>u")
-map("i", ".", ".<c-g>u")
-map("i", ";", ";<c-g>u")
-map({ "i", "x", "n", "s" }, "<C-s>", "<cmd>w<cr><esc>", { desc = "Save File" })
-map("n", "<leader>K", "<cmd>norm! K<cr>", { desc = "Keywordprg" })
-map("x", "<", "<gv")
-map("x", ">", ">gv")
-map("n", "gco", "o<esc>Vcx<esc><cmd>normal gcc<cr>fxa<bs>", { desc = "Add Comment Below" })
-map("n", "gcO", "O<esc>Vcx<esc><cmd>normal gcc<cr>fxa<bs>", { desc = "Add Comment Above" })
-map("n", "<leader>fn", "<cmd>enew<cr>", { desc = "New File" })
-map("n", "<leader>xl", function()
-  local ok, err = pcall(fn.getloclist(0, { winid = 0 }).winid ~= 0 and vim.cmd.lclose or vim.cmd.lopen)
-  if not ok then
-    notify(err)
-  end
-end, { desc = "Location List" })
-map("n", "<leader>xq", function()
-  local ok, err = pcall(fn.getqflist({ winid = 0 }).winid ~= 0 and vim.cmd.cclose or vim.cmd.copen)
-  if not ok then
-    notify(err)
-  end
-end, { desc = "Quickfix List" })
-map("n", "[q", vim.cmd.cprevious, { desc = "Previous Quickfix" })
-map("n", "]q", vim.cmd.cnext, { desc = "Next Quickfix" })
-map("n", "<leader>ui", vim.show_pos, { desc = "Inspect Pos" })
-map("n", "<leader>uI", function()
-  vim.treesitter.inspect_tree()
-  api.nvim_input("I")
-end, { desc = "Inspect Tree" })
-for _, item in ipairs({
-  { "<leader>qq", "<cmd>qa<cr>", "Quit All" },
-  { "<leader>-", "<C-W>s", "Split Window Below" },
-  { "<leader>|", "<C-W>v", "Split Window Right" },
-  { "<leader>wd", "<C-W>c", "Delete Window" },
-  { "<leader><tab>l", "<cmd>tablast<cr>", "Last Tab" },
-  { "<leader><tab>o", "<cmd>tabonly<cr>", "Close Other Tabs" },
-  { "<leader><tab>f", "<cmd>tabfirst<cr>", "First Tab" },
-  { "<leader><tab><tab>", "<cmd>tabnew<cr>", "New Tab" },
-  { "<leader><tab>]", "<cmd>tabnext<cr>", "Next Tab" },
-  { "<leader><tab>d", "<cmd>tabclose<cr>", "Close Tab" },
-  { "<leader><tab>[", "<cmd>tabprevious<cr>", "Previous Tab" },
-}) do
-  map("n", item[1], item[2], { desc = item[3] })
+  Buffers.delete(targets)
 end
 
 local function toggle_option(name, on_value, off_value)
@@ -629,44 +468,9 @@ local function toggle_option(name, on_value, off_value)
   notify(name .. ": " .. tostring(vim.o[name]))
 end
 
-for _, item in ipairs({
-  { "<leader>uw", "wrap", nil, nil, "Toggle Wrap" },
-  { "<leader>uL", "relativenumber", nil, nil, "Toggle Relative Number" },
-  { "<leader>uc", "conceallevel", 2, 0, "Toggle Conceal Level" },
-  { "<leader>uA", "showtabline", 2, 0, "Toggle Tabline" },
-  { "<leader>ub", "background", "dark", "light", "Toggle Dark Background" },
-}) do
-  map("n", item[1], function()
-    toggle_option(item[2], item[3], item[4])
-  end, { desc = item[5] })
-end
-map("n", "<leader>ul", function()
-  vim.o.number = not vim.o.number
-  vim.o.relativenumber = vim.o.number
-  notify("line number: " .. tostring(vim.o.number))
-end, { desc = "Toggle Line Number" })
-map("n", "<leader>ud", function()
-  local enabled = not vim.diagnostic.is_enabled()
-  vim.diagnostic.enable(enabled)
-  notify("diagnostics: " .. tostring(enabled))
-end, { desc = "Toggle Diagnostics" })
-map("n", "<leader>uh", function()
-  local enabled = not vim.lsp.inlay_hint.is_enabled({ bufnr = 0 })
-  vim.lsp.inlay_hint.enable(enabled, { bufnr = 0 })
-  notify("inlay hints: " .. tostring(enabled))
-end, { desc = "Toggle Inlay Hints" })
-map("n", "<leader>uT", function()
-  if vim.b.nzp_treesitter then
-    vim.treesitter.stop(0)
-    vim.b.nzp_treesitter = false
-  else
-    vim.b.nzp_treesitter = pcall(vim.treesitter.start, 0)
-  end
-  notify("treesitter: " .. tostring(vim.b.nzp_treesitter))
-end, { desc = "Toggle Treesitter Highlight" })
 
 
-local icon_mode = (function()
+Icons.mode = (function()
   local term = vim.env.TERM or ""
   if term == "" or term == "dumb" or term == "linux" then
     return "ascii"
@@ -676,9 +480,9 @@ local icon_mode = (function()
   end
   return "text"
 end)()
-local use_nerd_icons = icon_mode == "nerd"
+Icons.use_nerd_font = Icons.mode == "nerd"
 
-local file_icons = {
+Icons.by_extension = {
   lua = { "\u{e620}", "#89b4fa" }, py = { "\u{e606}", "#f9e2af" }, js = { "\u{e74e}", "#f9e2af" },
   ts = { "\u{e628}", "#89b4fa" }, tsx = { "\u{e7ba}", "#89dceb" }, jsx = { "\u{e7ba}", "#89dceb" },
   json = { "\u{e60b}", "#f9e2af" }, json5 = { "\u{e60b}", "#f9e2af" }, md = { "\u{e73e}", "#89b4fa" },
@@ -695,7 +499,7 @@ local file_icons = {
   sql = { "\u{e706}", "#89dceb" }, db = { "\u{e706}", "#89dceb" }, mp3 = { "\u{f1c7}", "#cba6f7" },
   mp4 = { "\u{f1c8}", "#cba6f7" }, exe = { "\u{f013}", "#a6adc8" }, dll = { "\u{f013}", "#a6adc8" },
 }
-local name_icons = {
+Icons.by_name = {
   [".gitignore"] = { "\u{f1d3}", "#fab387" }, [".git"] = { "\u{f1d3}", "#fab387" },
   ["flake.lock"] = { "\u{f313}", "#89b4fa" }, ["Cargo.toml"] = { "\u{e7a8}", "#fab387" },
   ["go.mod"] = { "\u{e627}", "#89dceb" }, ["package.json"] = { "\u{e60b}", "#a6e3a1" },
@@ -703,29 +507,29 @@ local name_icons = {
   ["LICENSE"] = { "\u{f15c}", "#f9e2af" }, ["README.md"] = { "\u{e73e}", "#89b4fa" },
 }
 
-local function tree_icon(name, is_dir, open)
+function Icons.for_entry(name, is_dir, open)
   if is_dir then
-    if use_nerd_icons then
+    if Icons.use_nerd_font then
       return open and "\u{f07c}" or "\u{f07b}", "#89b4fa"
     end
-    return icon_mode == "ascii" and "+" or "■", "#89b4fa"
+    return Icons.mode == "ascii" and "+" or "■", "#89b4fa"
   end
-  local icon = name_icons[name] or file_icons[name:match("%.([^.]+)$") or ""]
+  local icon = Icons.by_name[name] or Icons.by_extension[name:match("%.([^.]+)$") or ""]
   if icon then
-    return use_nerd_icons and icon[1] or (icon_mode == "ascii" and "*" or "●"), icon[2]
+    return Icons.use_nerd_font and icon[1] or (Icons.mode == "ascii" and "*" or "●"), icon[2]
   end
-  return use_nerd_icons and "\u{f15b}" or (icon_mode == "ascii" and "-" or "○"), "#a6adc8"
+  return Icons.use_nerd_font and "\u{f15b}" or (Icons.mode == "ascii" and "-" or "○"), "#a6adc8"
 end
 
-local tree = { buf = nil, win = nil, root = nil, kind = nil, expanded = {}, entries = {} }
+Tree.buf, Tree.win, Tree.root, Tree.kind, Tree.expanded, Tree.entries = nil, nil, nil, nil, {}, {}
 
-local function tree_render()
-  if not (tree.buf and api.nvim_buf_is_valid(tree.buf)) then
+function Tree.render()
+  if not (Tree.buf and api.nvim_buf_is_valid(Tree.buf)) then
     return
   end
-  local root_icon = use_nerd_icons and "\u{f07c}" or (icon_mode == "ascii" and "+" or "■")
-  local lines = { " " .. root_icon .. " " .. fn.fnamemodify(tree.root, ":t") }
-  tree.entries = {}
+  local root_icon = Icons.use_nerd_font and "\u{f07c}" or (Icons.mode == "ascii" and "+" or "■")
+  local lines = { " " .. root_icon .. " " .. fn.fnamemodify(Tree.root, ":t") }
+  Tree.entries = {}
   local function walk(dir, depth)
     local names = fn.readdir(dir)
     table.sort(names, function(a, b)
@@ -740,11 +544,11 @@ local function tree_render()
       local path = vim.fs.joinpath(dir, name)
       local is_dir = fn.isdirectory(path) == 1
       local indent = string.rep("  ", depth)
-      local open = is_dir and tree.expanded[path]
-      local icon, color = tree_icon(name, is_dir, open)
-      local arrow = icon_mode == "ascii" and (open and " v " or " > ") or (open and " ▾ " or " ▸ ")
+      local open = is_dir and Tree.expanded[path]
+      local icon, color = Icons.for_entry(name, is_dir, open)
+      local arrow = Icons.mode == "ascii" and (open and " v " or " > ") or (open and " ▾ " or " ▸ ")
       local prefix = indent .. (is_dir and arrow or "   ")
-      tree.entries[#tree.entries + 1] = {
+      Tree.entries[#Tree.entries + 1] = {
         path = path, name = name, is_dir = is_dir, depth = depth,
         icon_color = color, icon_start = #prefix, icon_end = #prefix + #icon,
       }
@@ -754,30 +558,30 @@ local function tree_render()
       end
     end
   end
-  walk(tree.root, 0)
-  vim.bo[tree.buf].modifiable = true
-  api.nvim_buf_set_lines(tree.buf, 0, -1, false, lines)
-  vim.bo[tree.buf].modifiable = false
+  walk(Tree.root, 0)
+  vim.bo[Tree.buf].modifiable = true
+  api.nvim_buf_set_lines(Tree.buf, 0, -1, false, lines)
+  vim.bo[Tree.buf].modifiable = false
   local namespace = api.nvim_create_namespace("NzpTree")
-  api.nvim_buf_clear_namespace(tree.buf, namespace, 0, -1)
-  api.nvim_buf_add_highlight(tree.buf, namespace, "NzpTreeRoot", 0, 0, -1)
-  for index, entry in ipairs(tree.entries) do
-    api.nvim_buf_add_highlight(tree.buf, namespace, entry.is_dir and "NzpTreeDir" or "NzpTreeFile", index, entry.icon_end, -1)
+  api.nvim_buf_clear_namespace(Tree.buf, namespace, 0, -1)
+  api.nvim_buf_add_highlight(Tree.buf, namespace, "NzpTreeRoot", 0, 0, -1)
+  for index, entry in ipairs(Tree.entries) do
+    api.nvim_buf_add_highlight(Tree.buf, namespace, entry.is_dir and "NzpTreeDir" or "NzpTreeFile", index, entry.icon_end, -1)
     local group = "NzpIcon" .. entry.icon_color:sub(2)
     api.nvim_set_hl(0, group, { fg = entry.icon_color })
-    api.nvim_buf_add_highlight(tree.buf, namespace, group, index, entry.icon_start, entry.icon_end)
+    api.nvim_buf_add_highlight(Tree.buf, namespace, group, index, entry.icon_start, entry.icon_end)
   end
 end
 
-local function tree_entry()
+function Tree.entry()
   local line = api.nvim_win_get_cursor(0)[1]
-  return tree.entries[line - 1]
+  return Tree.entries[line - 1]
 end
 
-local function tree_open_file(path)
+function Tree.open_file(path)
   local target = nil
   for _, window in ipairs(api.nvim_tabpage_list_wins(0)) do
-    if window ~= tree.win then
+    if window ~= Tree.win then
       target = window
       break
     end
@@ -790,70 +594,70 @@ local function tree_open_file(path)
   vim.cmd("edit " .. fn.fnameescape(path))
 end
 
-local function tree_confirm()
-  local entry = tree_entry()
+function Tree.confirm()
+  local entry = Tree.entry()
   if not entry then
     return
   end
   if entry.is_dir then
-    tree.expanded[entry.path] = not tree.expanded[entry.path] or nil
+    Tree.expanded[entry.path] = not Tree.expanded[entry.path] or nil
     local line = api.nvim_win_get_cursor(0)[1]
-    tree_render()
-    pcall(api.nvim_win_set_cursor, tree.win, { line, 0 })
+    Tree.render()
+    pcall(api.nvim_win_set_cursor, Tree.win, { line, 0 })
   else
-    tree_open_file(entry.path)
+    Tree.open_file(entry.path)
   end
 end
 
-local function tree_close_dir()
-  local entry = tree_entry()
+function Tree.close_directory()
+  local entry = Tree.entry()
   if not entry then
     return
   end
-  if entry.is_dir and tree.expanded[entry.path] then
-    tree.expanded[entry.path] = nil
+  if entry.is_dir and Tree.expanded[entry.path] then
+    Tree.expanded[entry.path] = nil
     local line = api.nvim_win_get_cursor(0)[1]
-    tree_render()
-    pcall(api.nvim_win_set_cursor, tree.win, { line, 0 })
+    Tree.render()
+    pcall(api.nvim_win_set_cursor, Tree.win, { line, 0 })
     return
   end
   local parent = fn.fnamemodify(entry.path, ":h")
-  for index, candidate in ipairs(tree.entries) do
+  for index, candidate in ipairs(Tree.entries) do
     if candidate.path == parent then
-      api.nvim_win_set_cursor(tree.win, { index + 1, 0 })
+      api.nvim_win_set_cursor(Tree.win, { index + 1, 0 })
       return
     end
   end
 end
 
-local function tree_setup_buffer()
-  tree.buf = api.nvim_create_buf(false, true)
-  vim.bo[tree.buf].buftype = "nofile"
-  vim.bo[tree.buf].bufhidden = "wipe"
-  vim.bo[tree.buf].swapfile = false
-  vim.bo[tree.buf].filetype = "nzp-tree"
+function Tree.setup_buffer()
+  Tree.buf = api.nvim_create_buf(false, true)
+  vim.bo[Tree.buf].buftype = "nofile"
+  vim.bo[Tree.buf].bufhidden = "wipe"
+  vim.bo[Tree.buf].swapfile = false
+  vim.bo[Tree.buf].filetype = "nzp-tree"
   local function tmap(lhs, rhs, desc)
-    vim.keymap.set("n", lhs, rhs, { buffer = tree.buf, desc = desc })
+    vim.keymap.set("n", lhs, rhs, { buffer = Tree.buf, desc = desc })
   end
-  tmap("<CR>", tree_confirm, "Open")
-  tmap("l", tree_confirm, "Open")
-  tmap("o", tree_confirm, "Open")
-  tmap("h", tree_close_dir, "Close Directory")
+  tmap("<CR>", Tree.confirm, "Open")
+  tmap("l", Tree.confirm, "Open")
+  tmap("o", Tree.confirm, "Open")
+  tmap("h", Tree.close_directory, "Close Directory")
   tmap("<BS>", function()
-    tree.root = fn.fnamemodify(tree.root, ":h")
-    tree_render()
+    Tree.root = fn.fnamemodify(Tree.root, ":h")
+    Tree.render()
   end, "Up")
   tmap("q", function()
-    if tree.win and api.nvim_win_is_valid(tree.win) then
-      api.nvim_win_close(tree.win, false)
+    if Tree.win and api.nvim_win_is_valid(Tree.win) then
+      api.nvim_win_close(Tree.win, false)
     end
-    tree.win = nil
-    tree.kind = nil
+    Tree.win = nil
+    Tree.kind = nil
   end, "Close")
-  tmap("R", tree_render, "Refresh")
+  tmap("R", Tree.render, "Refresh")
   tmap("a", function()
-    local entry = tree_entry()
-    local base = entry and (entry.is_dir and entry.path or fn.fnamemodify(entry.path, ":h")) or tree.root
+    local entry = Tree.entry()
+    local base = entry and (entry.is_dir and entry.path or fn.fnamemodify(entry.path, ":h")) or Tree.root
     vim.ui.input({ prompt = "New file or dir/ : " }, function(value)
       if not value or value == "" then
         return
@@ -867,22 +671,22 @@ local function tree_setup_buffer()
           fn.writefile({}, path)
         end
       end
-      tree.expanded[base] = true
-      tree_render()
+      Tree.expanded[base] = true
+      Tree.render()
     end)
   end, "Add")
   tmap("d", function()
-    local entry = tree_entry()
+    local entry = Tree.entry()
     if not entry then
       return
     end
     if fn.confirm("Delete " .. entry.name .. "?", "&Yes\n&No", 2) == 1 then
       fn.delete(entry.path, entry.is_dir and "rf" or "")
-      tree_render()
+      Tree.render()
     end
   end, "Delete")
   tmap("r", function()
-    local entry = tree_entry()
+    local entry = Tree.entry()
     if not entry then
       return
     end
@@ -891,65 +695,59 @@ local function tree_setup_buffer()
         return
       end
       fn.rename(entry.path, vim.fs.joinpath(fn.fnamemodify(entry.path, ":h"), value))
-      tree_render()
+      Tree.render()
     end)
   end, "Rename")
   tmap("<LeftMouse>", function()
     local pos = fn.getmousepos()
-    if pos.winid == tree.win and pos.line >= 1 then
-      api.nvim_set_current_win(tree.win)
-      pcall(api.nvim_win_set_cursor, tree.win, { pos.line, 0 })
+    if pos.winid == Tree.win and pos.line >= 1 then
+      api.nvim_set_current_win(Tree.win)
+      pcall(api.nvim_win_set_cursor, Tree.win, { pos.line, 0 })
     end
   end, "Select")
   tmap("<2-LeftMouse>", function()
     local pos = fn.getmousepos()
-    if pos.winid == tree.win and pos.line >= 2 then
-      api.nvim_set_current_win(tree.win)
-      pcall(api.nvim_win_set_cursor, tree.win, { pos.line, 0 })
-      tree_confirm()
+    if pos.winid == Tree.win and pos.line >= 2 then
+      api.nvim_set_current_win(Tree.win)
+      pcall(api.nvim_win_set_cursor, Tree.win, { pos.line, 0 })
+      Tree.confirm()
     end
   end, "Open")
 end
 
-local function explorer(dir, kind)
+function Tree.toggle(dir, kind)
   dir = vim.fs.normalize(dir)
-  if tree.win and api.nvim_win_is_valid(tree.win) and tree.kind == kind then
-    api.nvim_win_close(tree.win, false)
-    tree.win = nil
-    tree.kind = nil
+  if Tree.win and api.nvim_win_is_valid(Tree.win) and Tree.kind == kind then
+    api.nvim_win_close(Tree.win, false)
+    Tree.win = nil
+    Tree.kind = nil
     return
   end
-  tree.root = dir
-  tree.kind = kind
-  if not (tree.buf and api.nvim_buf_is_valid(tree.buf)) then
-    tree_setup_buffer()
+  Tree.root = dir
+  Tree.kind = kind
+  if not (Tree.buf and api.nvim_buf_is_valid(Tree.buf)) then
+    Tree.setup_buffer()
   end
-  if tree.win and api.nvim_win_is_valid(tree.win) then
-    api.nvim_set_current_win(tree.win)
+  if Tree.win and api.nvim_win_is_valid(Tree.win) then
+    api.nvim_set_current_win(Tree.win)
   else
     vim.cmd("topleft vertical split")
-    tree.win = api.nvim_get_current_win()
-    api.nvim_win_set_buf(tree.win, tree.buf)
-    api.nvim_win_set_width(tree.win, 34)
-    vim.wo[tree.win].winfixwidth = true
-    vim.wo[tree.win].number = false
-    vim.wo[tree.win].relativenumber = false
-    vim.wo[tree.win].signcolumn = "no"
-    vim.wo[tree.win].cursorline = true
-    vim.wo[tree.win].wrap = false
-    vim.wo[tree.win].statusline = " Explorer"
-    vim.wo[tree.win].winhighlight = "Normal:NzpFloat,CursorLine:NzpFloatSelection"
+    Tree.win = api.nvim_get_current_win()
+    api.nvim_win_set_buf(Tree.win, Tree.buf)
+    api.nvim_win_set_width(Tree.win, 34)
+    vim.wo[Tree.win].winfixwidth = true
+    vim.wo[Tree.win].number = false
+    vim.wo[Tree.win].relativenumber = false
+    vim.wo[Tree.win].signcolumn = "no"
+    vim.wo[Tree.win].cursorline = true
+    vim.wo[Tree.win].wrap = false
+    vim.wo[Tree.win].statusline = " Explorer"
+    vim.wo[Tree.win].winhighlight = "Normal:NzpFloat,CursorLine:NzpFloatSelection"
   end
-  tree_render()
-  api.nvim_set_current_win(tree.win)
+  Tree.render()
+  api.nvim_set_current_win(Tree.win)
 end
 
-map("n", "<leader>e", function()
-  explorer(root_dir(), "root")
-end, { desc = "Explorer (Root Dir)" })
-map("n", "<leader>fe", function()
-  explorer(root_dir(), "root")
-end, { desc = "Explorer (Root Dir)" })
 local last_file_dir = nil
 api.nvim_create_autocmd("BufEnter", {
   group = group,
@@ -961,7 +759,7 @@ api.nvim_create_autocmd("BufEnter", {
   end,
 })
 
-local function current_file_dir()
+function Tree.current_file_directory()
   local file = api.nvim_buf_get_name(0)
   if file == "" or vim.bo.filetype == "nzp-tree" then
     return last_file_dir or fn.getcwd()
@@ -969,14 +767,8 @@ local function current_file_dir()
   return fn.fnamemodify(file, ":p:h")
 end
 
-map("n", "<leader>E", function()
-  explorer(current_file_dir(), "file")
-end, { desc = "Explorer (Current File Dir)" })
-map("n", "<leader>fE", function()
-  explorer(current_file_dir(), "file")
-end, { desc = "Explorer (Current File Dir)" })
 
-local function make_float(buf, width, height, col, row, title, footer)
+function Float.make(buf, width, height, col, row, title, footer)
   local window = api.nvim_open_win(buf, true, {
     relative = "editor", width = width, height = height, col = col, row = row,
     style = "minimal", border = "rounded",
@@ -988,7 +780,7 @@ local function make_float(buf, width, height, col, row, title, footer)
   return window
 end
 
-local function close_float(buf, window)
+function Float.close(buf, window)
   if api.nvim_win_is_valid(window) then
     api.nvim_win_close(window, true)
   end
@@ -997,21 +789,21 @@ local function close_float(buf, window)
   end
 end
 
-local function centered_float(buf, width_ratio, height_ratio, title, footer)
+function Float.centered(buf, width_ratio, height_ratio, title, footer)
   local width = math.floor(vim.o.columns * width_ratio)
   local height = math.floor(vim.o.lines * height_ratio)
-  local window = make_float(buf, width, height, math.floor((vim.o.columns - width) / 2), math.floor((vim.o.lines - height) / 2), title, footer)
+  local window = Float.make(buf, width, height, math.floor((vim.o.columns - width) / 2), math.floor((vim.o.lines - height) / 2), title, footer)
   return window, width, height
 end
 
-local function float_window(buf, title, footer)
-  return (centered_float(buf, 0.92, 0.88, title, footer or " q close "))
+function Float.window(buf, title, footer)
+  return (Float.centered(buf, 0.92, 0.88, title, footer or " q close "))
 end
 
-local function float_term(cmd, opts)
+function Float.terminal(cmd, opts)
   opts = opts or {}
   local buf = api.nvim_create_buf(false, true)
-  local window = float_window(buf, opts.title or "", opts.footer)
+  local window = Float.window(buf, opts.title or "", opts.footer)
   fn.termopen(cmd, {
     cwd = opts.cwd,
     env = opts.env,
@@ -1033,8 +825,8 @@ local function float_term(cmd, opts)
   vim.cmd("startinsert")
 end
 
-local function lazygit(cwd, filter)
-  if not has_tool("lazygit", "Git UI") then
+function Tools.lazygit(cwd, filter)
+  if not has_external_tool("lazygit", "Git UI") then
     return
   end
   local cmd = { "lazygit" }
@@ -1042,25 +834,16 @@ local function lazygit(cwd, filter)
     cmd[#cmd + 1] = "-f"
     cmd[#cmd + 1] = filter
   end
-  float_term(cmd, { cwd = cwd, title = "lazygit - " .. fn.fnamemodify(cwd, ":~") })
+  Float.terminal(cmd, { cwd = cwd, title = "lazygit - " .. fn.fnamemodify(cwd, ":~") })
 end
 
-map("n", "<leader>gg", function()
-  lazygit(root_dir())
-end, { desc = "Lazygit (Root Dir)" })
-map("n", "<leader>gG", function()
-  lazygit(fn.getcwd())
-end, { desc = "Lazygit (cwd)" })
-map("n", "<leader>gf", function()
-  lazygit(root_dir(), api.nvim_buf_get_name(0))
-end, { desc = "Git Current File History" })
 
-local function yazi(path)
-  if not has_tool("yazi", "File manager") then
+function Tools.yazi(path)
+  if not has_external_tool("yazi", "File manager") then
     return
   end
   local chooser = fn.tempname()
-  float_term({ "yazi", "--chooser-file", chooser, path }, {
+  Float.terminal({ "yazi", "--chooser-file", chooser, path }, {
     title = "yazi - " .. fn.fnamemodify(path, ":~"),
     env = { EDITOR = "nvim" },
     on_exit = function()
@@ -1081,17 +864,10 @@ local function yazi(path)
   })
 end
 
-map("n", "<leader>fy", function()
-  local file = api.nvim_buf_get_name(0)
-  yazi(file == "" and fn.getcwd() or file)
-end, { desc = "Open Yazi at the current file" })
-map("n", "<leader>fY", function()
-  yazi(fn.getcwd())
-end, { desc = "Open Yazi in the current working directory" })
 
 local terminal_buf = nil
 local terminal_win = nil
-local function toggle_terminal(cwd)
+function Tools.toggle_terminal(cwd)
   if terminal_win and api.nvim_win_is_valid(terminal_win) then
     api.nvim_win_close(terminal_win, false)
     terminal_win = nil
@@ -1099,34 +875,22 @@ local function toggle_terminal(cwd)
   end
   if not terminal_buf or not api.nvim_buf_is_valid(terminal_buf) then
     terminal_buf = api.nvim_create_buf(false, true)
-    terminal_win = float_window(terminal_buf, "terminal - " .. fn.fnamemodify(cwd or fn.getcwd(), ":~"), " Ctrl-/ close ")
+    terminal_win = Float.window(terminal_buf, "terminal - " .. fn.fnamemodify(cwd or fn.getcwd(), ":~"), " Ctrl-/ close ")
     fn.termopen(vim.o.shell, { cwd = cwd })
   else
-    terminal_win = float_window(terminal_buf, "terminal - " .. fn.fnamemodify(cwd or fn.getcwd(), ":~"), " Ctrl-/ close ")
+    terminal_win = Float.window(terminal_buf, "terminal - " .. fn.fnamemodify(cwd or fn.getcwd(), ":~"), " Ctrl-/ close ")
   end
   vim.cmd("startinsert")
 end
 
-map("n", "<leader>ft", function()
-  toggle_terminal(root_dir())
-end, { desc = "Terminal (Root Dir)" })
-map("n", "<leader>fT", function()
-  toggle_terminal(fn.getcwd())
-end, { desc = "Terminal (cwd)" })
-map({ "n", "t" }, "<C-/>", function()
-  toggle_terminal(root_dir())
-end, { desc = "Terminal (Root Dir)" })
-map({ "n", "t" }, "<C-_>", function()
-  toggle_terminal(root_dir())
-end, { desc = "Terminal (Root Dir)" })
 
 local session_dir = fn.stdpath("state") .. "/sessions"
 local session_recording = true
-local function session_file()
+function Session.file()
   return session_dir .. "/" .. fn.sha256(fn.getcwd()) .. ".vim"
 end
 
-local function save_session()
+function Session.save()
   if not session_recording then
     return
   end
@@ -1140,36 +904,15 @@ local function save_session()
     return
   end
   fn.mkdir(session_dir, "p")
-  vim.cmd("mksession! " .. fn.fnameescape(session_file()))
+  vim.cmd("mksession! " .. fn.fnameescape(Session.file()))
   vim.cmd("mksession! " .. fn.fnameescape(session_dir .. "/last.vim"))
 end
 
 api.nvim_create_autocmd("VimLeavePre", {
   group = group,
-  callback = save_session,
+  callback = Session.save,
 })
 
-map("n", "<leader>qs", function()
-  if fn.filereadable(session_file()) == 1 then
-    session_recording = true
-    vim.cmd("source " .. fn.fnameescape(session_file()))
-  else
-    notify("No saved session for this directory")
-  end
-end, { desc = "Restore Session" })
-map("n", "<leader>ql", function()
-  local last = session_dir .. "/last.vim"
-  if fn.filereadable(last) == 1 then
-    session_recording = true
-    vim.cmd("source " .. fn.fnameescape(last))
-  else
-    notify("No last session")
-  end
-end, { desc = "Restore Last Session" })
-map("n", "<leader>qd", function()
-  session_recording = false
-  notify("Session recording stopped")
-end, { desc = "Don't Save Current Session" })
 
 api.nvim_create_autocmd("FileType", {
   group = group,
@@ -1248,7 +991,7 @@ vim.diagnostic.config({
   float = { border = "rounded", source = true },
 })
 
-local function format_buffer(buf, silent)
+function Format.buffer(buf, silent)
   buf = buf or api.nvim_get_current_buf()
   local filetype = vim.bo[buf].filetype
   local formatters = {
@@ -1275,7 +1018,7 @@ local function format_buffer(buf, silent)
   local clients = vim.lsp.get_clients({ bufnr = buf, method = "textDocument/formatting" })
   if #clients == 0 then
     if not silent then
-      notify_missing("formatter and language server", "Formatting")
+      notify_missing_tool("formatter and language server", "Formatting")
     end
     return false
   end
@@ -1299,11 +1042,8 @@ local function format_buffer(buf, silent)
   return ok
 end
 
-map({ "n", "x" }, "<leader>cf", function()
-  format_buffer(0, false)
-end, { desc = "Format" })
 
-local function toggle_format(buffer_only)
+function Format.toggle(buffer_only)
   if buffer_only then
     vim.b.autoformat = not (vim.b.autoformat ~= false)
     notify("format on save (buffer): " .. tostring(vim.b.autoformat))
@@ -1313,21 +1053,12 @@ local function toggle_format(buffer_only)
   end
 end
 
-map("n", "<leader>uf", function()
-  toggle_format(false)
-end, { desc = "Toggle Auto Format (Global)" })
-map("n", "<leader>uF", function()
-  toggle_format(true)
-end, { desc = "Toggle Auto Format (Buffer)" })
-map("n", "<leader>tf", function()
-  toggle_format(false)
-end, { desc = "Toggle Auto Format (Global)" })
 
 api.nvim_create_autocmd("BufWritePre", {
   group = group,
   callback = function(ev)
     if vim.g.autoformat and vim.b[ev.buf].autoformat ~= false then
-      pcall(format_buffer, ev.buf, true)
+      pcall(Format.buffer, ev.buf, true)
     end
   end,
 })
@@ -1381,59 +1112,9 @@ api.nvim_create_autocmd("LspAttach", {
   end,
 })
 
-map("n", "<leader>cl", function()
-  local clients = vim.lsp.get_clients({ bufnr = 0 })
-  if #clients == 0 then
-    notify("No language server attached to this file")
-    return
-  end
-  local names = {}
-  for _, client in ipairs(clients) do
-    names[#names + 1] = client.name .. " (" .. (client.root_dir or "no root") .. ")"
-  end
-  notify(table.concat(names, "\n"))
-end, { desc = "Lsp Info" })
-map("n", "<leader>ss", vim.lsp.buf.document_symbol, { desc = "LSP Symbols" })
-map("n", "<leader>sS", function()
-  vim.ui.input({ prompt = "Workspace Symbol: " }, function(value)
-    if value and value ~= "" then
-      vim.lsp.buf.workspace_symbol(value)
-    end
-  end)
-end, { desc = "LSP Workspace Symbols" })
 
-map("i", "<Tab>", function()
-  if fn.pumvisible() == 1 then
-    return "<C-n>"
-  end
-  if vim.snippet and vim.snippet.active({ direction = 1 }) then
-    return "<cmd>lua vim.snippet.jump(1)<cr>"
-  end
-  return "<Tab>"
-end, { expr = true, desc = "Next Completion Item" })
-map("i", "<S-Tab>", function()
-  if fn.pumvisible() == 1 then
-    return "<C-p>"
-  end
-  if vim.snippet and vim.snippet.active({ direction = -1 }) then
-    return "<cmd>lua vim.snippet.jump(-1)<cr>"
-  end
-  return "<S-Tab>"
-end, { expr = true, desc = "Previous Completion Item" })
-map("i", "<CR>", function()
-  if fn.pumvisible() == 1 and fn.complete_info({ "selected" }).selected ~= -1 then
-    return "<C-y>"
-  end
-  return "<CR>"
-end, { expr = true, desc = "Confirm Completion Item" })
-map("i", "<C-Space>", function()
-  vim.lsp.completion.get()
-end, { desc = "Trigger Completion" })
-map("i", "<C-e>", function()
-  return fn.pumvisible() == 1 and "<C-e>" or "<C-e>"
-end, { expr = true, desc = "Hide Completion" })
 
-local function diagnostic_jump(next, severity)
+function Diagnostics.jump(next, severity)
   vim.diagnostic.jump({
     count = (next and 1 or -1) * vim.v.count1,
     severity = severity,
@@ -1441,38 +1122,13 @@ local function diagnostic_jump(next, severity)
   })
 end
 
-for _, item in ipairs({
-  { "]d", true, nil, "Next Diagnostic" }, { "[d", false, nil, "Prev Diagnostic" },
-  { "]e", true, vim.diagnostic.severity.ERROR, "Next Error" },
-  { "[e", false, vim.diagnostic.severity.ERROR, "Prev Error" },
-  { "]w", true, vim.diagnostic.severity.WARN, "Next Warning" },
-  { "[w", false, vim.diagnostic.severity.WARN, "Prev Warning" },
-}) do
-  map("n", item[1], function()
-    diagnostic_jump(item[2], item[3])
-  end, { desc = item[4] })
-end
-map("n", "<leader>cd", vim.diagnostic.open_float, { desc = "Line Diagnostics" })
-map("n", "<leader>dd", vim.diagnostic.open_float, { desc = "Line Diagnostics" })
-map("n", "<leader>xx", function()
-  vim.diagnostic.setqflist()
-  vim.cmd("copen")
-end, { desc = "Diagnostics" })
-map("n", "<leader>xX", function()
-  vim.diagnostic.setloclist()
-  vim.cmd("lopen")
-end, { desc = "Buffer Diagnostics" })
-map("n", "<leader>dq", function()
-  vim.diagnostic.setqflist()
-  vim.cmd("copen")
-end, { desc = "Diagnostics to Quickfix" })
 
-local function float_picker(opts)
+function Float.picker(opts)
   local query = opts.initial or ""
   local selected = 1
   local items = {}
   local buf = api.nvim_create_buf(false, true)
-  local window, width = centered_float(buf, 0.8, 0.7, opts.title, " Type to filter - Ctrl-n/p select - Enter open - Esc close ")
+  local window, width = Float.centered(buf, 0.8, 0.7, opts.title, " Type to filter - Ctrl-n/p select - Enter open - Esc close ")
   vim.wo[window].cursorline = true
   local namespace = api.nvim_create_namespace("NzpPicker")
 
@@ -1502,7 +1158,7 @@ local function float_picker(opts)
   end
 
   local function close()
-    close_float(buf, window)
+    Float.close(buf, window)
   end
 
   update()
@@ -1542,17 +1198,17 @@ local function float_picker(opts)
   end
 end
 
-local function list_files(cwd)
+function Search.list_files(cwd)
   local result = vim.system({ "rg", "--files", "--hidden", "--glob", "!.git" }, { cwd = cwd, text = true, timeout = 15000 }):wait()
   return vim.split((result and result.stdout) or "", "\n", { trimempty = true })
 end
 
-local function find_files(cwd)
-  if not has_tool("rg", "Find files") then
+function Search.find_files(cwd)
+  if not has_external_tool("rg", "Find files") then
     return
   end
-  local files = list_files(cwd)
-  float_picker({
+  local files = Search.list_files(cwd)
+  Float.picker({
     title = "Find Files - " .. fn.fnamemodify(cwd, ":~"),
     empty = "No matching files",
     items = function(query)
@@ -1572,42 +1228,9 @@ local function find_files(cwd)
   })
 end
 
-map("n", "<leader>ff", function()
-  find_files(root_dir())
-end, { desc = "Find Files (Root Dir)" })
-map("n", "<leader><space>", function()
-  find_files(root_dir())
-end, { desc = "Find Files (Root Dir)" })
-map("n", "<leader>sf", function()
-  find_files(root_dir())
-end, { desc = "Find Files (Root Dir)" })
-map("n", "<leader>fF", function()
-  find_files(fn.getcwd())
-end, { desc = "Find Files (cwd)" })
 
-map("n", "<leader>fb", function()
-  local buffers = ordered_buffers()
-  float_picker({
-    title = "Buffers",
-    items = function(query)
-      local items = {}
-      for _, buf in ipairs(buffers) do
-        local name = api.nvim_buf_get_name(buf)
-        name = name == "" and "[No Name]" or fn.fnamemodify(name, ":~:.")
-        local label = name .. (vim.bo[buf].modified and " [+]" or "")
-        if query == "" or label:lower():find(query:lower(), 1, true) then
-          items[#items + 1] = { label = label, buf = buf }
-        end
-      end
-      return items
-    end,
-    on_select = function(item)
-      api.nvim_set_current_buf(item.buf)
-    end,
-  })
-end, { desc = "Buffers" })
 
-local function recent_files(cwd_only)
+function Search.recent_files(cwd_only)
   local files = {}
   local cwd = fn.getcwd()
   for _, file in ipairs(vim.v.oldfiles or {}) do
@@ -1619,7 +1242,7 @@ local function recent_files(cwd_only)
     notify("No recent files")
     return
   end
-  float_picker({
+  Float.picker({
     title = "Recent",
     items = function(query)
       local matches = query == "" and files or fn.matchfuzzy(files, query)
@@ -1638,16 +1261,10 @@ local function recent_files(cwd_only)
   })
 end
 
-map("n", "<leader>fr", function()
-  recent_files(false)
-end, { desc = "Recent" })
-map("n", "<leader>fR", function()
-  recent_files(true)
-end, { desc = "Recent (cwd)" })
 
-local function rg_entries(pattern, opts)
+function Search.ripgrep_entries(pattern, opts)
   opts = opts or {}
-  local base = opts.cwd or root_dir()
+  local base = opts.cwd or workspace_root()
   local argv = { "rg", "--json", "--no-messages", "-e", pattern }
   if opts.fixed then
     argv[#argv + 1] = "--fixed-strings"
@@ -1671,11 +1288,11 @@ local function rg_entries(pattern, opts)
   return entries, base
 end
 
-local function grep(cwd, pattern)
-  if not has_tool("rg", "Grep") then
+function Search.grep(cwd, pattern)
+  if not has_external_tool("rg", "Grep") then
     return
   end
-  float_picker({
+  Float.picker({
     title = "Grep - " .. fn.fnamemodify(cwd, ":~"),
     initial = pattern or "",
     empty = "Type at least 2 characters to search",
@@ -1683,7 +1300,7 @@ local function grep(cwd, pattern)
       if #query < 2 then
         return {}
       end
-      local entries = rg_entries(query, { cwd = cwd })
+      local entries = Search.ripgrep_entries(query, { cwd = cwd })
       local items = {}
       for index, entry in ipairs(entries) do
         if index > 300 then
@@ -1706,26 +1323,8 @@ local function grep(cwd, pattern)
   })
 end
 
-map("n", "<leader>/", function()
-  grep(root_dir())
-end, { desc = "Grep (Root Dir)" })
-map("n", "<leader>sg", function()
-  grep(root_dir())
-end, { desc = "Grep (Root Dir)" })
-map("n", "<leader>sG", function()
-  grep(fn.getcwd())
-end, { desc = "Grep (cwd)" })
-map("n", "<leader>sw", function()
-  grep(root_dir(), fn.expand("<cword>"))
-end, { desc = "Word (Root Dir)" })
-map("x", "<leader>sw", function()
-  local start = fn.getpos("v")
-  local finish = fn.getpos(".")
-  local lines = fn.getregion(start, finish, { type = fn.mode() })
-  grep(root_dir(), table.concat(lines, "\n"))
-end, { desc = "Selection (Root Dir)" })
 
-local function apply_replace(entries, needle, replacement)
+function Search.apply_replace(entries, needle, replacement)
   local by_file = {}
   for _, entry in ipairs(entries) do
     by_file[entry.filename] = by_file[entry.filename] or {}
@@ -1761,8 +1360,8 @@ local function apply_replace(entries, needle, replacement)
   return changed, skipped
 end
 
-local function replace(scope)
-  if not has_tool("rg", "Search and replace") then
+function Search.replace(scope)
+  if not has_external_tool("rg", "Search and replace") then
     return
   end
   vim.ui.input({ prompt = "Find (literal): ", default = fn.expand("<cword>") }, function(needle)
@@ -1773,7 +1372,7 @@ local function replace(scope)
       if replacement == nil then
         return
       end
-      local opts = { fixed = true, cwd = root_dir() }
+      local opts = { fixed = true, cwd = workspace_root() }
       if scope == "buffer" then
         local path = api.nvim_buf_get_name(0)
         if path == "" then
@@ -1782,7 +1381,7 @@ local function replace(scope)
         end
         opts.paths = { path }
       end
-      local entries = rg_entries(needle, opts)
+      local entries = Search.ripgrep_entries(needle, opts)
       if #entries == 0 then
         notify("No matches: " .. needle)
         return
@@ -1793,19 +1392,13 @@ local function replace(scope)
         if not answer or not answer:lower():match("^y") then
           return
         end
-        local changed, skipped = apply_replace(entries, needle, replacement)
+        local changed, skipped = Search.apply_replace(entries, needle, replacement)
         notify(("Replaced %d, skipped %d, changes not saved"):format(changed, skipped))
       end)
     end)
   end)
 end
 
-map("n", "<leader>sr", function()
-  replace("project")
-end, { desc = "Replace in Project" })
-map("n", "<leader>sF", function()
-  replace("buffer")
-end, { desc = "Replace in Buffer" })
 
 local leader_group_names = {
   b = "Buffer",
@@ -1822,7 +1415,7 @@ local leader_group_names = {
   ["<Tab>"] = "Tabs",
 }
 
-local function leader_maps(mode)
+function LeaderMenu.maps(mode)
   local maps = {}
   for _, item in ipairs(api.nvim_get_keymap(mode)) do
     if item.lhs:sub(1, 1) == " " and #item.lhs > 1 then
@@ -1841,8 +1434,8 @@ local function next_token(rest)
   return rest:match("^<[^>]+>") or rest:sub(1, 1)
 end
 
-local function leader_menu(mode)
-  local maps = leader_maps(mode)
+function LeaderMenu.show(mode)
+  local maps = LeaderMenu.maps(mode)
   local prefix = " "
   local menu_buf = api.nvim_create_buf(false, true)
   local menu_win = nil
@@ -1975,21 +1568,15 @@ local function leader_menu(mode)
   end
 end
 
-map("n", "<Space>", function()
-  leader_menu("n")
-end, { desc = "Leader Menu", nowait = true })
-map("x", "<Space>", function()
-  leader_menu("x")
-end, { desc = "Leader Menu", nowait = true })
 
-local function float_cmdline(visual)
+function Float.command_line(visual)
   local input = visual and "'<,'>" or ""
   local candidates = {}
   local candidate_index = 0
   local history_index = fn.histnr("cmd") + 1
   local buf = api.nvim_create_buf(false, true)
   local width = math.min(80, math.floor(vim.o.columns * 0.7))
-  local window = make_float(buf, width, 1, math.floor((vim.o.columns - width) / 2), math.floor(vim.o.lines / 3), "Command", " Tab complete - Up/Down history - Enter run - Esc cancel ")
+  local window = Float.make(buf, width, 1, math.floor((vim.o.columns - width) / 2), math.floor(vim.o.lines / 3), "Command", " Tab complete - Up/Down history - Enter run - Esc cancel ")
   vim.wo[window].cursorline = false
   local namespace = api.nvim_create_namespace("NzpCmdline")
 
@@ -2018,7 +1605,7 @@ local function float_cmdline(visual)
   end
 
   local function close()
-    close_float(buf, window)
+    Float.close(buf, window)
   end
 
   update()
@@ -2094,9 +1681,423 @@ local function float_cmdline(visual)
   end
 end
 
-map("n", ":", function()
-  float_cmdline(false)
-end, { desc = "Command Line" })
-map("x", ":", function()
-  float_cmdline(true)
-end, { desc = "Command Line" })
+local Keymaps = {}
+function Keymaps.register()
+  keymap({ "n", "x" }, "j", "v:count == 0 ? 'gj' : 'j'", { expr = true, silent = true, desc = "Down" })
+  keymap({ "n", "x" }, "<Down>", "v:count == 0 ? 'gj' : 'j'", { expr = true, silent = true, desc = "Down" })
+  keymap({ "n", "x" }, "k", "v:count == 0 ? 'gk' : 'k'", { expr = true, silent = true, desc = "Up" })
+  keymap({ "n", "x" }, "<Up>", "v:count == 0 ? 'gk' : 'k'", { expr = true, silent = true, desc = "Up" })
+  keymap("n", "<C-h>", "<C-w>h", { silent = true, desc = "Go to Left Window" })
+  keymap("n", "<C-j>", "<C-w>j", { silent = true, desc = "Go to Lower Window" })
+  keymap("n", "<C-k>", "<C-w>k", { silent = true, desc = "Go to Upper Window" })
+  keymap("n", "<C-l>", "<C-w>l", { silent = true, desc = "Go to Right Window" })
+  keymap("n", "<C-Up>", "<cmd>resize +2<cr>", { desc = "Increase Window Height" })
+  keymap("n", "<C-Down>", "<cmd>resize -2<cr>", { desc = "Decrease Window Height" })
+  keymap("n", "<C-Left>", "<cmd>vertical resize -2<cr>", { desc = "Decrease Window Width" })
+  keymap("n", "<C-Right>", "<cmd>vertical resize +2<cr>", { desc = "Increase Window Width" })
+  keymap("n", "<A-j>", "<cmd>execute 'move .+' . v:count1<cr>==", { desc = "Move Down" })
+  keymap("n", "<A-k>", "<cmd>execute 'move .-' . (v:count1 + 1)<cr>==", { desc = "Move Up" })
+  keymap("i", "<A-j>", "<esc><cmd>m .+1<cr>==gi", { desc = "Move Down" })
+  keymap("i", "<A-k>", "<esc><cmd>m .-2<cr>==gi", { desc = "Move Up" })
+  keymap("v", "<A-j>", ":<C-u>execute \"'<,'>move '>+\" . v:count1<cr>gv=gv", { desc = "Move Down" })
+  keymap("v", "<A-k>", ":<C-u>execute \"'<,'>move '<-\" . (v:count1 + 1)<cr>gv=gv", { desc = "Move Up" })
+  keymap("n", "<leader>bb", "<cmd>e #<cr>", { desc = "Switch to Other Buffer" })
+  keymap("n", "<leader>`", "<cmd>e #<cr>", { desc = "Switch to Other Buffer" })
+  keymap("n", "<leader>bd", function()
+    local buf = api.nvim_get_current_buf()
+    vim.cmd("bprevious")
+    if api.nvim_get_current_buf() == buf then
+      vim.cmd("enew")
+    end
+    pcall(api.nvim_buf_delete, buf, {})
+  end, { desc = "Delete Buffer" })
+  keymap("n", "<leader>bo", function()
+    local current = api.nvim_get_current_buf()
+    for _, buf in ipairs(api.nvim_list_bufs()) do
+      if buf ~= current and vim.bo[buf].buflisted then
+        pcall(api.nvim_buf_delete, buf, {})
+      end
+    end
+  end, { desc = "Delete Other Buffers" })
+  keymap("n", "<leader>bi", function()
+    local visible = {}
+    for _, tab in ipairs(api.nvim_list_tabpages()) do
+      for _, window in ipairs(api.nvim_tabpage_list_wins(tab)) do
+        visible[api.nvim_win_get_buf(window)] = true
+      end
+    end
+    for _, buf in ipairs(api.nvim_list_bufs()) do
+      if not visible[buf] and vim.bo[buf].buflisted then
+        pcall(api.nvim_buf_delete, buf, {})
+      end
+    end
+  end, { desc = "Delete Invisible Buffers" })
+  keymap("n", "<leader>bD", "<cmd>bd<cr>", { desc = "Delete Buffer and Window" })
+  keymap("n", "<S-h>", function()
+    Buffers.cycle(-1)
+  end, { desc = "Prev Buffer" })
+  keymap("n", "<S-l>", function()
+    Buffers.cycle(1)
+  end, { desc = "Next Buffer" })
+  keymap("n", "[b", function()
+    Buffers.cycle(-1)
+  end, { desc = "Prev Buffer" })
+  keymap("n", "]b", function()
+    Buffers.cycle(1)
+  end, { desc = "Next Buffer" })
+  keymap("n", "[B", function()
+    Buffers.move(-1)
+  end, { desc = "Move buffer prev" })
+  keymap("n", "]B", function()
+    Buffers.move(1)
+  end, { desc = "Move buffer next" })
+  keymap("n", "<leader>bp", function()
+    local buf = api.nvim_get_current_buf()
+    Buffers.pinned[buf] = not Buffers.pinned[buf] or nil
+    vim.cmd("redrawtabline")
+    notify(Buffers.pinned[buf] and "Buffer pinned" or "Buffer unpinned")
+  end, { desc = "Toggle Pin" })
+  keymap("n", "<leader>bP", function()
+    Buffers.delete(Buffers.ordered())
+  end, { desc = "Delete Non-Pinned Buffers" })
+  keymap("n", "<leader>bl", function()
+    Buffers.delete_side("left")
+  end, { desc = "Delete Buffers to the Left" })
+  keymap("n", "<leader>br", function()
+    Buffers.delete_side("right")
+  end, { desc = "Delete Buffers to the Right" })
+  keymap("n", "<leader>bj", function()
+    local buffers = Buffers.ordered()
+    local letters = "abcdefghijklmnopqrstuvwxyz"
+    local lines = {}
+    for index, buf in ipairs(buffers) do
+      local name = api.nvim_buf_get_name(buf)
+      name = name == "" and "[No Name]" or fn.fnamemodify(name, ":t")
+      lines[#lines + 1] = letters:sub(index, index) .. "  " .. name
+    end
+    notify(table.concat(lines, "\n"))
+    vim.ui.input({ prompt = "Pick Buffer: " }, function(value)
+      local index = value and letters:find(value:sub(1, 1), 1, true)
+      if index and buffers[index] then
+        api.nvim_set_current_buf(buffers[index])
+      end
+    end)
+  end, { desc = "Pick Buffer" })
+  keymap({ "i", "n", "s" }, "<esc>", function()
+    vim.cmd("nohlsearch")
+    if vim.snippet and vim.snippet.active() then
+      vim.snippet.stop()
+    end
+    return "<esc>"
+  end, { expr = true, desc = "Escape and Clear hlsearch" })
+  keymap("n", "<leader>ur", "<cmd>nohlsearch<bar>diffupdate<bar>normal! <C-L><cr>", { desc = "Redraw / Clear hlsearch / Diff Update" })
+  keymap("n", "n", "'Nn'[v:searchforward].'zv'", { expr = true, desc = "Next Search Result" })
+  keymap("x", "n", "'Nn'[v:searchforward]", { expr = true, desc = "Next Search Result" })
+  keymap("o", "n", "'Nn'[v:searchforward]", { expr = true, desc = "Next Search Result" })
+  keymap("n", "N", "'nN'[v:searchforward].'zv'", { expr = true, desc = "Prev Search Result" })
+  keymap("x", "N", "'nN'[v:searchforward]", { expr = true, desc = "Prev Search Result" })
+  keymap("o", "N", "'nN'[v:searchforward]", { expr = true, desc = "Prev Search Result" })
+  keymap("i", ",", ",<c-g>u")
+  keymap("i", ".", ".<c-g>u")
+  keymap("i", ";", ";<c-g>u")
+  keymap({ "i", "x", "n", "s" }, "<C-s>", "<cmd>w<cr><esc>", { desc = "Save File" })
+  keymap("n", "<leader>K", "<cmd>norm! K<cr>", { desc = "Keywordprg" })
+  keymap("x", "<", "<gv")
+  keymap("x", ">", ">gv")
+  keymap("n", "gco", "o<esc>Vcx<esc><cmd>normal gcc<cr>fxa<bs>", { desc = "Add Comment Below" })
+  keymap("n", "gcO", "O<esc>Vcx<esc><cmd>normal gcc<cr>fxa<bs>", { desc = "Add Comment Above" })
+  keymap("n", "<leader>fn", "<cmd>enew<cr>", { desc = "New File" })
+  keymap("n", "<leader>xl", function()
+    local ok, err = pcall(fn.getloclist(0, { winid = 0 }).winid ~= 0 and vim.cmd.lclose or vim.cmd.lopen)
+    if not ok then
+      notify(err)
+    end
+  end, { desc = "Location List" })
+  keymap("n", "<leader>xq", function()
+    local ok, err = pcall(fn.getqflist({ winid = 0 }).winid ~= 0 and vim.cmd.cclose or vim.cmd.copen)
+    if not ok then
+      notify(err)
+    end
+  end, { desc = "Quickfix List" })
+  keymap("n", "[q", vim.cmd.cprevious, { desc = "Previous Quickfix" })
+  keymap("n", "]q", vim.cmd.cnext, { desc = "Next Quickfix" })
+  keymap("n", "<leader>ui", vim.show_pos, { desc = "Inspect Pos" })
+  keymap("n", "<leader>uI", function()
+    vim.treesitter.inspect_tree()
+    api.nvim_input("I")
+  end, { desc = "Inspect Tree" })
+  for _, item in ipairs({
+    { "<leader>qq", "<cmd>qa<cr>", "Quit All" },
+    { "<leader>-", "<C-W>s", "Split Window Below" },
+    { "<leader>|", "<C-W>v", "Split Window Right" },
+    { "<leader>wd", "<C-W>c", "Delete Window" },
+    { "<leader><tab>l", "<cmd>tablast<cr>", "Last Tab" },
+    { "<leader><tab>o", "<cmd>tabonly<cr>", "Close Other Tabs" },
+    { "<leader><tab>f", "<cmd>tabfirst<cr>", "First Tab" },
+    { "<leader><tab><tab>", "<cmd>tabnew<cr>", "New Tab" },
+    { "<leader><tab>]", "<cmd>tabnext<cr>", "Next Tab" },
+    { "<leader><tab>d", "<cmd>tabclose<cr>", "Close Tab" },
+    { "<leader><tab>[", "<cmd>tabprevious<cr>", "Previous Tab" },
+  }) do
+    keymap("n", item[1], item[2], { desc = item[3] })
+  end
+  for _, item in ipairs({
+    { "<leader>uw", "wrap", nil, nil, "Toggle Wrap" },
+    { "<leader>uL", "relativenumber", nil, nil, "Toggle Relative Number" },
+    { "<leader>uc", "conceallevel", 2, 0, "Toggle Conceal Level" },
+    { "<leader>uA", "showtabline", 2, 0, "Toggle Tabline" },
+    { "<leader>ub", "background", "dark", "light", "Toggle Dark Background" },
+  }) do
+    keymap("n", item[1], function()
+      toggle_option(item[2], item[3], item[4])
+    end, { desc = item[5] })
+  end
+  keymap("n", "<leader>ul", function()
+    vim.o.number = not vim.o.number
+    vim.o.relativenumber = vim.o.number
+    notify("line number: " .. tostring(vim.o.number))
+  end, { desc = "Toggle Line Number" })
+  keymap("n", "<leader>ud", function()
+    local enabled = not vim.diagnostic.is_enabled()
+    vim.diagnostic.enable(enabled)
+    notify("diagnostics: " .. tostring(enabled))
+  end, { desc = "Toggle Diagnostics" })
+  keymap("n", "<leader>uh", function()
+    local enabled = not vim.lsp.inlay_hint.is_enabled({ bufnr = 0 })
+    vim.lsp.inlay_hint.enable(enabled, { bufnr = 0 })
+    notify("inlay hints: " .. tostring(enabled))
+  end, { desc = "Toggle Inlay Hints" })
+  keymap("n", "<leader>uT", function()
+    if vim.b.nzp_treesitter then
+      vim.treesitter.stop(0)
+      vim.b.nzp_treesitter = false
+    else
+      vim.b.nzp_treesitter = pcall(vim.treesitter.start, 0)
+    end
+    notify("treesitter: " .. tostring(vim.b.nzp_treesitter))
+  end, { desc = "Toggle Treesitter Highlight" })
+  keymap("n", "<leader>e", function()
+    Tree.toggle(workspace_root(), "root")
+  end, { desc = "Explorer (Root Dir)" })
+  keymap("n", "<leader>fe", function()
+    Tree.toggle(workspace_root(), "root")
+  end, { desc = "Explorer (Root Dir)" })
+  keymap("n", "<leader>E", function()
+    Tree.toggle(Tree.current_file_directory(), "file")
+  end, { desc = "Explorer (Current File Dir)" })
+  keymap("n", "<leader>fE", function()
+    Tree.toggle(Tree.current_file_directory(), "file")
+  end, { desc = "Explorer (Current File Dir)" })
+  keymap("n", "<leader>gg", function()
+    Tools.lazygit(workspace_root())
+  end, { desc = "Lazygit (Root Dir)" })
+  keymap("n", "<leader>gG", function()
+    Tools.lazygit(fn.getcwd())
+  end, { desc = "Lazygit (cwd)" })
+  keymap("n", "<leader>gf", function()
+    Tools.lazygit(workspace_root(), api.nvim_buf_get_name(0))
+  end, { desc = "Git Current File History" })
+  keymap("n", "<leader>fy", function()
+    local file = api.nvim_buf_get_name(0)
+    Tools.yazi(file == "" and fn.getcwd() or file)
+  end, { desc = "Open Yazi at the current file" })
+  keymap("n", "<leader>fY", function()
+    Tools.yazi(fn.getcwd())
+  end, { desc = "Open Yazi in the current working directory" })
+  keymap("n", "<leader>ft", function()
+    Tools.toggle_terminal(workspace_root())
+  end, { desc = "Terminal (Root Dir)" })
+  keymap("n", "<leader>fT", function()
+    Tools.toggle_terminal(fn.getcwd())
+  end, { desc = "Terminal (cwd)" })
+  keymap({ "n", "t" }, "<C-/>", function()
+    Tools.toggle_terminal(workspace_root())
+  end, { desc = "Terminal (Root Dir)" })
+  keymap({ "n", "t" }, "<C-_>", function()
+    Tools.toggle_terminal(workspace_root())
+  end, { desc = "Terminal (Root Dir)" })
+  keymap("n", "<leader>qs", function()
+    if fn.filereadable(Session.file()) == 1 then
+      session_recording = true
+      vim.cmd("source " .. fn.fnameescape(Session.file()))
+    else
+      notify("No saved session for this directory")
+    end
+  end, { desc = "Restore Session" })
+  keymap("n", "<leader>ql", function()
+    local last = session_dir .. "/last.vim"
+    if fn.filereadable(last) == 1 then
+      session_recording = true
+      vim.cmd("source " .. fn.fnameescape(last))
+    else
+      notify("No last session")
+    end
+  end, { desc = "Restore Last Session" })
+  keymap("n", "<leader>qd", function()
+    session_recording = false
+    notify("Session recording stopped")
+  end, { desc = "Don't Save Current Session" })
+  keymap({ "n", "x" }, "<leader>cf", function()
+    Format.buffer(0, false)
+  end, { desc = "Format" })
+  keymap("n", "<leader>uf", function()
+    Format.toggle(false)
+  end, { desc = "Toggle Auto Format (Global)" })
+  keymap("n", "<leader>uF", function()
+    Format.toggle(true)
+  end, { desc = "Toggle Auto Format (Buffer)" })
+  keymap("n", "<leader>tf", function()
+    Format.toggle(false)
+  end, { desc = "Toggle Auto Format (Global)" })
+  keymap("n", "<leader>cl", function()
+    local clients = vim.lsp.get_clients({ bufnr = 0 })
+    if #clients == 0 then
+      notify("No language server attached to this file")
+      return
+    end
+    local names = {}
+    for _, client in ipairs(clients) do
+      names[#names + 1] = client.name .. " (" .. (client.workspace_root or "no root") .. ")"
+    end
+    notify(table.concat(names, "\n"))
+  end, { desc = "Lsp Info" })
+  keymap("n", "<leader>ss", vim.lsp.buf.document_symbol, { desc = "LSP Symbols" })
+  keymap("n", "<leader>sS", function()
+    vim.ui.input({ prompt = "Workspace Symbol: " }, function(value)
+      if value and value ~= "" then
+        vim.lsp.buf.workspace_symbol(value)
+      end
+    end)
+  end, { desc = "LSP Workspace Symbols" })
+  keymap("i", "<Tab>", function()
+    if fn.pumvisible() == 1 then
+      return "<C-n>"
+    end
+    if vim.snippet and vim.snippet.active({ direction = 1 }) then
+      return "<cmd>lua vim.snippet.jump(1)<cr>"
+    end
+    return "<Tab>"
+  end, { expr = true, desc = "Next Completion Item" })
+  keymap("i", "<S-Tab>", function()
+    if fn.pumvisible() == 1 then
+      return "<C-p>"
+    end
+    if vim.snippet and vim.snippet.active({ direction = -1 }) then
+      return "<cmd>lua vim.snippet.jump(-1)<cr>"
+    end
+    return "<S-Tab>"
+  end, { expr = true, desc = "Previous Completion Item" })
+  keymap("i", "<CR>", function()
+    if fn.pumvisible() == 1 and fn.complete_info({ "selected" }).selected ~= -1 then
+      return "<C-y>"
+    end
+    return "<CR>"
+  end, { expr = true, desc = "Confirm Completion Item" })
+  keymap("i", "<C-Space>", function()
+    vim.lsp.completion.get()
+  end, { desc = "Trigger Completion" })
+  keymap("i", "<C-e>", function()
+    return fn.pumvisible() == 1 and "<C-e>" or "<C-e>"
+  end, { expr = true, desc = "Hide Completion" })
+  for _, item in ipairs({
+    { "]d", true, nil, "Next Diagnostic" }, { "[d", false, nil, "Prev Diagnostic" },
+    { "]e", true, vim.diagnostic.severity.ERROR, "Next Error" },
+    { "[e", false, vim.diagnostic.severity.ERROR, "Prev Error" },
+    { "]w", true, vim.diagnostic.severity.WARN, "Next Warning" },
+    { "[w", false, vim.diagnostic.severity.WARN, "Prev Warning" },
+  }) do
+    keymap("n", item[1], function()
+      Diagnostics.jump(item[2], item[3])
+    end, { desc = item[4] })
+  end
+  keymap("n", "<leader>cd", vim.diagnostic.open_float, { desc = "Line Diagnostics" })
+  keymap("n", "<leader>dd", vim.diagnostic.open_float, { desc = "Line Diagnostics" })
+  keymap("n", "<leader>xx", function()
+    vim.diagnostic.setqflist()
+    vim.cmd("copen")
+  end, { desc = "Diagnostics" })
+  keymap("n", "<leader>xX", function()
+    vim.diagnostic.setloclist()
+    vim.cmd("lopen")
+  end, { desc = "Buffer Diagnostics" })
+  keymap("n", "<leader>dq", function()
+    vim.diagnostic.setqflist()
+    vim.cmd("copen")
+  end, { desc = "Diagnostics to Quickfix" })
+  keymap("n", "<leader>ff", function()
+    Search.find_files(workspace_root())
+  end, { desc = "Find Files (Root Dir)" })
+  keymap("n", "<leader><space>", function()
+    Search.find_files(workspace_root())
+  end, { desc = "Find Files (Root Dir)" })
+  keymap("n", "<leader>sf", function()
+    Search.find_files(workspace_root())
+  end, { desc = "Find Files (Root Dir)" })
+  keymap("n", "<leader>fF", function()
+    Search.find_files(fn.getcwd())
+  end, { desc = "Find Files (cwd)" })
+  keymap("n", "<leader>fb", function()
+    local buffers = Buffers.ordered()
+    Float.picker({
+      title = "Buffers",
+      items = function(query)
+        local items = {}
+        for _, buf in ipairs(buffers) do
+          local name = api.nvim_buf_get_name(buf)
+          name = name == "" and "[No Name]" or fn.fnamemodify(name, ":~:.")
+          local label = name .. (vim.bo[buf].modified and " [+]" or "")
+          if query == "" or label:lower():find(query:lower(), 1, true) then
+            items[#items + 1] = { label = label, buf = buf }
+          end
+        end
+        return items
+      end,
+      on_select = function(item)
+        api.nvim_set_current_buf(item.buf)
+      end,
+    })
+  end, { desc = "Buffers" })
+  keymap("n", "<leader>fr", function()
+    Search.recent_files(false)
+  end, { desc = "Recent" })
+  keymap("n", "<leader>fR", function()
+    Search.recent_files(true)
+  end, { desc = "Recent (cwd)" })
+  keymap("n", "<leader>/", function()
+    Search.grep(workspace_root())
+  end, { desc = "Grep (Root Dir)" })
+  keymap("n", "<leader>sg", function()
+    Search.grep(workspace_root())
+  end, { desc = "Grep (Root Dir)" })
+  keymap("n", "<leader>sG", function()
+    Search.grep(fn.getcwd())
+  end, { desc = "Grep (cwd)" })
+  keymap("n", "<leader>sw", function()
+    Search.grep(workspace_root(), fn.expand("<cword>"))
+  end, { desc = "Word (Root Dir)" })
+  keymap("x", "<leader>sw", function()
+    local start = fn.getpos("v")
+    local finish = fn.getpos(".")
+    local lines = fn.getregion(start, finish, { type = fn.mode() })
+    Search.grep(workspace_root(), table.concat(lines, "\n"))
+  end, { desc = "Selection (Root Dir)" })
+  keymap("n", "<leader>sr", function()
+    Search.replace("project")
+  end, { desc = "Replace in Project" })
+  keymap("n", "<leader>sF", function()
+    Search.replace("buffer")
+  end, { desc = "Replace in Buffer" })
+  keymap("n", "<Space>", function()
+    LeaderMenu.show("n")
+  end, { desc = "Leader Menu", nowait = true })
+  keymap("x", "<Space>", function()
+    LeaderMenu.show("x")
+  end, { desc = "Leader Menu", nowait = true })
+  keymap("n", ":", function()
+    Float.command_line(false)
+  end, { desc = "Command Line" })
+  keymap("x", ":", function()
+    Float.command_line(true)
+  end, { desc = "Command Line" })
+end
+Keymaps.register()
