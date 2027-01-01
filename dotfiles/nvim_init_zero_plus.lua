@@ -729,13 +729,68 @@ map("n", "<leader>uT", function()
   notify("treesitter: " .. tostring(vim.b.nzp_treesitter))
 end, { desc = "Toggle Treesitter Highlight" })
 
+
+local use_nerd_icons = (function()
+  local override = vim.env.NZP_ICONS
+  if override == "nerd" then
+    return true
+  end
+  if override == "text" then
+    return false
+  end
+  if fn.executable("fc-list") == 1 then
+    return fn.system("fc-list"):lower():find("nerd", 1, true) ~= nil
+  end
+  return false
+end)()
+
+local file_icons = {
+  lua = { "\u{e620}", "#89b4fa" }, py = { "\u{e606}", "#f9e2af" }, js = { "\u{e74e}", "#f9e2af" },
+  ts = { "\u{e628}", "#89b4fa" }, tsx = { "\u{e7ba}", "#89dceb" }, jsx = { "\u{e7ba}", "#89dceb" },
+  json = { "\u{e60b}", "#f9e2af" }, json5 = { "\u{e60b}", "#f9e2af" }, md = { "\u{e73e}", "#89b4fa" },
+  nix = { "\u{f313}", "#89b4fa" }, go = { "\u{e627}", "#89dceb" }, rs = { "\u{e7a8}", "#fab387" },
+  zig = { "\u{e6a9}", "#fab387" }, toml = { "\u{e6b2}", "#fab387" }, yaml = { "\u{e6a8}", "#f38ba8" },
+  yml = { "\u{e6a8}", "#f38ba8" }, html = { "\u{e736}", "#fab387" }, css = { "\u{e749}", "#89b4fa" },
+  sh = { "\u{e795}", "#a6e3a1" }, bash = { "\u{e795}", "#a6e3a1" }, fish = { "\u{e795}", "#a6e3a1" },
+  png = { "\u{f1c5}", "#cba6f7" }, jpg = { "\u{f1c5}", "#cba6f7" }, jpeg = { "\u{f1c5}", "#cba6f7" },
+  gif = { "\u{f1c5}", "#cba6f7" }, svg = { "\u{f1c5}", "#f9e2af" }, pdf = { "\u{f1c1}", "#f38ba8" },
+  zip = { "\u{f1c6}", "#f9e2af" }, gz = { "\u{f1c6}", "#f9e2af" }, tar = { "\u{f1c6}", "#f9e2af" },
+  txt = { "\u{f15c}", "#a6adc8" }, lock = { "\u{f023}", "#a6adc8" }, c = { "\u{e61e}", "#89b4fa" },
+  h = { "\u{e61e}", "#89b4fa" }, cpp = { "\u{e61d}", "#89b4fa" }, java = { "\u{e738}", "#f38ba8" },
+  vue = { "\u{e6a0}", "#a6e3a1" }, nim = { "\u{e677}", "#f9e2af" }, odin = { "\u{e6b7}", "#89b4fa" },
+  sql = { "\u{e706}", "#89dceb" }, db = { "\u{e706}", "#89dceb" }, mp3 = { "\u{f1c7}", "#cba6f7" },
+  mp4 = { "\u{f1c8}", "#cba6f7" }, exe = { "\u{f013}", "#a6adc8" }, dll = { "\u{f013}", "#a6adc8" },
+}
+local name_icons = {
+  [".gitignore"] = { "\u{f1d3}", "#fab387" }, [".git"] = { "\u{f1d3}", "#fab387" },
+  ["flake.lock"] = { "\u{f313}", "#89b4fa" }, ["Cargo.toml"] = { "\u{e7a8}", "#fab387" },
+  ["go.mod"] = { "\u{e627}", "#89dceb" }, ["package.json"] = { "\u{e60b}", "#a6e3a1" },
+  ["Dockerfile"] = { "\u{f308}", "#89b4fa" }, ["Makefile"] = { "\u{e795}", "#a6adc8" },
+  ["LICENSE"] = { "\u{f15c}", "#f9e2af" }, ["README.md"] = { "\u{e73e}", "#89b4fa" },
+}
+
+local function tree_icon(name, is_dir, open)
+  if is_dir then
+    if use_nerd_icons then
+      return open and "\u{f07c}" or "\u{f07b}", "#89b4fa"
+    end
+    return "■", "#89b4fa"
+  end
+  local icon = name_icons[name] or file_icons[name:match("%.([^.]+)$") or ""]
+  if icon then
+    return use_nerd_icons and icon[1] or "●", icon[2]
+  end
+  return use_nerd_icons and "\u{f15b}" or "○", "#a6adc8"
+end
+
 local tree = { buf = nil, win = nil, root = nil, kind = nil, expanded = {}, entries = {} }
 
 local function tree_render()
   if not (tree.buf and api.nvim_buf_is_valid(tree.buf)) then
     return
   end
-  local lines = { " 📂 " .. fn.fnamemodify(tree.root, ":t") }
+  local root_icon = use_nerd_icons and "\u{f07c}" or "■"
+  local lines = { " " .. root_icon .. " " .. fn.fnamemodify(tree.root, ":t") }
   tree.entries = {}
   local function walk(dir, depth)
     local names = fn.readdir(dir)
@@ -750,16 +805,17 @@ local function tree_render()
     for _, name in ipairs(names) do
       local path = vim.fs.joinpath(dir, name)
       local is_dir = fn.isdirectory(path) == 1
-      tree.entries[#tree.entries + 1] = { path = path, name = name, is_dir = is_dir, depth = depth }
       local indent = string.rep("  ", depth)
-      if is_dir then
-        local open = tree.expanded[path]
-        lines[#lines + 1] = indent .. (open and " ▾ 📂 " or " ▸ 📁 ") .. name
-        if open then
-          walk(path, depth + 1)
-        end
-      else
-        lines[#lines + 1] = indent .. "     📄 " .. name
+      local open = is_dir and tree.expanded[path]
+      local icon, color = tree_icon(name, is_dir, open)
+      local prefix = indent .. (is_dir and (open and " ▾ " or " ▸ ") or "   ")
+      tree.entries[#tree.entries + 1] = {
+        path = path, name = name, is_dir = is_dir, depth = depth,
+        icon_color = color, icon_start = #prefix, icon_end = #prefix + #icon,
+      }
+      lines[#lines + 1] = prefix .. icon .. " " .. name
+      if open then
+        walk(path, depth + 1)
       end
     end
   end
@@ -771,7 +827,10 @@ local function tree_render()
   api.nvim_buf_clear_namespace(tree.buf, namespace, 0, -1)
   api.nvim_buf_add_highlight(tree.buf, namespace, "NzpTreeRoot", 0, 0, -1)
   for index, entry in ipairs(tree.entries) do
-    api.nvim_buf_add_highlight(tree.buf, namespace, entry.is_dir and "NzpTreeDir" or "NzpTreeFile", index, 0, -1)
+    api.nvim_buf_add_highlight(tree.buf, namespace, entry.is_dir and "NzpTreeDir" or "NzpTreeFile", index, entry.icon_end, -1)
+    local group = "NzpIcon" .. entry.icon_color:sub(2)
+    api.nvim_set_hl(0, group, { fg = entry.icon_color })
+    api.nvim_buf_add_highlight(tree.buf, namespace, group, index, entry.icon_start, entry.icon_end)
   end
 end
 
