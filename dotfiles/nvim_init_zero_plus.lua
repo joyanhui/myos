@@ -1521,8 +1521,8 @@ function LeaderMenu.show(mode)
       end
       if entry.callback then
         entry.callback()
-      elseif entry.action and entry.action ~= "" then
-        api.nvim_feedkeys(api.nvim_replace_termcodes(entry.action, true, false, true), entry.noremap == 1 and "nt" or "mt", false)
+      elseif entry.rhs and entry.rhs ~= "" then
+        api.nvim_feedkeys(api.nvim_replace_termcodes(entry.rhs, true, false, true), entry.noremap == 1 and "nt" or "mt", false)
       end
     end)
   end
