@@ -1715,17 +1715,23 @@ function Welcome.show()
         marks[#marks + 1] = { #lines - 1, padding, highlight }
       end
     end
-    for _ = 1, math.max(1, math.floor((height - #art - #hints - 4) / 2)) do
+    local shown_art = art
+    if width < 58 then
+      shown_art = { "LYN-NVIM" }
+    elseif width < 112 then
+      shown_art = {}
+      for _, line in ipairs(art) do
+        shown_art[#shown_art + 1] = line:gsub("██", "█"):gsub("  ", " ")
+      end
+    end
+    for _ = 1, math.max(1, math.floor((height - #shown_art - #hints - 2) / 2)) do
       lines[#lines + 1] = ""
     end
     local colors = { Theme.palette.blue, Theme.palette.blue, Theme.palette.blue, Theme.palette.blue, Theme.palette.blue }
-    for index, line in ipairs(art) do
-      api.nvim_set_hl(0, "LynWelcome" .. index, { fg = colors[index], bold = true })
+    for index, line in ipairs(shown_art) do
+      api.nvim_set_hl(0, "LynWelcome" .. index, { fg = colors[index] or Theme.palette.blue, bold = true })
       centered(line, "LynWelcome" .. index)
     end
-    lines[#lines + 1] = ""
-    centered("LYN-nvim", "LynWelcomeTitle")
-    api.nvim_set_hl(0, "LynWelcomeTitle", { fg = Theme.palette.blue, bold = true })
     lines[#lines + 1] = ""
     for _, hint in ipairs(hints) do
       centered(hint, "Comment")
