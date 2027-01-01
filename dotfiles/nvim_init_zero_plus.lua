@@ -1828,6 +1828,64 @@ api.nvim_create_autocmd("VimEnter", { group = autocmd_group, callback = Welcome.
 local Preview = {}
 Preview.image_patterns = { "*.png", "*.jpg", "*.jpeg", "*.jfif", "*.gif", "*.bmp", "*.webp", "*.tiff", "*.tif", "*.heic", "*.heif", "*.avif", "*.ico", "*.cur", "*.svg", "*.jxl", "*.jp2", "*.psd", "*.tga" }
 Preview.video_patterns = { "*.mp4", "*.mkv", "*.webm", "*.mov", "*.avi", "*.m4v", "*.flv", "*.wmv" }
+function Preview.supports_kitty_graphics()
+  local term = (vim.env.TERM or "") .. " " .. (vim.env.TERM_PROGRAM or "")
+  return vim.env.KITTY_WINDOW_ID ~= nil or term:match("kitty") ~= nil or term:match("ghostty") ~= nil
+end
+function Preview.clear_kitty(buffer)
+  local image_id = vim.b[buffer].preview_image_id
+  if image_id then
+    io.stdout:write("\27_Ga=d,d=I,i=" .. image_id .. "\27\\")
+    io.stdout:flush()
+  end
+end
+function Preview.render_kitty(buffer, path, kind, source, title)
+  local tool = fn.executable("magick") == 1 and "magick" or "convert"
+  local png_file = fn.tempname() .. ".png"
+  local result = vim.system({ tool, source, "-resize", "1920x1920>", "png:" .. png_file }):wait()
+  if result.code ~= 0 then
+    notify("Preview failed: " .. fn.fnamemodify(path, ":t"))
+    return false
+  end
+  local handle = io.open(png_file, "rb")
+  if not handle then return false end
+  local data = handle:read("*a")
+  handle:close()
+  fn.delete(png_file)
+  local lines = { " " .. title }
+  for _ = 1, api.nvim_win_get_height(0) - 2 do lines[#lines + 1] = "" end
+  vim.bo[buffer].modifiable = true
+  api.nvim_buf_set_lines(buffer, 0, -1, false, lines)
+  vim.bo[buffer].modifiable = false
+  local namespace = api.nvim_create_namespace("nzp-preview")
+  api.nvim_buf_clear_namespace(buffer, namespace, 0, -1)
+  api.nvim_buf_add_highlight(buffer, namespace, "NzpFloatTitle", 0, 0, -1)
+  local image_id = vim.b[buffer].preview_image_id or (1000 + buffer)
+  vim.b[buffer].preview_image_id = image_id
+  local encoded = vim.base64.encode(data)
+  local columns = math.max(10, api.nvim_win_get_width(0) - 2)
+  local rows = math.max(5, api.nvim_win_get_height(0) - 3)
+  vim.defer_fn(function()
+    if not api.nvim_buf_is_valid(buffer) or api.nvim_get_current_buf() ~= buffer then return end
+    local position = api.nvim_win_get_position(0)
+    local output = { "\27_Ga=d,d=I,i=" .. image_id .. "\27\\", "\27[s", "\27[" .. (position[1] + 3) .. ";" .. (position[2] + 2) .. "H" }
+    local offset = 1
+    while offset <= #encoded do
+      local chunk = encoded:sub(offset, offset + 4095)
+      local more = offset + 4096 <= #encoded and 1 or 0
+      if offset == 1 then
+        output[#output + 1] = "\27_Ga=T,f=100,i=" .. image_id .. ",c=" .. columns .. ",r=" .. rows .. ",C=1,q=2,m=" .. more .. ";" .. chunk .. "\27\\"
+      else
+        output[#output + 1] = "\27_Gm=" .. more .. ";" .. chunk .. "\27\\"
+      end
+      offset = offset + 4096
+    end
+    output[#output + 1] = "\27[u"
+    io.stdout:write(table.concat(output))
+    io.stdout:flush()
+  end, 60)
+  return true
+end
 function Preview.render(buffer, path, kind)
   if not api.nvim_buf_is_valid(buffer) then return end
   local page = vim.b[buffer].preview_page or 0
@@ -1842,6 +1900,12 @@ function Preview.render(buffer, path, kind)
   end
   if fn.executable("magick") == 0 and fn.executable("convert") == 0 then
     notify_missing_tool("ImageMagick", "Image/PDF preview")
+    return
+  end
+  local title = fn.fnamemodify(path, ":t")
+  if kind == "pdf" then title = title .. "  page " .. (page + 1) .. "  (n/p page)" end
+  if kind == "video" then title = title .. "  (Enter play, q close)" end
+  if Preview.supports_kitty_graphics() and Preview.render_kitty(buffer, path, kind, source, title) then
     return
   end
   local tool = fn.executable("magick") == 1 and "magick" or "convert"
@@ -1864,9 +1928,6 @@ function Preview.render(buffer, path, kind)
     local offset = (y * image_width + x) * 3
     return pixels:byte(offset + 1) or 0, pixels:byte(offset + 2) or 0, pixels:byte(offset + 3) or 0
   end
-  local title = fn.fnamemodify(path, ":t")
-  if kind == "pdf" then title = title .. "  page " .. (page + 1) .. "  (n/p page)" end
-  if kind == "video" then title = title .. "  (Enter play, q close)" end
   local lines = { " " .. title }
   local highlights = {}
   local color_cache = {}
@@ -1922,7 +1983,8 @@ function Preview.open(path, kind)
       Float.terminal({ "mpv", "--vo=tct", "--really-quiet", path }, { title = fn.fnamemodify(path, ":t") })
     end, "Play Video")
   end
-  api.nvim_create_autocmd("VimResized", { group = autocmd_group, buffer = buffer, callback = function() Preview.render(buffer, path, kind) end })
+  api.nvim_create_autocmd({ "VimResized", "BufEnter", "WinEnter" }, { group = autocmd_group, buffer = buffer, callback = function() Preview.render(buffer, path, kind) end })
+  api.nvim_create_autocmd({ "BufLeave", "WinLeave", "BufWipeout" }, { group = autocmd_group, buffer = buffer, callback = function() Preview.clear_kitty(buffer) end })
   Preview.render(buffer, path, kind)
 end
 api.nvim_create_autocmd("BufReadCmd", {
