@@ -1409,6 +1409,26 @@ function Float.picker(options)
   end
 end
 
+
+function Search.simple_picker(title, entries, on_select)
+  Float.picker({
+    title = title,
+    items = function(query)
+      local result = {}
+      for _, entry in ipairs(entries) do
+        if query == "" or entry.label:lower():find(query:lower(), 1, true) then
+          result[#result + 1] = entry
+          if #result >= 200 then
+            break
+          end
+        end
+      end
+      return result
+    end,
+    on_select = on_select,
+  })
+end
+
 function Search.list_files(cwd)
   local result = vim.system({ "rg", "--files", "--hidden", "--glob", "!.git" }, { cwd = cwd, text = true, timeout = 15000 }):wait()
   return vim.split((result and result.stdout) or "", "\n", { trimempty = true })
@@ -1651,12 +1671,22 @@ function LeaderMenu.maps(mode, prefix)
   end
 
   local builtin_keys = {
-    gg = "Go to First Line", ge = "Go to End of Previous Word", gE = "Go to End of Previous WORD",
+    gg = "Go to First Line", g0 = "Screen Line Start", ["g$"] = "Screen Line End", ge = "Go to End of Previous Word", gE = "Go to End of Previous WORD",
     gf = "Open File Under Cursor", gx = "Open URL Under Cursor", gv = "Reselect Visual Selection",
+    gj = "Screen Line Down", gk = "Screen Line Up", gJ = "Join Lines No Space",
+    ["g*"] = "Search Word Forward", ["g#"] = "Search Word Backward", ["g&"] = "Repeat Substitute Global",
+    ["g~"] = "Toggle Case Operator", gu = "Lowercase Operator", gU = "Uppercase Operator", gq = "Format Operator",
+    ["g'"] = "Go to Mark Line", ["g`"] = "Go to Mark Position", ["g<"] = "Show Previous Output",
     gi = "Go to Last Insert Position", ["g;"] = "Go to Older Change", ["g,"] = "Go to Newer Change",
     za = "Toggle Fold", zc = "Close Fold", zo = "Open Fold", zM = "Close All Folds", zR = "Open All Folds",
     zz = "Center Line", zt = "Line to Top", zb = "Line to Bottom",
+    zA = "Toggle Fold Recursive", zC = "Close Fold Recursive", zO = "Open Fold Recursive",
+    zm = "Fold More", zr = "Fold Less", zn = "No Folding", zN = "Normal Folding", zi = "Invert Folding",
+    ["z="] = "Spelling Suggestions", ["zH"] = "Scroll Left Half Screen", ["zL"] = "Scroll Right Half Screen",
+    zh = "Scroll Left", zl = "Scroll Right", ["z<CR>"] = "Line to Top First Non Blank",
     ["[d"] = "Previous Diagnostic", ["]d"] = "Next Diagnostic", ["[b"] = "Previous Buffer", ["]b"] = "Next Buffer",
+    ["[["] = "Previous Section", ["]]" ] = "Next Section", ["[m"] = "Previous Method", ["]m"] = "Next Method",
+    ["[c"] = "Previous Change", ["]c"] = "Next Change", ["[s"] = "Previous Spelling Error", ["]s"] = "Next Spelling Error",
     ["[q"] = "Previous Quickfix", ["]q"] = "Next Quickfix", ["[t"] = "Previous Tab", ["]t"] = "Next Tab",
     ["<C-W>h"] = "Window Left", ["<C-W>j"] = "Window Down", ["<C-W>k"] = "Window Up", ["<C-W>l"] = "Window Right",
     ["<C-W>s"] = "Split Horizontal", ["<C-W>v"] = "Split Vertical", ["<C-W>q"] = "Close Window",
@@ -1664,7 +1694,7 @@ function LeaderMenu.maps(mode, prefix)
   }
   for keys, desc in pairs(builtin_keys) do
     if keys:sub(1, #prefix) == prefix and not maps[keys] then
-      maps[keys] = { lhs = keys, desc = desc, rhs = keys, noremap = 0 }
+      maps[keys] = { lhs = keys, desc = desc, rhs = keys, noremap = 1 }
     end
   end
   for keys, entry in pairs(menu_registry[mode] or {}) do
@@ -2976,6 +3006,170 @@ function Keymaps.register()
   end
   keymap("n", "<leader>cd", vim.diagnostic.open_float, { desc = "Line Diagnostics" })
   keymap("n", "<leader>dd", vim.diagnostic.open_float, { desc = "Line Diagnostics" })
+
+  keymap("n", "<leader>st", function()
+    Search.grep(vim.fn.getcwd(), "TODO|FIXME|HACK|NOTE")
+  end, { desc = "Todo" })
+  keymap("n", "<leader>sb", function()
+    local entries = {}
+    for index, line in ipairs(api.nvim_buf_get_lines(0, 0, -1, false)) do
+      entries[#entries + 1] = { label = index .. ": " .. line, line = index }
+    end
+    Search.simple_picker("Buffer Lines", entries, function(entry)
+      api.nvim_win_set_cursor(0, { entry.line, 0 })
+    end)
+  end, { desc = "Buffer Lines" })
+  keymap("n", "<leader>sk", function()
+    local entries = {}
+    for mode, registry in pairs(menu_registry) do
+      for keys, entry in pairs(registry) do
+        entries[#entries + 1] = { label = mode .. " " .. keys:gsub("^ ", "<leader>") .. "  " .. (entry.desc or "") }
+      end
+    end
+    table.sort(entries, function(a, b) return a.label < b.label end)
+    Search.simple_picker("Keymaps", entries, function() end)
+  end, { desc = "Keymaps" })
+  keymap("n", "<leader>sm", function()
+    local entries = {}
+    for _, mark in ipairs(fn.getmarklist()) do
+      entries[#entries + 1] = { label = mark.mark .. "  " .. (mark.file or ""), mark = mark.mark:sub(2) }
+    end
+    Search.simple_picker("Marks", entries, function(entry)
+      vim.cmd("normal! '" .. entry.mark)
+    end)
+  end, { desc = "Marks" })
+  keymap("n", '<leader>s"', function()
+    local entries = {}
+    for _, register in ipairs(vim.split("abcdefghijklmnopqrstuvwxyz0123456789", "")) do
+      local value = fn.getreg(register)
+      if value ~= "" then
+        entries[#entries + 1] = { label = register .. "  " .. value:gsub("\n", " "), register = register }
+      end
+    end
+    Search.simple_picker("Registers", entries, function(entry)
+      fn.setreg('"', fn.getreg(entry.register))
+    end)
+  end, { desc = "Registers" })
+  keymap("n", "<leader>sc", function()
+    local entries = {}
+    for index = fn.histnr("command"), 1, -1 do
+      entries[#entries + 1] = { label = fn.histget("command", index) }
+    end
+    Search.simple_picker("Command History", entries, function(entry)
+      vim.cmd(entry.label)
+    end)
+  end, { desc = "Command History" })
+  keymap("n", "<leader>sh", function()
+    local entries = {}
+    for _, tag in ipairs(fn.getcompletion("", "help")) do
+      entries[#entries + 1] = { label = tag }
+    end
+    Search.simple_picker("Help Pages", entries, function(entry)
+      vim.cmd("help " .. entry.label)
+    end)
+  end, { desc = "Help Pages" })
+  keymap("n", "<leader>gc", function()
+    local entries = {}
+    for _, line in ipairs(fn.systemlist("git log --oneline -100")) do
+      entries[#entries + 1] = { label = line, hash = line:match("^%S+") }
+    end
+    Search.simple_picker("Git Commits", entries, function(entry)
+      vim.cmd("terminal git show " .. entry.hash)
+    end)
+  end, { desc = "Git Commits" })
+  keymap("n", "<leader>gs", function()
+    local entries = {}
+    for _, line in ipairs(fn.systemlist("git status --porcelain")) do
+      entries[#entries + 1] = { label = line, file = line:sub(4) }
+    end
+    Search.simple_picker("Git Status", entries, function(entry)
+      open_in_main_window(vim.fn.getcwd() .. "/" .. entry.file)
+    end)
+  end, { desc = "Git Status" })
+  keymap("n", "<leader>gb", function()
+    local file = api.nvim_buf_get_name(0)
+    local entries = {}
+    for _, line in ipairs(fn.systemlist("git blame --date=short -- " .. fn.shellescape(file))) do
+      entries[#entries + 1] = { label = line }
+    end
+    Search.simple_picker("Git Blame", entries, function() end)
+  end, { desc = "Git Blame" })
+  keymap("n", "<leader>wm", "<cmd>only<cr>", { desc = "Maximize Window" })
+
+  keymap("n", "<leader>fp", function()
+    local seen = {}
+    local entries = {}
+    for _, file in ipairs(vim.v.oldfiles or {}) do
+      local directory = fn.fnamemodify(file, ":h")
+      if not seen[directory] and fn.isdirectory(directory) == 1 then
+        seen[directory] = true
+        entries[#entries + 1] = { label = directory }
+      end
+    end
+    Search.simple_picker("Projects", entries, function(entry)
+      vim.cmd("cd " .. fn.fnameescape(entry.label))
+      Tree.toggle(entry.label)
+    end)
+  end, { desc = "Projects" })
+  keymap("n", "<leader>sn", function()
+    local entries = {}
+    for _, line in ipairs(vim.split(api.nvim_exec2("messages", { output = true }).output, "\n")) do
+      if line ~= "" then
+        entries[#entries + 1] = { label = line }
+      end
+    end
+    Search.simple_picker("Notifications", entries, function() end)
+  end, { desc = "Notifications" })
+  keymap("n", "<leader>so", function()
+    local entries = {}
+    for name in pairs(api.nvim_get_all_options_info()) do
+      entries[#entries + 1] = { label = name .. " = " .. tostring(vim.o[name]), name = name }
+    end
+    table.sort(entries, function(a, b) return a.label < b.label end)
+    Search.simple_picker("Options", entries, function(entry)
+      Float.prompt("Set " .. entry.name, tostring(vim.o[entry.name]), function(value)
+        vim.o[entry.name] = value
+      end)
+    end)
+  end, { desc = "Options" })
+  keymap("n", "<leader>sM", function()
+    local entries = {}
+    for _, page in ipairs(fn.getcompletion("", "shellcmd")) do
+      entries[#entries + 1] = { label = page }
+    end
+    Search.simple_picker("Man Pages", entries, function(entry)
+      vim.cmd("Man " .. entry.label)
+    end)
+  end, { desc = "Man Pages" })
+  keymap("n", "<leader>uC", function()
+    local entries = {}
+    for _, name in ipairs(fn.getcompletion("", "color")) do
+      entries[#entries + 1] = { label = name }
+    end
+    Search.simple_picker("Colorschemes", entries, function(entry)
+      vim.cmd("colorscheme " .. entry.label)
+    end)
+  end, { desc = "Colorschemes" })
+  keymap("n", "<leader>gS", function()
+    local entries = {}
+    for _, line in ipairs(fn.systemlist("git stash list")) do
+      entries[#entries + 1] = { label = line }
+    end
+    Search.simple_picker("Git Stash", entries, function() end)
+  end, { desc = "Git Stash" })
+  keymap("n", "<leader>gl", function()
+    local file = api.nvim_buf_get_name(0)
+    local entries = {}
+    for _, line in ipairs(fn.systemlist("git log --oneline -100 -- " .. fn.shellescape(file))) do
+      entries[#entries + 1] = { label = line, hash = line:match("^%S+") }
+    end
+    Search.simple_picker("Git File History", entries, function(entry)
+      vim.cmd("terminal git show " .. entry.hash .. " -- " .. fn.shellescape(file))
+    end)
+  end, { desc = "Git File History" })
+  keymap("n", "<leader>cs", function()
+    vim.lsp.buf.document_symbol()
+  end, { desc = "Document Symbols" })
   keymap("n", "<leader>xx", Diagnostics.picker, { desc = "Diagnostics" })
   keymap("n", "<leader>xX", function()
     vim.diagnostic.setloclist()
