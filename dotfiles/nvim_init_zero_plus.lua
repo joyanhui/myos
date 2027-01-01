@@ -184,19 +184,9 @@ for group, options in pairs({
   api.nvim_set_hl(0, group, options)
 end
 
+vim.o.clipboard = ""
 if vim.env.SSH_CONNECTION then
-  vim.o.clipboard = ""
-else
-  local providers = { "wl-copy", "xclip", "xsel", "pbcopy", "clip.exe", "win32yank.exe" }
-  local has_clipboard = fn.has("clipboard") == 1
-  for _, provider in ipairs(providers) do
-    if fn.executable(provider) == 1 then
-      has_clipboard = true
-    end
-  end
-  if has_clipboard then
-    vim.o.clipboard = "unnamedplus"
-  end
+  vim.g.clipboard = "osc52"
 end
 
 function _G.NzpStatusline()
@@ -2000,6 +1990,10 @@ api.nvim_create_autocmd("BufReadCmd", {
 
 local Keymaps = {}
 function Keymaps.register()
+  keymap({ "n", "x" }, "<leader>y", '"+y', { desc = "Yank to System Clipboard" })
+  keymap("n", "<leader>Y", '"+Y', { desc = "Yank Line to System Clipboard" })
+  keymap({ "n", "x" }, "<leader>p", '"+p', { desc = "Paste from System Clipboard" })
+  keymap("n", "<leader>P", '"+P', { desc = "Paste from System Clipboard Before" })
   keymap({ "n", "x" }, "j", "v:count == 0 ? 'gj' : 'j'", { expr = true, silent = true, desc = "Down" })
   keymap({ "n", "x" }, "<Down>", "v:count == 0 ? 'gj' : 'j'", { expr = true, silent = true, desc = "Down" })
   keymap({ "n", "x" }, "k", "v:count == 0 ? 'gk' : 'k'", { expr = true, silent = true, desc = "Up" })
