@@ -808,6 +808,7 @@ function Float.make(buffer, width, height, col, row, title, footer)
     footer = footer, footer_pos = "center",
   })
   vim.wo[window].winhighlight = "NormalFloat:NzpFloat,FloatBorder:NzpFloatBorder,FloatTitle:NzpFloatTitle,FloatFooter:NzpFloatBorder,CursorLine:NzpFloatSelection"
+  vim.wo[window].winblend = 12
   vim.wo[window].wrap = false
   return window
 end
@@ -866,11 +867,11 @@ function Tools.lazygit(cwd, filter)
     command[#command + 1] = "-f"
     command[#command + 1] = filter
   end
-  Float.terminal(command, {
-    cwd = cwd,
-    title = "lazygit - " .. fn.fnamemodify(cwd, ":~"),
-    env = { EDITOR = "nvim --server " .. vim.v.servername .. " --remote-tab", VISUAL = "nvim --server " .. vim.v.servername .. " --remote-tab" },
-  })
+  local config_file = fn.tempname() .. ".yml"
+  fn.writefile({ "os:", "  editPreset: 'nvim-remote'" }, config_file)
+  command[#command + 1] = "--use-config-file"
+  command[#command + 1] = config_file
+  Float.terminal(command, { cwd = cwd, title = "lazygit - " .. fn.fnamemodify(cwd, ":~") })
 end
 
 
@@ -881,7 +882,6 @@ function Tools.yazi(path)
   local chooser = fn.tempname()
   Float.terminal({ "yazi", "--chooser-file", chooser, path }, {
     title = "yazi - " .. fn.fnamemodify(path, ":~"),
-    env = { EDITOR = "nvim" },
     on_exit = function()
       if fn.filereadable(chooser) == 1 then
         local files = fn.readfile(chooser)
@@ -1453,7 +1453,12 @@ local leader_group_names = {
   ["<Tab>"] = "Tabs",
 }
 
+LeaderMenu.cache = {}
 function LeaderMenu.maps(mode)
+  local cache_key = mode .. ":" .. api.nvim_get_current_buf()
+  if LeaderMenu.cache[cache_key] then
+    return LeaderMenu.cache[cache_key]
+  end
   local maps = {}
   for _, entry in ipairs(api.nvim_get_keymap(mode)) do
     if entry.lhs:sub(1, 1) == " " and #entry.lhs > 1 then
@@ -1465,6 +1470,7 @@ function LeaderMenu.maps(mode)
       maps[entry.lhs] = entry
     end
   end
+  LeaderMenu.cache[cache_key] = maps
   return maps
 end
 
@@ -1543,6 +1549,7 @@ function LeaderMenu.show(mode)
       vim.wo[menu_win].wrap = false
       vim.wo[menu_win].cursorline = false
       vim.wo[menu_win].winhighlight = "NormalFloat:NzpFloat,FloatBorder:NzpFloatBorder,FloatTitle:NzpFloatTitle"
+    vim.wo[menu_win].winblend = 12
     end
     shown = true
     vim.cmd("redraw")
