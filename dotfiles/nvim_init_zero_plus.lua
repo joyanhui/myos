@@ -2,6 +2,7 @@
 
 vim.o.loadplugins = false
 vim.cmd("packadd matchit")
+vim.cmd("runtime plugin/matchparen.vim")
 vim.cmd("runtime plugin/editorconfig.lua")
 vim.cmd("runtime plugin/osc52.lua")
 vim.cmd("runtime plugin/man.lua")
@@ -14,11 +15,177 @@ local is_windows = fn.has("win32") == 1
 vim.g.mapleader = " "
 vim.g.maplocalleader = "\\"
 vim.g.autoformat = true
+local highlight_queries = {
+  nix = [[
+["assert" "in" "inherit" "let" "rec" "with" "if" "then" "else"] @keyword
+(comment) @comment
+(string_fragment) @string
+(path_expression) @string
+(uri_expression) @string
+["." ";" ":" ","] @punctuation.delimiter
+["(" ")" "[" "]" "{" "}"] @punctuation.bracket
+(variable_expression) @variable
+(select_expression attrpath: (attrpath attr: (identifier) @variable.member))
+(binding attrpath: (attrpath (identifier) @variable.member))
+["=" "@" "?"] @operator
+(integer_expression) @number
+(float_expression) @number
+]],
+  zig = [[
+["const" "var" "fn" "pub" "return" "if" "else" "while" "for" "switch" "struct" "enum" "union" "test" "comptime" "errdefer" "try" "catch" "orelse" "unreachable" "usingnamespace" "export" "extern" "inline" "noinline" "async" "await" "suspend" "resume" "break" "continue"] @keyword
+(comment) @comment
+(string) @string
+(character) @string
+(integer) @number
+(float) @number
+(boolean) @boolean
+(null) @constant.builtin
+(identifier) @variable
+(field_expression member: (identifier) @variable.member)
+(call_expression function: (identifier) @function.call)
+]],
+  go = [[
+["package" "import" "func" "var" "const" "type" "struct" "interface" "map" "chan" "go" "return" "if" "else" "for" "range" "switch" "case" "default" "select" "break" "continue" "fallthrough" "goto"] @keyword
+(comment) @comment
+(interpreted_string_literal) @string
+(raw_string_literal) @string
+(rune_literal) @string
+(int_literal) @number
+(float_literal) @number
+(true) @boolean
+(false) @boolean
+(nil) @constant.builtin
+(identifier) @variable
+(field_identifier) @variable.member
+(call_expression function: (identifier) @function.call)
+(type_identifier) @type
+]],
+  rust = [[
+["fn" "let" "mut" "pub" "struct" "enum" "impl" "trait" "for" "in" "if" "else" "match" "return" "use" "mod" "const" "static" "move" "where" "type" "unsafe" "async" "await" "dyn" "loop" "while" "break" "continue" "crate" "self" "super"] @keyword
+(line_comment) @comment
+(block_comment) @comment
+(string_literal) @string
+(char_literal) @string
+(integer_literal) @number
+(float_literal) @number
+(boolean_literal) @boolean
+(identifier) @variable
+(field_identifier) @variable.member
+(call_expression function: (identifier) @function.call)
+(type_identifier) @type
+(macro_invocation macro: (identifier) @function.macro)
+]],
+  python = [[
+["def" "class" "return" "if" "elif" "else" "for" "while" "import" "from" "as" "with" "try" "except" "finally" "raise" "pass" "break" "continue" "lambda" "yield" "global" "nonlocal" "assert" "del" "in" "is" "not" "and" "or" "async" "await"] @keyword
+(comment) @comment
+(string) @string
+(integer) @number
+(float) @number
+(true) @boolean
+(false) @boolean
+(none) @constant.builtin
+(identifier) @variable
+(attribute attribute: (identifier) @variable.member)
+(call function: (identifier) @function.call)
+]],
+  javascript = [[
+["const" "let" "var" "function" "return" "if" "else" "for" "while" "do" "switch" "case" "default" "break" "continue" "class" "extends" "new" "delete" "typeof" "instanceof" "in" "of" "try" "catch" "finally" "throw" "import" "export" "from" "async" "await" "yield" "static" "get" "set"] @keyword
+(comment) @comment
+(string) @string
+(template_string) @string
+(number) @number
+(true) @boolean
+(false) @boolean
+(null) @constant.builtin
+(undefined) @constant.builtin
+(identifier) @variable
+(property_identifier) @variable.member
+(call_expression function: (identifier) @function.call)
+]],
+  typescript = [[
+["const" "let" "var" "function" "return" "if" "else" "for" "while" "switch" "case" "default" "break" "continue" "class" "extends" "new" "try" "catch" "finally" "throw" "import" "export" "from" "async" "await" "interface" "type" "enum" "namespace" "public" "private" "protected" "readonly" "abstract" "implements" "declare"] @keyword
+(comment) @comment
+(string) @string
+(template_string) @string
+(number) @number
+(true) @boolean
+(false) @boolean
+(null) @constant.builtin
+(identifier) @variable
+(property_identifier) @variable.member
+(call_expression function: (identifier) @function.call)
+(type_identifier) @type
+]],
+  json = [[
+(string) @string
+(number) @number
+(true) @boolean
+(false) @boolean
+(null) @constant.builtin
+(pair key: (string) @variable.member)
+]],
+  yaml = [[
+(block_mapping_pair key: (flow_node) @variable.member)
+(string_scalar) @string
+(integer_scalar) @number
+(float_scalar) @number
+(boolean_scalar) @boolean
+(null_scalar) @constant.builtin
+(comment) @comment
+]],
+  toml = [[
+(bare_key) @variable.member
+(quoted_key) @variable.member
+(string) @string
+(integer) @number
+(float) @number
+(boolean) @boolean
+(comment) @comment
+(table_header) @type
+]],
+  bash = [[
+["if" "then" "else" "elif" "fi" "for" "while" "until" "do" "done" "case" "esac" "function" "in" "return" "local" "export" "readonly" "declare" "typeset" "shift" "break" "continue"] @keyword
+(comment) @comment
+(string) @string
+(raw_string) @string
+(number) @number
+(variable_name) @variable
+(command_name) @function.call
+]],
+  html = [[
+(tag_name) @tag
+(attribute_name) @tag.attribute
+(attribute_value) @string
+(comment) @comment
+(doctype) @keyword
+]],
+  nim = [[
+["proc" "func" "type" "object" "enum" "tuple" "var" "let" "const" "if" "elif" "else" "case" "of" "when" "for" "while" "return" "import" "export" "from" "try" "except" "finally" "raise" "break" "continue"] @keyword
+(comment) @comment
+(identifier) @variable
+]],
+  odin = [[
+["package" "import" "proc" "struct" "enum" "union" "if" "else" "for" "switch" "case" "return" "break" "continue" "fallthrough" "in" "not_in" "do" "using" "foreign" "cast" "transmute" "auto_cast" "or_return" "or_else" "or_break" "or_continue"] @keyword
+(comment) @comment
+(string) @string
+(rune) @string
+(integer) @number
+(float) @number
+(boolean) @boolean
+(nil) @constant.builtin
+(identifier) @variable
+]],
+}
+for language, query in pairs(highlight_queries) do
+  if #vim.treesitter.query.get_files(language, "highlights") == 0 then
+    pcall(vim.treesitter.query.set, language, "highlights", query)
+  end
+end
 vim.g.markdown_syntax_conceal = 0
 pcall(function()
   local files = vim.treesitter.query.get_files("markdown", "highlights")
   local text = table.concat(vim.fn.readfile(files[1]), "\n")
-  vim.treesitter.query.set("markdown", "highlights", text:gsub('%(#set! conceal_lines ""%)', ""))
+  vim.treesitter.query.set("markdown", "highlights", text:gsub('%(#set! conceal ""%)', ""):gsub('%(#set! conceal_lines ""%)', ""))
 end)
 vim.g.markdown_recommended_style = 0
 vim.filetype.add({ extension = { json5 = "json5", tel = "netlist", tle = "netlist" } })
@@ -124,7 +291,8 @@ vim.o.conceallevel = 2
 vim.o.confirm = true
 vim.o.cursorline = true
 vim.o.expandtab = true
-vim.o.fillchars = "foldopen:,foldclose:,fold: ,foldsep: ,diff:╱,eob: "
+vim.o.fillchars = "foldopen:,foldclose:,fold: ,foldsep:│,diff:╱,eob: "
+vim.o.foldcolumn = "1"
 vim.o.foldlevel = 99
 vim.o.foldmethod = "indent"
 vim.o.foldtext = ""
@@ -1129,9 +1297,6 @@ api.nvim_create_autocmd("FileType", {
       if vim.b[event.buf].nzp_treesitter then
         vim.wo.foldmethod = "expr"
         vim.wo.foldexpr = "v:lua.vim.treesitter.foldexpr()"
-        if vim.treesitter.indentexpr then
-          vim.bo[event.buf].indentexpr = "v:lua.vim.treesitter.indentexpr()"
-        end
       end
     end
   end,
@@ -1205,6 +1370,7 @@ function Format.buffer(buffer, silent)
     lua = { tool = "stylua", command = { "stylua", "--stdin-filepath", api.nvim_buf_get_name(buffer), "-" } },
     fish = { tool = "fish_indent", command = { "fish_indent" } },
     sh = { tool = "shfmt", command = { "shfmt" } },
+    nix = { tool = "nixfmt", command = { "nixfmt" } },
     json5 = { tool = "prettier", command = { "prettier", "--parser", "json5", "--print-width", "180" } },
   }
   local formatter = formatters[filetype]
@@ -3213,7 +3379,6 @@ function Keymaps.register()
       local row = index - 1
       if line:match("^```") then
         in_code = not in_code
-        api.nvim_buf_set_extmark(buffer, namespace, row, 0, { virt_text = { { line, "Comment" } }, virt_text_pos = "overlay", priority = 1000 })
       elseif in_code then
         api.nvim_buf_set_extmark(buffer, namespace, row, 0, { end_col = #line, hl_group = "NzpCode", hl_eol = true, priority = 50 })
       elseif line:match("^|") then
@@ -3281,8 +3446,7 @@ function Keymaps.register()
         end
         if line:match("^>%s") then
           api.nvim_buf_set_extmark(buffer, namespace, row, 0, { end_col = 1, conceal = "▎", hl_group = "Comment" })
-          api.nvim_buf_set_extmark(buffer, namespace, row, 0, { virt_text = { { line, "Comment" } }, virt_text_pos = "overlay", priority = 1000 })
-        end
+          end
         if line:match("^%-%-%-+$") or line:match("^%*%*%*+$") then
           api.nvim_buf_set_extmark(buffer, namespace, row, 0, { end_col = #line, conceal = string.rep("─", 60), hl_group = "Comment" })
         end
@@ -3495,6 +3659,54 @@ api.nvim_create_autocmd("BufReadPost", {
         api.nvim_feedkeys(" uV", "mt", false)
       end
     end)
+  end,
+})
+api.nvim_create_autocmd({ "BufEnter", "BufWritePost", "TextChanged", "InsertLeave" }, {
+  group = autocmd_group,
+  callback = function(event)
+    if vim.bo[event.buf].buftype ~= "" then return end
+    local namespace = api.nvim_create_namespace("NzpIndent")
+    api.nvim_buf_clear_namespace(event.buf, namespace, 0, -1)
+    for row, line in ipairs(api.nvim_buf_get_lines(event.buf, 0, -1, false)) do
+      local indent = #line:match("^ *")
+      for column = 0, indent - 2, 2 do
+        api.nvim_buf_set_extmark(event.buf, namespace, row - 1, column, { virt_text = { { "│", "Comment" } }, virt_text_pos = "overlay" })
+      end
+    end
+  end,
+})
+api.nvim_create_autocmd({ "CursorMoved", "CursorMovedI" }, {
+  group = autocmd_group,
+  callback = function(event)
+    if vim.bo[event.buf].buftype ~= "" then return end
+    local namespace = api.nvim_create_namespace("NzpIndentCurrent")
+    api.nvim_buf_clear_namespace(event.buf, namespace, 0, -1)
+    local cursor = api.nvim_win_get_cursor(0)
+    local indent = #api.nvim_buf_get_lines(event.buf, cursor[1] - 1, cursor[1], false)[1]:match("^ *")
+    if indent < 2 then return end
+    local column = indent - 2
+    for row, line in ipairs(api.nvim_buf_get_lines(event.buf, 0, -1, false)) do
+      if #line:match("^ *") > column then
+        api.nvim_buf_set_extmark(event.buf, namespace, row - 1, column, { virt_text = { { "│", "Keyword" } }, virt_text_pos = "overlay", priority = 200 })
+      end
+    end
+  end,
+})
+api.nvim_create_autocmd("FileType", {
+  group = autocmd_group,
+  pattern = { "gomod", "gowork", "gosum" },
+  callback = function(event)
+    local namespace = api.nvim_create_namespace("NzpGoMod")
+    for row, line in ipairs(api.nvim_buf_get_lines(event.buf, 0, -1, false)) do
+      local keyword = line:match("^%s*(%a+)")
+      if keyword and ({ module = true, require = true, replace = true, exclude = true, retract = true, use = true, go = true, toolchain = true })[keyword] then
+        local start = line:find(keyword, 1, true)
+        api.nvim_buf_set_extmark(event.buf, namespace, row - 1, start - 1, { end_col = start - 1 + #keyword, hl_group = "Keyword" })
+      end
+      for version_start, version in line:gmatch("()(v[0-9][^%s]*)") do
+        api.nvim_buf_set_extmark(event.buf, namespace, row - 1, version_start - 1, { end_col = version_start - 1 + #version, hl_group = "String" })
+      end
+    end
   end,
 })
 Keymaps.register()
