@@ -114,7 +114,7 @@
       nixosConfigurations = {
         iso_installer = nixpkgs.lib.nixosSystem {
           inherit system;
-          modules = [ ./machine/iso/installer.nix ];
+          modules = [ ./machine/iso_installer.nix ];
           specialArgs = { inherit global_settings; };
         };
         raw_os_core_img_creat = nixpkgs.lib.nixosSystem {
