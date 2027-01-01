@@ -1029,10 +1029,31 @@ function Tools.toggle_terminal(cwd)
   end
   if not terminal_buf or not api.nvim_buf_is_valid(terminal_buf) then
     terminal_buf = api.nvim_create_buf(false, true)
-    terminal_win = Float.window(terminal_buf, "terminal - " .. fn.fnamemodify(cwd or fn.getcwd(), ":~"), " Ctrl-/ close ")
-    fn.termopen(vim.o.shell, { cwd = cwd })
+    vim.cmd("botright split")
+    terminal_win = api.nvim_get_current_win()
+    api.nvim_win_set_buf(terminal_win, terminal_buf)
+    api.nvim_win_set_height(terminal_win, 12)
+    vim.wo[terminal_win].winfixheight = true
+    vim.wo[terminal_win].statusline = " "
+    fn.termopen(vim.o.shell, { cwd = cwd, on_exit = function()
+      vim.schedule(function()
+        if terminal_win and api.nvim_win_is_valid(terminal_win) then
+          api.nvim_win_close(terminal_win, true)
+        end
+        terminal_win = nil
+        if terminal_buf and api.nvim_buf_is_valid(terminal_buf) then
+          api.nvim_buf_delete(terminal_buf, { force = true })
+        end
+        terminal_buf = nil
+      end)
+    end })
   else
-    terminal_win = Float.window(terminal_buf, "terminal - " .. fn.fnamemodify(cwd or fn.getcwd(), ":~"), " Ctrl-/ close ")
+    vim.cmd("botright split")
+    terminal_win = api.nvim_get_current_win()
+    api.nvim_win_set_buf(terminal_win, terminal_buf)
+    api.nvim_win_set_height(terminal_win, 12)
+    vim.wo[terminal_win].winfixheight = true
+    vim.wo[terminal_win].statusline = " "
   end
   vim.cmd("startinsert")
 end
@@ -1584,20 +1605,39 @@ local leader_group_names = {
 }
 
 LeaderMenu.cache = {}
-function LeaderMenu.maps(mode)
-  local cache_key = mode .. ":" .. api.nvim_get_current_buf()
+function LeaderMenu.maps(mode, prefix)
+  prefix = prefix or " "
+  local cache_key = mode .. ":" .. prefix .. ":" .. api.nvim_get_current_buf()
   if LeaderMenu.cache[cache_key] then
     return LeaderMenu.cache[cache_key]
   end
   local maps = {}
   for _, entry in ipairs(api.nvim_get_keymap(mode)) do
-    if entry.lhs:sub(1, 1) == " " and #entry.lhs > 1 then
+    if entry.lhs:sub(1, #prefix) == prefix and #entry.lhs > #prefix then
       maps[entry.lhs] = entry
     end
   end
   for _, entry in ipairs(api.nvim_buf_get_keymap(0, mode)) do
-    if entry.lhs:sub(1, 1) == " " and #entry.lhs > 1 then
+    if entry.lhs:sub(1, #prefix) == prefix and #entry.lhs > #prefix then
       maps[entry.lhs] = entry
+    end
+  end
+
+  local builtin_keys = {
+    gg = "Go to First Line", ge = "Go to End of Previous Word", gE = "Go to End of Previous WORD",
+    gf = "Open File Under Cursor", gx = "Open URL Under Cursor", gv = "Reselect Visual Selection",
+    gi = "Go to Last Insert Position", ["g;"] = "Go to Older Change", ["g,"] = "Go to Newer Change",
+    za = "Toggle Fold", zc = "Close Fold", zo = "Open Fold", zM = "Close All Folds", zR = "Open All Folds",
+    zz = "Center Line", zt = "Line to Top", zb = "Line to Bottom",
+    ["[d"] = "Previous Diagnostic", ["]d"] = "Next Diagnostic", ["[b"] = "Previous Buffer", ["]b"] = "Next Buffer",
+    ["[q"] = "Previous Quickfix", ["]q"] = "Next Quickfix", ["[t"] = "Previous Tab", ["]t"] = "Next Tab",
+    ["<C-W>h"] = "Window Left", ["<C-W>j"] = "Window Down", ["<C-W>k"] = "Window Up", ["<C-W>l"] = "Window Right",
+    ["<C-W>s"] = "Split Horizontal", ["<C-W>v"] = "Split Vertical", ["<C-W>q"] = "Close Window",
+    ["<C-W>o"] = "Only Window", ["<C-W>="] = "Equalize Windows", ["<C-W>T"] = "Window to Tab",
+  }
+  for keys, desc in pairs(builtin_keys) do
+    if keys:sub(1, #prefix) == prefix and not maps[keys] then
+      maps[keys] = { lhs = keys, desc = desc, rhs = keys, noremap = 0 }
     end
   end
   LeaderMenu.cache[cache_key] = maps
@@ -1608,9 +1648,9 @@ local function next_token(rest)
   return rest:match("^<[^>]+>") or rest:sub(1, 1)
 end
 
-function LeaderMenu.show(mode)
-  local maps = LeaderMenu.maps(mode)
-  local prefix = " "
+function LeaderMenu.show(mode, start_prefix)
+  local maps = LeaderMenu.maps(mode, start_prefix or " ")
+  local prefix = start_prefix or " "
   local menu_buf = api.nvim_create_buf(false, true)
   local menu_win = nil
   local shown = false
@@ -1652,7 +1692,7 @@ function LeaderMenu.show(mode)
     vim.bo[menu_buf].modifiable = true
     api.nvim_buf_set_lines(menu_buf, 0, -1, false, lines)
     vim.bo[menu_buf].modifiable = false
-    local title = " Space" .. (prefix == " " and "" or " " .. prefix:sub(2)) .. " "
+    local title = " " .. (prefix == " " and "Space" or prefix) .. " "
     local row = math.max(vim.o.lines - height - 3, 0)
     if menu_win and api.nvim_win_is_valid(menu_win) then
       api.nvim_win_set_config(menu_win, {
@@ -1679,7 +1719,7 @@ function LeaderMenu.show(mode)
       vim.wo[menu_win].wrap = false
       vim.wo[menu_win].cursorline = false
       vim.wo[menu_win].winhighlight = "NormalFloat:NzpFloat,FloatBorder:NzpFloatBorder,FloatTitle:NzpFloatTitle"
-    vim.wo[menu_win].winblend = 12
+    vim.wo[menu_win].winblend = 0
     end
     shown = true
     vim.cmd("redraw")
@@ -1748,7 +1788,6 @@ api.nvim_create_autocmd({ "VimEnter", "BufEnter", "LspAttach" }, {
   group = autocmd_group,
   callback = function()
     vim.schedule(function()
-      LeaderMenu.cache = {}
       LeaderMenu.maps("n")
       LeaderMenu.maps("x")
     end)
@@ -1814,14 +1853,12 @@ function Float.command_line(visual)
       return
     elseif key == "\127" or key == "\8" or key == "\128kb" then
       input = input:sub(1, -2)
-      candidates = {}
+      candidates = input == "" and {} or fn.getcompletion(input, "cmdline")
       candidate_index = 0
       update()
-    elseif key == "\9" and complete_fn then
-      input = complete_fn(input)
     elseif key == "\21" then
       input = ""
-      candidates = {}
+      candidates = input == "" and {} or fn.getcompletion(input, "cmdline")
       candidate_index = 0
       update()
     elseif key == "\t" then
@@ -1856,12 +1893,12 @@ function Float.command_line(visual)
         history_index = fn.histnr("command") + 1
         input = ""
       end
-      candidates = {}
+      candidates = input == "" and {} or fn.getcompletion(input, "cmdline")
       candidate_index = 0
       update()
     elseif #key >= 1 and key:byte(1) >= 32 then
       input = input .. key
-      candidates = {}
+      candidates = input == "" and {} or fn.getcompletion(input, "cmdline")
       candidate_index = 0
       update()
     end
@@ -2285,6 +2322,220 @@ api.nvim_create_autocmd("BufReadCmd", {
 })
 
 local Keymaps = {}
+
+local GitSigns = {}
+function GitSigns.update(buffer)
+  buffer = buffer or api.nvim_get_current_buf()
+  if not api.nvim_buf_is_valid(buffer) then
+    return
+  end
+  local file = api.nvim_buf_get_name(buffer)
+  if file == "" or vim.bo[buffer].buftype ~= "" or fn.executable("git") == 0 then
+    return
+  end
+  local directory = fn.fnamemodify(file, ":h")
+  local namespace = api.nvim_create_namespace("NzpGitSigns")
+  api.nvim_buf_clear_namespace(buffer, namespace, 0, -1)
+  local tracked = fn.system({ "git", "-C", directory, "ls-files", "--error-unmatch", "--", file })
+  if vim.v.shell_error ~= 0 then
+    for line = 1, api.nvim_buf_line_count(buffer) do
+      api.nvim_buf_set_extmark(buffer, namespace, line - 1, 0, { sign_text = "│", sign_hl_group = "NzpGitUntracked" })
+    end
+    return
+  end
+  local output = fn.systemlist({ "git", "-C", directory, "diff", "-U0", "HEAD", "--", file })
+  for _, line in ipairs(output) do
+    local old_start, old_count, new_start, new_count = line:match("^@@ %-(%d+),?(%d*) %+(%d+),?(%d*) @@")
+    if old_start then
+      old_count = old_count == "" and 1 or tonumber(old_count)
+      new_count = new_count == "" and 1 or tonumber(new_count)
+      new_start = tonumber(new_start)
+      if new_count == 0 then
+        local at = math.max(new_start, 1)
+        if at <= api.nvim_buf_line_count(buffer) then
+          api.nvim_buf_set_extmark(buffer, namespace, at - 1, 0, { sign_text = "_", sign_hl_group = "NzpGitDeleted" })
+        end
+      else
+        local group = old_count == 0 and "NzpGitUntracked" or "NzpGitModified"
+        for index = 0, new_count - 1 do
+          if new_start + index <= api.nvim_buf_line_count(buffer) then
+            api.nvim_buf_set_extmark(buffer, namespace, new_start + index - 1, 0, { sign_text = "│", sign_hl_group = group })
+          end
+        end
+      end
+    end
+  end
+end
+api.nvim_create_autocmd({ "BufEnter", "BufWritePost", "FocusGained" }, {
+  group = autocmd_group,
+  callback = function(event)
+    vim.schedule(function()
+      GitSigns.update(event.buf)
+    end)
+  end,
+})
+local pairs_map = { ["("] = ")", ["["] = "]", ["{"] = "}", ['"'] = '"', ["'"] = "'", ["`"] = "`" }
+for open, close in pairs(pairs_map) do
+  keymap("i", open, function()
+    local column = api.nvim_win_get_cursor(0)[2]
+    local line = api.nvim_get_current_line()
+    if open == close and line:sub(column + 1, column + 1) == close then
+      return "<Right>"
+    end
+    return open .. close .. "<Left>"
+  end, { expr = true, desc = "Auto Pair" })
+  if open ~= close then
+    keymap("i", close, function()
+      local column = api.nvim_win_get_cursor(0)[2]
+      local line = api.nvim_get_current_line()
+      if line:sub(column + 1, column + 1) == close then
+        return "<Right>"
+      end
+      return close
+    end, { expr = true, desc = "Auto Pair Close" })
+  end
+end
+keymap("i", "<BS>", function()
+  local column = api.nvim_win_get_cursor(0)[2]
+  local line = api.nvim_get_current_line()
+  local before = line:sub(column, column)
+  local after = line:sub(column + 1, column + 1)
+  if pairs_map[before] == after and before ~= "" then
+    return "<BS><Del>"
+  end
+  return "<BS>"
+end, { expr = true, desc = "Auto Pair Backspace" })
+local surround_pairs = { ["("] = { "(", ")" }, [")"] = { "(", ")" }, ["["] = { "[", "]" }, ["]"] = { "[", "]" }, ["{"] = { "{", "}" }, ["}"] = { "{", "}" }, ["<"] = { "<", ">" }, [">"] = { "<", ">" }, ['"'] = { '"', '"' }, ["'"] = { "'", "'" }, ["`"] = { "`", "`" } }
+local function surround_visual()
+  local ok, key = pcall(fn.getcharstr)
+  local pair = ok and surround_pairs[key]
+  if not pair then
+    return
+  end
+  local start_pos = fn.getpos("'<")
+  local end_pos = fn.getpos("'>")
+  local line = api.nvim_buf_get_lines(0, end_pos[2] - 1, end_pos[2], false)[1] or ""
+  local end_column = math.min(end_pos[3], #line)
+  api.nvim_buf_set_text(0, end_pos[2] - 1, end_column, end_pos[2] - 1, end_column, { pair[2] })
+  api.nvim_buf_set_text(0, start_pos[2] - 1, start_pos[3] - 1, start_pos[2] - 1, start_pos[3] - 1, { pair[1] })
+end
+local function surround_delete_or_change(change)
+  local ok, key = pcall(fn.getcharstr)
+  local pair = ok and surround_pairs[key]
+  if not pair then
+    return
+  end
+  local replacement = pair
+  if change then
+    local ok2, key2 = pcall(fn.getcharstr)
+    replacement = ok2 and surround_pairs[key2]
+    if not replacement then
+      return
+    end
+  else
+    replacement = { "", "" }
+  end
+  local cursor = api.nvim_win_get_cursor(0)
+  local line = api.nvim_get_current_line()
+  local open_at, close_at
+  for index = cursor[2] + 1, 1, -1 do
+    if line:sub(index, index) == pair[1] then
+      open_at = index
+      break
+    end
+  end
+  for index = cursor[2] + 1, #line do
+    if line:sub(index, index) == pair[2] then
+      close_at = index
+      break
+    end
+  end
+  if not open_at or not close_at then
+    return
+  end
+  api.nvim_buf_set_text(0, cursor[1] - 1, close_at - 1, cursor[1] - 1, close_at, { replacement[2] })
+  api.nvim_buf_set_text(0, cursor[1] - 1, open_at - 1, cursor[1] - 1, open_at, { replacement[1] })
+end
+local function flash_jump()
+  local ok1, first = pcall(fn.getcharstr)
+  if not ok1 or first == "\27" then
+    return
+  end
+  local ok2, second = pcall(fn.getcharstr)
+  if not ok2 or second == "\27" then
+    return
+  end
+  local pattern = first .. second
+  local top = fn.line("w0")
+  local bottom = fn.line("w$")
+  local matches = {}
+  for line_number = top, bottom do
+    local text = api.nvim_buf_get_lines(0, line_number - 1, line_number, false)[1] or ""
+    local start = 1
+    while true do
+      local found = text:find(pattern, start, true)
+      if not found then
+        break
+      end
+      matches[#matches + 1] = { line_number, found - 1 }
+      start = found + 1
+    end
+  end
+  if #matches == 0 then
+    notify("Pattern not found: " .. pattern)
+    return
+  end
+  if #matches == 1 then
+    api.nvim_win_set_cursor(0, { matches[1][1], matches[1][2] })
+    return
+  end
+  local labels = "abcdefghijklmnopqrstuvwxyz"
+  local namespace = api.nvim_create_namespace("NzpFlash")
+  for index, match in ipairs(matches) do
+    if index <= #labels then
+      api.nvim_buf_set_extmark(0, namespace, match[1] - 1, match[2], { virt_text = { { labels:sub(index, index), "NzpGitConflict" } }, virt_text_pos = "overlay" })
+    end
+  end
+  vim.cmd("redraw")
+  local ok, key = pcall(fn.getcharstr)
+  api.nvim_buf_clear_namespace(0, namespace, 0, -1)
+  local index = ok and labels:find(key, 1, true)
+  if index and matches[index] then
+    api.nvim_win_set_cursor(0, { matches[index][1], matches[index][2] })
+  end
+end
+function Diagnostics.picker()
+  local items = {}
+  for _, diagnostic in ipairs(vim.diagnostic.get()) do
+    local name = api.nvim_buf_get_name(diagnostic.bufnr)
+    items[#items + 1] = {
+      text = fn.fnamemodify(name, ":t") .. ":" .. (diagnostic.lnum + 1) .. " " .. diagnostic.message,
+      buffer = diagnostic.bufnr,
+      line = diagnostic.lnum + 1,
+      column = diagnostic.col,
+    }
+  end
+  if #items == 0 then
+    notify("No diagnostics")
+    return
+  end
+  Float.picker({
+    title = "Diagnostics",
+    items = function(query)
+      local result = {}
+      for _, item in ipairs(items) do
+        if query == "" or item.text:lower():find(query:lower(), 1, true) then
+          result[#result + 1] = item
+        end
+      end
+      return result
+    end,
+    on_enter = function(item)
+      api.nvim_set_current_buf(item.buffer)
+      api.nvim_win_set_cursor(0, { item.line, item.column })
+    end,
+  })
+end
 function Keymaps.register()
   keymap({ "n", "x" }, "<leader>y", '"+y', { desc = "Yank to System Clipboard" })
   keymap("n", "<leader>Y", '"+Y', { desc = "Yank Line to System Clipboard" })
@@ -2404,6 +2655,49 @@ function Keymaps.register()
       end
     end, { desc = "Go to Buffer " .. index })
   end
+  keymap("n", "gg", "<cmd>normal! gg<cr>", { desc = "Go to First Line" })
+  keymap("n", "<C-w>", function()
+    LeaderMenu.show("n", "<C-W>")
+  end, { desc = "Show Window Keys", nowait = true })
+  for _, prefix_key in ipairs({ "g", "[", "]", "z" }) do
+    keymap("n", prefix_key, function()
+      LeaderMenu.show("n", prefix_key)
+    end, { desc = "Show " .. prefix_key .. " Keys", nowait = true })
+  end
+  keymap("x", "S", surround_visual, { desc = "Surround Selection" })
+  keymap("n", "ds", function() surround_delete_or_change(false) end, { desc = "Delete Surround" })
+  keymap("n", "cs", function() surround_delete_or_change(true) end, { desc = "Change Surround" })
+  keymap({ "n", "x", "o" }, "s", flash_jump, { desc = "Flash Jump" })
+  keymap("n", "<leader>cR", function()
+    local old = api.nvim_buf_get_name(0)
+    if old == "" then
+      return
+    end
+    Float.prompt("Rename File", old, function(new)
+      if new == old then
+        return
+      end
+      local clients = vim.lsp.get_clients({ bufnr = 0 })
+      local params = { files = { { oldUri = vim.uri_from_fname(old), newUri = vim.uri_from_fname(new) } } }
+      for _, client in ipairs(clients) do
+        if client:supports_method("workspace/willRenameFiles") then
+          local response = client:request_sync("workspace/willRenameFiles", params, 1000, 0)
+          if response and response.result then
+            vim.lsp.util.apply_workspace_edit(response.result, client.offset_encoding)
+          end
+        end
+      end
+      fn.mkdir(fn.fnamemodify(new, ":h"), "p")
+      fn.rename(old, new)
+      vim.cmd("edit " .. fn.fnameescape(new))
+      for _, client in ipairs(clients) do
+        if client:supports_method("workspace/didRenameFiles") then
+          client:notify("workspace/didRenameFiles", params)
+        end
+      end
+      Tree.render()
+    end, fn.fnamemodify(old, ":h"))
+  end, { desc = "Rename File" })
   keymap({ "i", "n", "s" }, "<esc>", function()
     vim.cmd("nohlsearch")
     if vim.snippet and vim.snippet.active() then
@@ -2649,10 +2943,7 @@ function Keymaps.register()
   end
   keymap("n", "<leader>cd", vim.diagnostic.open_float, { desc = "Line Diagnostics" })
   keymap("n", "<leader>dd", vim.diagnostic.open_float, { desc = "Line Diagnostics" })
-  keymap("n", "<leader>xx", function()
-    vim.diagnostic.setqflist()
-    vim.cmd("copen")
-  end, { desc = "Diagnostics" })
+  keymap("n", "<leader>xx", Diagnostics.picker, { desc = "Diagnostics" })
   keymap("n", "<leader>xX", function()
     vim.diagnostic.setloclist()
     vim.cmd("lopen")

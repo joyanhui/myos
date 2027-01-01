@@ -126,3 +126,11 @@ transcrypt
 ├── win11/                     # Windows 11 相关配置和脚本
 └── docs/NixOS安装说明.md      # NixOS 安装说明
 ```
+
+## 特殊文件
+
+```text
+dotfiles/nvim_init_zero_plus.lua   # 无插件但是有外部依赖的一个基本完整的功能的nvim配置
+dotfiles/brush_minimal*            # brush 无外部依赖 的一个功能基本齐全的brush的配置
+```
+```
