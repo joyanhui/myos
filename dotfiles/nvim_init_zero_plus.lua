@@ -555,7 +555,7 @@ function Tree.render()
     for _, name in ipairs(names) do
       local path = vim.fs.joinpath(dir, name)
       local is_dir = fn.isdirectory(path) == 1
-      local indent = string.rep("", depth)
+      local indent = string.rep("  ", depth)
       local open = is_dir and Tree.expanded[path]
       local icon, color = Icons.for_entry(name, is_dir, open)
       local arrow = Icons.mode == "ascii" and (open and " v " or " > ") or (open and " ▾ " or " ▸ ")
