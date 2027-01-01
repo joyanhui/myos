@@ -7,7 +7,6 @@
 --   <leader>sg / <leader>sr / <leader>sF                       grep project, replace project, replace buffer
 
 vim.o.loadplugins = false
-vim.cmd("packadd netrw")
 vim.cmd("packadd matchit")
 vim.cmd("runtime plugin/editorconfig.lua")
 vim.cmd("runtime plugin/osc52.lua")
@@ -195,7 +194,7 @@ function _G.NzpBufferClick(buf, _, button)
   if button == "m" then
     _G.NzpBufferCloseClick(buf)
   elseif button == "l" then
-    if vim.bo[api.nvim_get_current_buf()].filetype == "netrw" then
+    if vim.bo[api.nvim_get_current_buf()].filetype == "nzp-tree" then
       vim.cmd("wincmd p")
     end
     api.nvim_set_current_buf(buf)
@@ -618,52 +617,218 @@ map("n", "<leader>uT", function()
   notify("treesitter: " .. tostring(vim.b.nzp_treesitter))
 end, { desc = "Toggle Treesitter Highlight" })
 
-vim.g.netrw_banner = 0
-vim.g.netrw_liststyle = 3
-vim.g.netrw_winsize = 25
-vim.g.netrw_mousemaps = 0
-vim.g.netrw_hide = 1
-vim.g.netrw_list_hide = [[\(^\|\s\s\)\zs\.\S\+]]
+local tree = { buf = nil, win = nil, root = nil, kind = nil, expanded = {}, entries = {} }
 
-api.nvim_create_autocmd("FileType", {
-  group = group,
-  pattern = { "netrw" },
-  callback = function(ev)
-    local function m(lhs, rhs, opts)
-      opts = opts or {}
-      opts.buffer = ev.buf
-      vim.keymap.set("n", lhs, rhs, opts)
-    end
-    m("<2-LeftMouse>", "<CR>", { remap = true, desc = "Open" })
-    m("a", "<Plug>NetrwOpenFile", { desc = "New File" })
-    m("A", "<Plug>NetrwMakeDir", { desc = "New Directory" })
-    m("d", "D", { remap = true, desc = "Delete" })
-    m("r", "R", { remap = true, desc = "Rename" })
-    m("h", "-", { remap = true, desc = "Up Directory" })
-    m("l", "<CR>", { remap = true, desc = "Open" })
-    m("q", "<cmd>close<cr>", { desc = "Close Explorer" })
-  end,
-})
-
-local explorer_kind = nil
-local function explorer(dir, kind)
-  dir = vim.fs.normalize(dir)
-  local explorer_win = nil
-  for _, window in ipairs(api.nvim_tabpage_list_wins(0)) do
-    if vim.bo[api.nvim_win_get_buf(window)].filetype == "netrw" then
-      explorer_win = window
-    end
-  end
-  if explorer_win and explorer_kind == kind then
-    api.nvim_win_close(explorer_win, false)
-    explorer_kind = nil
+local function tree_render()
+  if not (tree.buf and api.nvim_buf_is_valid(tree.buf)) then
     return
   end
-  if explorer_win then
-    api.nvim_win_close(explorer_win, false)
+  local lines = { " 📂 " .. fn.fnamemodify(tree.root, ":t") }
+  tree.entries = {}
+  local function walk(dir, depth)
+    local names = fn.readdir(dir)
+    table.sort(names, function(a, b)
+      local a_dir = fn.isdirectory(vim.fs.joinpath(dir, a)) == 1
+      local b_dir = fn.isdirectory(vim.fs.joinpath(dir, b)) == 1
+      if a_dir ~= b_dir then
+        return a_dir
+      end
+      return a:lower() < b:lower()
+    end)
+    for _, name in ipairs(names) do
+      local path = vim.fs.joinpath(dir, name)
+      local is_dir = fn.isdirectory(path) == 1
+      tree.entries[#tree.entries + 1] = { path = path, name = name, is_dir = is_dir, depth = depth }
+      local indent = string.rep("  ", depth)
+      if is_dir then
+        local open = tree.expanded[path]
+        lines[#lines + 1] = indent .. (open and " ▾ 📂 " or " ▸ 📁 ") .. name
+        if open then
+          walk(path, depth + 1)
+        end
+      else
+        lines[#lines + 1] = indent .. "     📄 " .. name
+      end
+    end
   end
-  vim.cmd("Lexplore " .. fn.fnameescape(dir))
-  explorer_kind = kind
+  walk(tree.root, 0)
+  vim.bo[tree.buf].modifiable = true
+  api.nvim_buf_set_lines(tree.buf, 0, -1, false, lines)
+  vim.bo[tree.buf].modifiable = false
+end
+
+local function tree_entry()
+  local line = api.nvim_win_get_cursor(0)[1]
+  return tree.entries[line - 1]
+end
+
+local function tree_open_file(path)
+  local target = nil
+  for _, window in ipairs(api.nvim_tabpage_list_wins(0)) do
+    if window ~= tree.win then
+      target = window
+      break
+    end
+  end
+  if target then
+    api.nvim_set_current_win(target)
+  else
+    vim.cmd("vsplit")
+  end
+  vim.cmd("edit " .. fn.fnameescape(path))
+end
+
+local function tree_confirm()
+  local entry = tree_entry()
+  if not entry then
+    return
+  end
+  if entry.is_dir then
+    tree.expanded[entry.path] = not tree.expanded[entry.path] or nil
+    local line = api.nvim_win_get_cursor(0)[1]
+    tree_render()
+    pcall(api.nvim_win_set_cursor, tree.win, { line, 0 })
+  else
+    tree_open_file(entry.path)
+  end
+end
+
+local function tree_close_dir()
+  local entry = tree_entry()
+  if not entry then
+    return
+  end
+  if entry.is_dir and tree.expanded[entry.path] then
+    tree.expanded[entry.path] = nil
+    local line = api.nvim_win_get_cursor(0)[1]
+    tree_render()
+    pcall(api.nvim_win_set_cursor, tree.win, { line, 0 })
+    return
+  end
+  local parent = fn.fnamemodify(entry.path, ":h")
+  for index, candidate in ipairs(tree.entries) do
+    if candidate.path == parent then
+      api.nvim_win_set_cursor(tree.win, { index + 1, 0 })
+      return
+    end
+  end
+end
+
+local function tree_setup_buffer()
+  tree.buf = api.nvim_create_buf(false, true)
+  vim.bo[tree.buf].buftype = "nofile"
+  vim.bo[tree.buf].bufhidden = "wipe"
+  vim.bo[tree.buf].swapfile = false
+  vim.bo[tree.buf].filetype = "nzp-tree"
+  local function tmap(lhs, rhs, desc)
+    vim.keymap.set("n", lhs, rhs, { buffer = tree.buf, desc = desc })
+  end
+  tmap("<CR>", tree_confirm, "Open")
+  tmap("l", tree_confirm, "Open")
+  tmap("o", tree_confirm, "Open")
+  tmap("h", tree_close_dir, "Close Directory")
+  tmap("<BS>", function()
+    tree.root = fn.fnamemodify(tree.root, ":h")
+    tree_render()
+  end, "Up")
+  tmap("q", function()
+    if tree.win and api.nvim_win_is_valid(tree.win) then
+      api.nvim_win_close(tree.win, false)
+    end
+    tree.win = nil
+    tree.kind = nil
+  end, "Close")
+  tmap("R", tree_render, "Refresh")
+  tmap("a", function()
+    local entry = tree_entry()
+    local base = entry and (entry.is_dir and entry.path or fn.fnamemodify(entry.path, ":h")) or tree.root
+    vim.ui.input({ prompt = "New file or dir/ : " }, function(value)
+      if not value or value == "" then
+        return
+      end
+      local path = vim.fs.joinpath(base, value)
+      if value:sub(-1) == "/" then
+        fn.mkdir(path, "p")
+      else
+        fn.mkdir(fn.fnamemodify(path, ":h"), "p")
+        if fn.filereadable(path) == 0 then
+          fn.writefile({}, path)
+        end
+      end
+      tree.expanded[base] = true
+      tree_render()
+    end)
+  end, "Add")
+  tmap("d", function()
+    local entry = tree_entry()
+    if not entry then
+      return
+    end
+    if fn.confirm("Delete " .. entry.name .. "?", "&Yes\n&No", 2) == 1 then
+      fn.delete(entry.path, entry.is_dir and "rf" or "")
+      tree_render()
+    end
+  end, "Delete")
+  tmap("r", function()
+    local entry = tree_entry()
+    if not entry then
+      return
+    end
+    vim.ui.input({ prompt = "Rename: ", default = entry.name }, function(value)
+      if not value or value == "" or value == entry.name then
+        return
+      end
+      fn.rename(entry.path, vim.fs.joinpath(fn.fnamemodify(entry.path, ":h"), value))
+      tree_render()
+    end)
+  end, "Rename")
+  tmap("<LeftMouse>", function()
+    local pos = fn.getmousepos()
+    if pos.winid == tree.win and pos.line >= 1 then
+      api.nvim_set_current_win(tree.win)
+      pcall(api.nvim_win_set_cursor, tree.win, { pos.line, 0 })
+    end
+  end, "Select")
+  tmap("<2-LeftMouse>", function()
+    local pos = fn.getmousepos()
+    if pos.winid == tree.win and pos.line >= 2 then
+      api.nvim_set_current_win(tree.win)
+      pcall(api.nvim_win_set_cursor, tree.win, { pos.line, 0 })
+      tree_confirm()
+    end
+  end, "Open")
+end
+
+local function explorer(dir, kind)
+  dir = vim.fs.normalize(dir)
+  if tree.win and api.nvim_win_is_valid(tree.win) and tree.kind == kind then
+    api.nvim_win_close(tree.win, false)
+    tree.win = nil
+    tree.kind = nil
+    return
+  end
+  tree.root = dir
+  tree.kind = kind
+  if not (tree.buf and api.nvim_buf_is_valid(tree.buf)) then
+    tree_setup_buffer()
+  end
+  if tree.win and api.nvim_win_is_valid(tree.win) then
+    api.nvim_set_current_win(tree.win)
+  else
+    vim.cmd("topleft vertical split")
+    tree.win = api.nvim_get_current_win()
+    api.nvim_win_set_buf(tree.win, tree.buf)
+    api.nvim_win_set_width(tree.win, 34)
+    vim.wo[tree.win].winfixwidth = true
+    vim.wo[tree.win].number = false
+    vim.wo[tree.win].relativenumber = false
+    vim.wo[tree.win].signcolumn = "no"
+    vim.wo[tree.win].cursorline = true
+    vim.wo[tree.win].wrap = false
+    vim.wo[tree.win].statusline = " Explorer"
+  end
+  tree_render()
+  api.nvim_set_current_win(tree.win)
 end
 
 map("n", "<leader>e", function()
@@ -677,7 +842,7 @@ api.nvim_create_autocmd("BufEnter", {
   group = group,
   callback = function(ev)
     local file = api.nvim_buf_get_name(ev.buf)
-    if file ~= "" and vim.bo[ev.buf].filetype ~= "netrw" and vim.bo[ev.buf].buftype == "" then
+    if file ~= "" and vim.bo[ev.buf].filetype ~= "nzp-tree" and vim.bo[ev.buf].buftype == "" then
       last_file_dir = fn.fnamemodify(file, ":p:h")
     end
   end,
@@ -685,7 +850,7 @@ api.nvim_create_autocmd("BufEnter", {
 
 local function current_file_dir()
   local file = api.nvim_buf_get_name(0)
-  if file == "" or vim.bo.filetype == "netrw" then
+  if file == "" or vim.bo.filetype == "nzp-tree" then
     return last_file_dir or fn.getcwd()
   end
   return fn.fnamemodify(file, ":p:h")
