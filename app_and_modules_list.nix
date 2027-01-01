@@ -84,6 +84,7 @@ assert lib.assertMsg (unknownTags == [ ])
         ++ importIf (hasTag "desktop") ./modules/desktop/wayland_wm_base.nix
         ++ importIf (hasTag "desktop") ./modules/desktop/wayland_rofi.nix
         ++ importIf (hasTag "desktop") ./modules/desktop/wayland_wm_umbriel.nix
+        ++ importIf (hasTag "x240") ./modules/desktop/wayvnc_headless.nix
         ++ importIf (hasTag "desktop") ./modules/desktop/remote_touchpad.nix
         ++ importIf (hasTag "desktop") ./modules/desktop/wayland_copyq.nix
         # ++ importIf (hasTag "desktop") ./modules/desktop/wayland_bar_dms.nix
