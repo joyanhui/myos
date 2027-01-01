@@ -1683,9 +1683,7 @@ end
 
 local Welcome = {}
 function Welcome.show()
-  if fn.argc() > 0 or api.nvim_buf_get_name(0) ~= "" or api.nvim_buf_line_count(0) > 1 then
-    return
-  end
+  if fn.argc() > 0 or api.nvim_buf_get_name(0) ~= "" or api.nvim_buf_line_count(0) > 1 then return end
   local buffer = api.nvim_get_current_buf()
   local art = {
     "██            ██      ██    ██      ██                  ██      ██    ██      ██    ██████████    ██      ██",
@@ -1694,66 +1692,48 @@ function Welcome.show()
     "██                ██        ██    ████                  ██    ████      ██  ██          ██        ██      ██",
     "██████████        ██        ██      ██                  ██      ██        ██        ██████████    ██      ██",
   }
-  local hints = {
-    "Space e    File Tree",
-    "Space f f  Find Files",
-    "Space /    Search Text",
-    "Space g g  Lazygit",
-    "Space q q  Quit",
-  }
+  local hints = { "Space e    File Tree", "Space f f  Find Files", "Space /    Search Text", "Space g g  Lazygit", "Space q q  Quit" }
   local function render()
-    if not api.nvim_buf_is_valid(buffer) or vim.bo[buffer].filetype ~= "lyn-welcome" then
-      return
+    if not api.nvim_buf_is_valid(buffer) or vim.bo[buffer].filetype ~= "lyn-welcome" then return end
+    local width, height = api.nvim_win_get_width(0), api.nvim_win_get_height(0)
+    local shown = art
+    if width < 58 then
+      shown = { "LYN-NVIM" }
+    elseif width < 112 then
+      shown = vim.tbl_map(function(line) return line:gsub("██", "█"):gsub("  ", " ") end, art)
     end
-    local width = api.nvim_win_get_width(0)
-    local height = api.nvim_win_get_height(0)
-    local lines, marks = {}, {}
-    local function centered(text, highlight)
+    local lines = {}
+    for _ = 1, math.max(1, math.floor((height - #shown - #hints - 1) / 2)) do lines[#lines + 1] = "" end
+    local function centered(text)
       local padding = math.max(0, math.floor((width - fn.strchars(text)) / 2))
       lines[#lines + 1] = string.rep(" ", padding) .. text
-      if highlight then
-        marks[#marks + 1] = { #lines - 1, padding, highlight }
-      end
+      return padding
     end
-    local shown_art = art
-    if width < 58 then
-      shown_art = { "LYN-NVIM" }
-    elseif width < 112 then
-      shown_art = {}
-      for _, line in ipairs(art) do
-        shown_art[#shown_art + 1] = line:gsub("██", "█"):gsub("  ", " ")
-      end
-    end
-    for _ = 1, math.max(1, math.floor((height - #shown_art - #hints - 2) / 2)) do
-      lines[#lines + 1] = ""
-    end
-    local colors = { Theme.palette.blue, Theme.palette.blue, Theme.palette.blue, Theme.palette.blue, Theme.palette.blue }
-    for index, line in ipairs(shown_art) do
-      api.nvim_set_hl(0, "LynWelcome" .. index, { fg = colors[index] or Theme.palette.blue, bold = true })
-      centered(line, "LynWelcome" .. index)
-    end
+    local art_start = #lines
+    local paddings = {}
+    for _, line in ipairs(shown) do paddings[#paddings + 1] = centered(line) end
     lines[#lines + 1] = ""
-    for _, hint in ipairs(hints) do
-      centered(hint, "Comment")
-    end
+    for _, hint in ipairs(hints) do centered(hint) end
     vim.bo[buffer].modifiable = true
     api.nvim_buf_set_lines(buffer, 0, -1, false, lines)
     vim.bo[buffer].modifiable = false
+    api.nvim_set_hl(0, "LynWelcomeGray", { fg = Theme.palette.subtext1, bold = true })
+    api.nvim_set_hl(0, "LynWelcomeBlue", { fg = Theme.palette.blue, bold = true })
     local namespace = api.nvim_create_namespace("lyn-welcome")
     api.nvim_buf_clear_namespace(buffer, namespace, 0, -1)
-    for _, mark in ipairs(marks) do
-      api.nvim_buf_add_highlight(buffer, namespace, mark[3], mark[1], mark[2], -1)
+    for index, line in ipairs(shown) do
+      local split = paddings[index] + vim.str_byteindex(line, math.floor(fn.strchars(line) / 2))
+      api.nvim_buf_add_highlight(buffer, namespace, "LynWelcomeGray", art_start + index - 1, paddings[index], split)
+      api.nvim_buf_add_highlight(buffer, namespace, "LynWelcomeBlue", art_start + index - 1, split, -1)
+    end
+    for index = 1, #hints do
+      api.nvim_buf_add_highlight(buffer, namespace, "Comment", art_start + #shown + index, 0, -1)
     end
   end
-  vim.bo[buffer].buftype = "nofile"
-  vim.bo[buffer].bufhidden = "wipe"
-  vim.bo[buffer].buflisted = false
+  vim.bo[buffer].buftype, vim.bo[buffer].bufhidden, vim.bo[buffer].buflisted = "nofile", "wipe", false
   vim.bo[buffer].filetype = "lyn-welcome"
   api.nvim_buf_set_name(buffer, "LYN-nvim")
-  vim.wo.number = false
-  vim.wo.relativenumber = false
-  vim.wo.signcolumn = "no"
-  vim.wo.cursorline = false
+  vim.wo.number, vim.wo.relativenumber, vim.wo.signcolumn, vim.wo.cursorline = false, false, "no", false
   render()
   vim.schedule(render)
   api.nvim_create_autocmd("VimResized", { group = autocmd_group, callback = render })
