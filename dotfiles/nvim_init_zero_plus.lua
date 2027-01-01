@@ -1709,7 +1709,7 @@ function Welcome.show()
     local height = api.nvim_win_get_height(0)
     local lines, marks = {}, {}
     local function centered(text, highlight)
-      local padding = math.max(0, math.floor((width - fn.strdisplaywidth(text)) / 2))
+      local padding = math.max(0, math.floor((width - fn.strchars(text)) / 2))
       lines[#lines + 1] = string.rep("", padding) .. text
       if highlight then
         marks[#marks + 1] = { #lines - 1, padding, highlight }
