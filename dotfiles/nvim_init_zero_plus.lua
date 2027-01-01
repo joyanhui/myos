@@ -42,7 +42,39 @@ local autocmd_group = api.nvim_create_augroup("NzpCore", { clear = true })
 
 local Buffers, Diagnostics, Float, Format, Icons, LeaderMenu, Search, Session, Tools, Tree = {}, {}, {}, {}, {}, {}, {}, {}, {}, {}
 
+local binary_extensions = { exe = true, dll = true, so = true, dylib = true, o = true, a = true, obj = true, lib = true, bin = true, raw = true, dat = true, zip = true, tar = true, gz = true, xz = true, bz2 = true, zst = true, rar = true, ["7z"] = true, deb = true, rpm = true, apk = true, ipa = true, iso = true, img = true, dmg = true, msi = true, class = true, jar = true, war = true, pyc = true, wasm = true, elf = true, ko = true, sys = true, com = true, db = true, sqlite = true, sqlite3 = true, ttf = true, otf = true, woff = true, woff2 = true, mp3 = true, flac = true, wav = true, ogg = true, m4a = true, aac = true, doc = true, docx = true, xls = true, xlsx = true, ppt = true, pptx = true }
+local preview_extensions = { png = true, jpg = true, jpeg = true, jfif = true, gif = true, bmp = true, webp = true, tiff = true, tif = true, heic = true, heif = true, avif = true, ico = true, cur = true, svg = true, jxl = true, jp2 = true, psd = true, tga = true, pdf = true, mp4 = true, mkv = true, webm = true, mov = true, avi = true, m4v = true, flv = true, wmv = true }
+local function is_binary_file(path)
+  local extension = fn.fnamemodify(path, ":e"):lower()
+  if preview_extensions[extension] then
+    return false
+  end
+  if binary_extensions[extension] then
+    return true
+  end
+  local handle = io.open(path, "rb")
+  if not handle then
+    return false
+  end
+  local head = handle:read(8192) or ""
+  handle:close()
+  return head:find("%z") ~= nil
+end
 local function open_in_main_window(path)
+  if is_binary_file(path) then
+    local buffer = api.nvim_create_buf(false, true)
+    local message = " Binary file, not opened: " .. fn.fnamemodify(path, ":t") .. " "
+    local width = math.min(vim.o.columns - 4, #message + 2)
+    local window = Float.make(buffer, width, 1, math.floor((vim.o.columns - width) / 2), math.floor(vim.o.lines / 2), "Binary File", " q close ")
+    api.nvim_buf_set_lines(buffer, 0, -1, false, { message })
+    vim.bo[buffer].modifiable = false
+    keymap("n", "q", function() Float.close(buffer, window) end, { buffer = buffer, desc = "Close" })
+    keymap("n", "<Esc>", function() Float.close(buffer, window) end, { buffer = buffer, desc = "Close" })
+    vim.defer_fn(function()
+      if api.nvim_win_is_valid(window) then Float.close(buffer, window) end
+    end, 2500)
+    return
+  end
   for _, window in ipairs(api.nvim_tabpage_list_wins(0)) do
     if window ~= Tree.window and api.nvim_win_get_config(window).relative == "" then
       api.nvim_set_current_win(window)
@@ -619,6 +651,9 @@ function Tree.render()
     end)
     for _, name in ipairs(names) do
       local path = vim.fs.joinpath(dir, name)
+      if name == ".git" or (not Tree.show_hidden and name:sub(1, 1) == ".") or (not Tree.show_ignored and Tree.ignored[path]) then
+        goto continue
+      end
       local is_dir = fn.isdirectory(path) == 1
       local indent = string.rep("  ", depth)
       local open = is_dir and Tree.expanded[path]
@@ -633,6 +668,13 @@ function Tree.render()
       if open then
         walk(path, depth + 1)
       end
+      ::continue::
+    end
+  end
+  Tree.ignored = {}
+  if not Tree.show_ignored and fn.executable("git") == 1 then
+    for _, line in ipairs(fn.systemlist({ "git", "-C", Tree.root, "ls-files", "--others", "--ignored", "--exclude-standard", "--directory" })) do
+      Tree.ignored[vim.fs.normalize(vim.fs.joinpath(Tree.root, (line:gsub("/$", ""))))] = true
     end
   end
   walk(Tree.root, 0)
@@ -727,7 +769,7 @@ function Tree.setup_buffer()
   tree_keymap("a", function()
     local entry = Tree.entry()
     local base = entry and (entry.is_dir and entry.path or fn.fnamemodify(entry.path, ":h")) or Tree.root
-    vim.ui.input({ prompt = "New file or dir/ : " }, function(value)
+    Float.prompt("New File or Dir (end with / for dir)", "", function(value)
       if not value or value == "" then
         return
       end
@@ -742,31 +784,39 @@ function Tree.setup_buffer()
       end
       Tree.expanded[base] = true
       Tree.render()
-    end)
+    end, base)
   end, "Add")
   tree_keymap("d", function()
     local entry = Tree.entry()
     if not entry then
       return
     end
-    if fn.confirm("Delete " .. entry.name .. "?", "&Yes\n&No", 2) == 1 then
+    Float.confirm("Delete", "Delete " .. entry.name .. "?", function()
       fn.delete(entry.path, entry.is_dir and "rf" or "")
       Tree.render()
-    end
+    end)
   end, "Delete")
   tree_keymap("r", function()
     local entry = Tree.entry()
     if not entry then
       return
     end
-    vim.ui.input({ prompt = "Rename: ", default = entry.name }, function(value)
+    Float.prompt("Rename", entry.name, function(value)
       if not value or value == "" or value == entry.name then
         return
       end
       fn.rename(entry.path, vim.fs.joinpath(fn.fnamemodify(entry.path, ":h"), value))
       Tree.render()
-    end)
+    end, fn.fnamemodify(entry.path, ":h"))
   end, "Rename")
+  tree_keymap("H", function()
+    Tree.show_hidden = not Tree.show_hidden
+    Tree.render()
+  end, "Toggle Hidden")
+  tree_keymap("I", function()
+    Tree.show_ignored = not Tree.show_ignored
+    Tree.render()
+  end, "Toggle Ignored")
   tree_keymap("<LeftMouse>", function()
     local pos = fn.getmousepos()
     if pos.winid == Tree.window and pos.line >= 1 then
@@ -815,7 +865,23 @@ function Tree.toggle(dir, kind)
   end
   Tree.render()
   api.nvim_set_current_win(Tree.window)
+  if not Tree.refresh_timer then
+    Tree.refresh_timer = vim.uv.new_timer()
+    Tree.refresh_timer:start(3000, 3000, vim.schedule_wrap(function()
+      if Tree.window and api.nvim_win_is_valid(Tree.window) then
+        Tree.render()
+      end
+    end))
+  end
 end
+api.nvim_create_autocmd({ "FocusGained", "BufWritePost", "ShellCmdPost" }, {
+  group = autocmd_group,
+  callback = function()
+    if Tree.window and api.nvim_win_is_valid(Tree.window) then
+      Tree.render()
+    end
+  end,
+})
 
 local last_file_dir = nil
 api.nvim_create_autocmd("BufEnter", {
@@ -1260,6 +1326,8 @@ function Float.picker(options)
       query = query:sub(1, -2)
       selected = 1
       update()
+    elseif key == "\9" and complete_fn then
+      input = complete_fn(input)
     elseif key == "\21" then
       query = ""
       selected = 1
@@ -1449,11 +1517,11 @@ function Search.replace(scope)
   if not has_external_tool("rg", "Search and replace") then
     return
   end
-  vim.ui.input({ prompt = "Find (literal): ", default = fn.expand("<cword>") }, function(needle)
+  Float.prompt("Find (literal)", fn.expand("<cword>"), function(needle)
     if not needle or needle == "" or needle:find("\n", 1, true) then
       return
     end
-    vim.ui.input({ prompt = ("Replace %q with: "):format(needle), default = "" }, function(replacement)
+    Float.prompt(("Replace %q with"):format(needle), "", function(replacement)
       if replacement == nil then
         return
       end
@@ -1473,7 +1541,7 @@ function Search.replace(scope)
       end
       fn.setqflist({}, "", { title = "Replace: " .. needle, items = entries })
       vim.cmd("copen")
-      vim.ui.input({ prompt = ("%d matches, replace? [y/N]: "):format(#entries) }, function(answer)
+      Float.prompt(("%d matches, replace? [y/N]"):format(#entries), "", function(answer)
         if not answer or not answer:lower():match("^y") then
           return
         end
@@ -1724,6 +1792,8 @@ function Float.command_line(visual)
       candidates = {}
       candidate_index = 0
       update()
+    elseif key == "\9" and complete_fn then
+      input = complete_fn(input)
     elseif key == "\21" then
       input = ""
       candidates = {}
@@ -1773,8 +1843,8 @@ function Float.command_line(visual)
   end
 end
 
-function Float.input_box(title, prefix, footer, history_name, on_enter, on_change)
-  local input = ""
+function Float.input_box(title, prefix, footer, history_name, on_enter, on_change, initial, complete_fn)
+  local input = initial or ""
   local history_index = fn.histnr(history_name) + 1
   local buffer = api.nvim_create_buf(false, true)
   local width = math.min(80, math.floor(vim.o.columns * 0.7))
@@ -1802,6 +1872,8 @@ function Float.input_box(title, prefix, footer, history_name, on_enter, on_chang
       return
     elseif key == "\127" or key == "\8" or key == "\128kb" then
       input = vim.fn.strcharpart(input, 0, math.max(fn.strchars(input) - 1, 0))
+    elseif key == "\9" and complete_fn then
+      input = complete_fn(input)
     elseif key == "\21" then
       input = ""
     elseif key == "\128ku" then
@@ -1825,6 +1897,48 @@ function Float.input_box(title, prefix, footer, history_name, on_enter, on_chang
   end
 end
 
+function Float.prompt(title, initial, on_enter, base_dir)
+  local function complete(input)
+    local dir_part, name_part = input:match("^(.*/)([^/]*)$")
+    dir_part = dir_part or ""
+    name_part = name_part or input
+    local directory = base_dir and vim.fs.joinpath(base_dir, dir_part) or dir_part
+    if directory == "" then directory = "." end
+    local matches = {}
+    for _, name in ipairs(fn.readdir(directory)) do
+      if name:sub(1, #name_part) == name_part then
+        matches[#matches + 1] = name
+      end
+    end
+    table.sort(matches)
+    if #matches == 0 then
+      return input
+    end
+    local common = matches[1]
+    for _, name in ipairs(matches) do
+      while name:sub(1, #common) ~= common do
+        common = common:sub(1, -2)
+      end
+    end
+    if #matches == 1 and fn.isdirectory(vim.fs.joinpath(directory, matches[1])) == 1 then
+      common = common .. "/"
+    end
+    return dir_part .. common
+  end
+  Float.input_box(title, ">", " Enter confirm - Tab complete - Esc cancel ", "input", on_enter, nil, initial, base_dir and complete or nil)
+end
+function Float.confirm(title, message, on_yes)
+  local buffer = api.nvim_create_buf(false, true)
+  local width = math.min(vim.o.columns - 4, math.max(40, #message + 4))
+  local window = Float.make(buffer, width, 1, math.floor((vim.o.columns - width) / 2), math.floor(vim.o.lines / 3), title, " y yes - n/Esc no ")
+  api.nvim_buf_set_lines(buffer, 0, -1, false, { "  " .. message })
+  vim.bo[buffer].modifiable = false
+  local function close() Float.close(buffer, window) end
+  keymap("n", "y", function() close() on_yes() end, { buffer = buffer, desc = "Yes" })
+  keymap("n", "n", close, { buffer = buffer, desc = "No" })
+  keymap("n", "<Esc>", close, { buffer = buffer, desc = "No" })
+  keymap("n", "q", close, { buffer = buffer, desc = "No" })
+end
 function Search.current_file(backward)
   local origin = api.nvim_win_get_cursor(0)
   Float.input_box(backward and "Search Backward" or "Search", backward and "?" or "/", " Enter search - n next - Shift-n previous - Up/Down history - Esc cancel ", "search", function(pattern)
@@ -2244,7 +2358,7 @@ function Keymaps.register()
       lines[#lines + 1] = letters:sub(index, index) .. "  " .. name
     end
     notify(table.concat(lines, "\n"))
-    vim.ui.input({ prompt = "Pick Buffer: " }, function(value)
+    Float.prompt("Pick Buffer", "", function(value)
       local index = value and letters:find(value:sub(1, 1), 1, true)
       if index and buffers[index] then
         api.nvim_set_current_buf(buffers[index])
@@ -2447,7 +2561,7 @@ function Keymaps.register()
   end, { desc = "Lsp Info" })
   keymap("n", "<leader>ss", vim.lsp.buf.document_symbol, { desc = "LSP Symbols" })
   keymap("n", "<leader>sS", function()
-    vim.ui.input({ prompt = "Workspace Symbol: " }, function(value)
+    Float.prompt("Workspace Symbol", "", function(value)
       if value and value ~= "" then
         vim.lsp.buf.workspace_symbol(value)
       end

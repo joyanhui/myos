@@ -53,3 +53,7 @@
 - ImageMagick（magick 或 convert）：图片和 PDF 预览渲染，没有则预览不可用。
 - ffmpeg：视频第一帧预览；mpv：弹窗终端里播放视频。
 - kitty 或 ghostty 终端：图片和 PDF 真图预览，没有则退回半块字符预览。
+- ghostscript（gs）：ImageMagick 转 PDF 时需要，没有则 PDF 预览不可用，图片预览不受影响。
+- ImageMagick 的格式支持库：heic、avif、jxl、svg 等格式能不能预览取决于系统里 ImageMagick 装了哪些格式库，缺哪个格式哪个格式预览失败，其他格式不受影响。
+- tmux（可选）：在 tmux 里用时，真图预览和 osc52 剪贴板需要 tmux 开 allow-passthrough 和 set-clipboard，没有或没开则退回半块字符预览、空格 y 不能复制到本地剪贴板。
+- 支持真彩色的终端：配色按真彩色设计，终端不支持时颜色会变样，功能不受影响。
