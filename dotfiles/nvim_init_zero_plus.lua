@@ -125,7 +125,7 @@ vim.o.shiftround = true
 vim.o.shiftwidth = 2
 vim.o.shortmess = vim.o.shortmess .. "WIcC"
 vim.o.showmode = false
-vim.o.showtabline = 2
+vim.o.showtabline = 0
 vim.o.sidescrolloff = 8
 vim.o.signcolumn = "yes"
 vim.o.smartcase = true
@@ -365,6 +365,21 @@ function _G.NzpTabline()
   return table.concat(parts) .. "%#TabLineFill#"
 end
 vim.o.tabline = "%!v:lua.NzpTabline()"
+local function update_tabline_visibility()
+  local count = 0
+  for _, buffer in ipairs(api.nvim_list_bufs()) do
+    if vim.bo[buffer].buflisted and vim.bo[buffer].buftype == "" and api.nvim_buf_get_name(buffer) ~= "" then
+      count = count + 1
+    end
+  end
+  vim.o.showtabline = (count > 1 or #api.nvim_list_tabpages() > 1) and 2 or 0
+end
+api.nvim_create_autocmd({ "BufAdd", "BufDelete", "BufWipeout", "BufEnter", "TabNew", "TabClosed", "VimEnter" }, {
+  group = autocmd_group,
+  callback = function()
+    vim.schedule(update_tabline_visibility)
+  end,
+})
 
 api.nvim_create_autocmd({ "FocusGained", "TermClose", "TermLeave" }, {
   group = autocmd_group,
@@ -1729,6 +1744,16 @@ function LeaderMenu.show(mode)
 end
 
 
+api.nvim_create_autocmd({ "VimEnter", "BufEnter", "LspAttach" }, {
+  group = autocmd_group,
+  callback = function()
+    vim.schedule(function()
+      LeaderMenu.cache = {}
+      LeaderMenu.maps("n")
+      LeaderMenu.maps("x")
+    end)
+  end,
+})
 function Float.command_line(visual)
   local input = visual and "'<,'>" or ""
   local candidates = {}
@@ -2365,6 +2390,20 @@ function Keymaps.register()
       end
     end)
   end, { desc = "Pick Buffer" })
+  for index = 1, 10 do
+    keymap({ "n", "i" }, "<A-" .. (index % 10) .. ">", function()
+      local buffer = Buffers.ordered()[index]
+      if buffer then
+        api.nvim_set_current_buf(buffer)
+      end
+    end, { desc = "Go to Buffer " .. index })
+    keymap("n", "<leader>b" .. (index % 10), function()
+      local buffer = Buffers.ordered()[index]
+      if buffer then
+        api.nvim_set_current_buf(buffer)
+      end
+    end, { desc = "Go to Buffer " .. index })
+  end
   keymap({ "i", "n", "s" }, "<esc>", function()
     vim.cmd("nohlsearch")
     if vim.snippet and vim.snippet.active() then
