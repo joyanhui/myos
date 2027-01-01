@@ -1071,6 +1071,8 @@ function Tree.toggle(dir, kind)
     vim.wo[Tree.window].number = false
     vim.wo[Tree.window].relativenumber = false
     vim.wo[Tree.window].signcolumn = "no"
+    vim.wo[Tree.window].foldcolumn = "0"
+    vim.wo[Tree.window].statuscolumn = ""
     vim.wo[Tree.window].cursorline = true
     vim.wo[Tree.window].wrap = false
     vim.wo[Tree.window].statusline = " Explorer"
