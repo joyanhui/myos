@@ -110,6 +110,11 @@ vim.o.wildoptions = "pum,fuzzy"
 vim.o.winminwidth = 5
 vim.o.wrap = false
 pcall(vim.cmd.colorscheme, "habamax")
+api.nvim_set_hl(0, "NzpFloat", { bg = "#1a1d29", fg = "#d6deeb" })
+api.nvim_set_hl(0, "NzpFloatBorder", { bg = "#1a1d29", fg = "#7aa2f7" })
+api.nvim_set_hl(0, "NzpFloatTitle", { bg = "#1a1d29", fg = "#7aa2f7", bold = true })
+api.nvim_set_hl(0, "NzpFloatSelection", { bg = "#2d334d", fg = "#ffffff", bold = true })
+api.nvim_set_hl(0, "NzpFloatPrompt", { bg = "#1a1d29", fg = "#7aa2f7", bold = true })
 
 if vim.env.SSH_CONNECTION then
   vim.o.clipboard = ""
@@ -693,10 +698,10 @@ map("n", "<leader>fE", function()
   explorer(current_file_dir(), "file")
 end, { desc = "Explorer (Current File Dir)" })
 
-local function float_window(buf, title)
-  local width = math.floor(vim.o.columns * 0.9)
-  local height = math.floor(vim.o.lines * 0.85)
-  return api.nvim_open_win(buf, true, {
+local function float_window(buf, title, footer)
+  local width = math.floor(vim.o.columns * 0.92)
+  local height = math.floor(vim.o.lines * 0.88)
+  local window = api.nvim_open_win(buf, true, {
     relative = "editor",
     width = width,
     height = height,
@@ -704,14 +709,19 @@ local function float_window(buf, title)
     row = math.floor((vim.o.lines - height) / 2),
     style = "minimal",
     border = "rounded",
-    title = title,
+    title = " " .. title .. " ",
+    title_pos = "center",
+    footer = footer or " q 关闭 ",
+    footer_pos = "center",
   })
+  vim.wo[window].winhighlight = "NormalFloat:NzpFloat,FloatBorder:NzpFloatBorder,FloatTitle:NzpFloatTitle,FloatFooter:NzpFloatBorder"
+  return window
 end
 
 local function float_term(cmd, opts)
   opts = opts or {}
   local buf = api.nvim_create_buf(false, true)
-  local window = float_window(buf, opts.title or "")
+  local window = float_window(buf, opts.title or "", opts.footer)
   fn.termopen(cmd, {
     cwd = opts.cwd,
     env = opts.env,
@@ -742,7 +752,7 @@ local function lazygit(cwd, filter)
     cmd[#cmd + 1] = "-f"
     cmd[#cmd + 1] = filter
   end
-  float_term(cmd, { cwd = cwd, title = "lazygit" })
+  float_term(cmd, { cwd = cwd, title = "lazygit · " .. fn.fnamemodify(cwd, ":~") })
 end
 
 map("n", "<leader>gg", function()
@@ -761,7 +771,7 @@ local function yazi(path)
   end
   local chooser = fn.tempname()
   float_term({ "yazi", "--chooser-file", chooser, path }, {
-    title = "yazi",
+    title = "yazi · " .. fn.fnamemodify(path, ":~"),
     env = { EDITOR = "nvim" },
     on_exit = function()
       if fn.filereadable(chooser) == 1 then
@@ -799,10 +809,10 @@ local function toggle_terminal(cwd)
   end
   if not terminal_buf or not api.nvim_buf_is_valid(terminal_buf) then
     terminal_buf = api.nvim_create_buf(false, true)
-    terminal_win = float_window(terminal_buf, "terminal")
+    terminal_win = float_window(terminal_buf, "terminal · " .. fn.fnamemodify(cwd or fn.getcwd(), ":~"), " Ctrl-/ 关闭 ")
     fn.termopen(vim.o.shell, { cwd = cwd })
   else
-    terminal_win = float_window(terminal_buf, "terminal")
+    terminal_win = float_window(terminal_buf, "terminal · " .. fn.fnamemodify(cwd or fn.getcwd(), ":~"), " Ctrl-/ 关闭 ")
   end
   vim.cmd("startinsert")
 end
@@ -1170,6 +1180,102 @@ map("n", "<leader>dq", function()
   vim.cmd("copen")
 end, { desc = "Diagnostics to Quickfix" })
 
+local function float_picker(opts)
+  local query = opts.initial or ""
+  local selected = 1
+  local items = {}
+  local buf = api.nvim_create_buf(false, true)
+  local width = math.floor(vim.o.columns * 0.8)
+  local height = math.floor(vim.o.lines * 0.7)
+  local window = api.nvim_open_win(buf, true, {
+    relative = "editor",
+    width = width,
+    height = height,
+    col = math.floor((vim.o.columns - width) / 2),
+    row = math.floor((vim.o.lines - height) / 2),
+    style = "minimal",
+    border = "rounded",
+    title = " " .. opts.title .. " ",
+    title_pos = "center",
+    footer = " 输入筛选 · ↑↓/Ctrl-n/p 选择 · Enter 打开 · Esc 关闭 ",
+    footer_pos = "center",
+  })
+  vim.wo[window].winhighlight = "NormalFloat:NzpFloat,FloatBorder:NzpFloatBorder,FloatTitle:NzpFloatTitle,FloatFooter:NzpFloatBorder,CursorLine:NzpFloatSelection"
+  vim.wo[window].cursorline = true
+  vim.wo[window].wrap = false
+  local namespace = api.nvim_create_namespace("NzpPicker")
+
+  local function update()
+    items = opts.items(query)
+    if selected > #items then
+      selected = math.max(#items, 1)
+    end
+    local lines = { "  " .. query, string.rep("─", width) }
+    for _, item in ipairs(items) do
+      lines[#lines + 1] = "  " .. item.label
+    end
+    if #items == 0 then
+      lines[#lines + 1] = "  " .. (opts.empty or "没有匹配")
+    end
+    vim.bo[buf].modifiable = true
+    api.nvim_buf_set_lines(buf, 0, -1, false, lines)
+    vim.bo[buf].modifiable = false
+    api.nvim_buf_clear_namespace(buf, namespace, 0, -1)
+    api.nvim_buf_add_highlight(buf, namespace, "NzpFloatPrompt", 0, 0, 2)
+    if #items > 0 then
+      api.nvim_win_set_cursor(window, { selected + 2, 0 })
+    else
+      api.nvim_win_set_cursor(window, { 1, 2 + #query })
+    end
+    vim.cmd("redraw")
+  end
+
+  local function close()
+    if api.nvim_win_is_valid(window) then
+      api.nvim_win_close(window, true)
+    end
+    if api.nvim_buf_is_valid(buf) then
+      api.nvim_buf_delete(buf, { force = true })
+    end
+  end
+
+  update()
+  while true do
+    local ok, key = pcall(fn.getcharstr)
+    if not ok or key == "\27" or key == "\3" then
+      close()
+      return
+    elseif key == "\r" or key == "\n" then
+      local item = items[selected]
+      close()
+      if item then
+        vim.schedule(function()
+          opts.on_select(item)
+        end)
+      end
+      return
+    elseif key == "\127" or key == "\8" or key == "\128kb" then
+      query = query:sub(1, -2)
+      selected = 1
+      update()
+    elseif key == "\21" then
+      query = ""
+      selected = 1
+      update()
+    elseif key == "\14" or key == "\128kd" then
+      selected = math.min(selected + 1, math.max(#items, 1))
+      update()
+    elseif key == "\16" or key == "\128ku" then
+      selected = math.max(selected - 1, 1)
+      update()
+    elseif #key >= 1 and key:byte(1) >= 32 then
+      query = query .. key
+      selected = 1
+      update()
+    end
+  end
+end
+
 local function list_files(cwd)
   local result = vim.system({ "rg", "--files", "--hidden", "--glob", "!.git" }, { cwd = cwd, text = true, timeout = 15000 }):wait()
   return vim.split((result and result.stdout) or "", "\n", { trimempty = true })
@@ -1180,26 +1286,24 @@ local function find_files(cwd)
     return
   end
   local files = list_files(cwd)
-  vim.ui.input({ prompt = "File: " }, function(value)
-    if not value or value == "" then
-      return
-    end
-    local matches = fn.matchfuzzy(files, value)
-    if #matches == 0 then
-      notify("没有匹配的文件：" .. value)
-      return
-    end
-    if #matches == 1 then
-      vim.cmd("edit " .. fn.fnameescape(vim.fs.joinpath(cwd, matches[1])))
-      return
-    end
-    local items = {}
-    for _, file in ipairs(matches) do
-      items[#items + 1] = { filename = vim.fs.joinpath(cwd, file), lnum = 1, col = 1, text = file }
-    end
-    fn.setqflist({}, " ", { title = "Files: " .. value, items = items })
-    vim.cmd("copen")
-  end)
+  float_picker({
+    title = "Find Files · " .. fn.fnamemodify(cwd, ":~"),
+    empty = "没有匹配的文件",
+    items = function(query)
+      local matches = query == "" and files or fn.matchfuzzy(files, query)
+      local items = {}
+      for index, file in ipairs(matches) do
+        if index > 300 then
+          break
+        end
+        items[#items + 1] = { label = file, file = vim.fs.joinpath(cwd, file) }
+      end
+      return items
+    end,
+    on_select = function(item)
+      vim.cmd("edit " .. fn.fnameescape(item.file))
+    end,
+  })
 end
 
 map("n", "<leader>ff", function()
@@ -1216,24 +1320,25 @@ map("n", "<leader>fF", function()
 end, { desc = "Find Files (cwd)" })
 
 map("n", "<leader>fb", function()
-  local buffers = {}
-  for _, buf in ipairs(api.nvim_list_bufs()) do
-    if vim.bo[buf].buflisted then
-      buffers[#buffers + 1] = buf
-    end
-  end
-  vim.ui.select(buffers, {
-    prompt = "Buffers",
-    format_item = function(buf)
-      local name = api.nvim_buf_get_name(buf)
-      name = name == "" and "[No Name]" or fn.fnamemodify(name, ":~:.")
-      return name .. (vim.bo[buf].modified and " [+]" or "")
+  local buffers = ordered_buffers()
+  float_picker({
+    title = "Buffers",
+    items = function(query)
+      local items = {}
+      for _, buf in ipairs(buffers) do
+        local name = api.nvim_buf_get_name(buf)
+        name = name == "" and "[No Name]" or fn.fnamemodify(name, ":~:.")
+        local label = name .. (vim.bo[buf].modified and " [+]" or "")
+        if query == "" or label:lower():find(query:lower(), 1, true) then
+          items[#items + 1] = { label = label, buf = buf }
+        end
+      end
+      return items
     end,
-  }, function(buf)
-    if buf then
-      api.nvim_set_current_buf(buf)
-    end
-  end)
+    on_select = function(item)
+      api.nvim_set_current_buf(item.buf)
+    end,
+  })
 end, { desc = "Buffers" })
 
 local function recent_files(cwd_only)
@@ -1248,16 +1353,23 @@ local function recent_files(cwd_only)
     notify("没有最近打开的文件")
     return
   end
-  vim.ui.select(files, {
-    prompt = "Recent",
-    format_item = function(file)
-      return fn.fnamemodify(file, ":~:.")
+  float_picker({
+    title = "Recent",
+    items = function(query)
+      local matches = query == "" and files or fn.matchfuzzy(files, query)
+      local items = {}
+      for index, file in ipairs(matches) do
+        if index > 300 then
+          break
+        end
+        items[#items + 1] = { label = fn.fnamemodify(file, ":~:."), file = file }
+      end
+      return items
     end,
-  }, function(file)
-    if file then
-      vim.cmd("edit " .. fn.fnameescape(file))
-    end
-  end)
+    on_select = function(item)
+      vim.cmd("edit " .. fn.fnameescape(item.file))
+    end,
+  })
 end
 
 map("n", "<leader>fr", function()
@@ -1297,23 +1409,35 @@ local function grep(cwd, pattern)
   if not has_tool("rg", "全文搜索") then
     return
   end
-  local function run(value)
-    if not value or value == "" then
-      return
-    end
-    local entries = rg_entries(value, { cwd = cwd })
-    if #entries == 0 then
-      notify("没有匹配：" .. value)
-      return
-    end
-    fn.setqflist({}, " ", { title = "Grep: " .. value, items = entries })
-    vim.cmd("copen")
-  end
-  if pattern then
-    run(pattern)
-  else
-    vim.ui.input({ prompt = "Grep: " }, run)
-  end
+  float_picker({
+    title = "Grep · " .. fn.fnamemodify(cwd, ":~"),
+    initial = pattern or "",
+    empty = "输入至少 2 个字符开始搜索",
+    items = function(query)
+      if #query < 2 then
+        return {}
+      end
+      local entries = rg_entries(query, { cwd = cwd })
+      local items = {}
+      for index, entry in ipairs(entries) do
+        if index > 300 then
+          break
+        end
+        local relative = entry.filename:sub(#cwd + 2)
+        items[#items + 1] = {
+          label = ("%s:%d: %s"):format(relative, entry.lnum, entry.text),
+          file = entry.filename,
+          lnum = entry.lnum,
+          col = entry.col,
+        }
+      end
+      return items
+    end,
+    on_select = function(item)
+      vim.cmd("edit " .. fn.fnameescape(item.file))
+      pcall(api.nvim_win_set_cursor, 0, { item.lnum, math.max(item.col - 1, 0) })
+    end,
+  })
 end
 
 map("n", "<leader>/", function()
@@ -1521,6 +1645,7 @@ local function leader_menu(mode)
       })
       vim.wo[menu_win].wrap = false
       vim.wo[menu_win].cursorline = false
+      vim.wo[menu_win].winhighlight = "NormalFloat:NzpFloat,FloatBorder:NzpFloatBorder,FloatTitle:NzpFloatTitle"
     end
     shown = true
     vim.cmd("redraw")
@@ -1590,3 +1715,141 @@ end, { desc = "Leader Menu", nowait = true })
 map("x", "<Space>", function()
   leader_menu("x")
 end, { desc = "Leader Menu", nowait = true })
+
+local function float_cmdline(visual)
+  local input = visual and "'<,'>" or ""
+  local candidates = {}
+  local candidate_index = 0
+  local history_index = fn.histnr("cmd") + 1
+  local buf = api.nvim_create_buf(false, true)
+  local width = math.min(80, math.floor(vim.o.columns * 0.7))
+  local window = api.nvim_open_win(buf, true, {
+    relative = "editor",
+    width = width,
+    height = 1,
+    col = math.floor((vim.o.columns - width) / 2),
+    row = math.floor(vim.o.lines / 3),
+    style = "minimal",
+    border = "rounded",
+    title = " Command ",
+    title_pos = "center",
+    footer = " Tab 补全 · ↑↓ 历史 · Enter 执行 · Esc 取消 ",
+    footer_pos = "center",
+  })
+  vim.wo[window].winhighlight = "NormalFloat:NzpFloat,FloatBorder:NzpFloatBorder,FloatTitle:NzpFloatTitle,FloatFooter:NzpFloatBorder,CursorLine:NzpFloatSelection"
+  vim.wo[window].cursorline = false
+  vim.wo[window].wrap = false
+  local namespace = api.nvim_create_namespace("NzpCmdline")
+
+  local function update()
+    local lines = { "  : " .. input }
+    if #candidates > 0 then
+      lines[#lines + 1] = string.rep("─", width)
+      for index, candidate in ipairs(candidates) do
+        if index > 10 then
+          break
+        end
+        lines[#lines + 1] = (index == candidate_index and "  ▸ " or "    ") .. candidate
+      end
+    end
+    vim.bo[buf].modifiable = true
+    api.nvim_buf_set_lines(buf, 0, -1, false, lines)
+    vim.bo[buf].modifiable = false
+    api.nvim_win_set_config(window, { height = #lines })
+    api.nvim_buf_clear_namespace(buf, namespace, 0, -1)
+    api.nvim_buf_add_highlight(buf, namespace, "NzpFloatPrompt", 0, 0, 4)
+    if candidate_index > 0 then
+      api.nvim_buf_add_highlight(buf, namespace, "NzpFloatSelection", candidate_index + 1, 0, -1)
+    end
+    api.nvim_win_set_cursor(window, { 1, 4 + #input })
+    vim.cmd("redraw")
+  end
+
+  local function close()
+    if api.nvim_win_is_valid(window) then
+      api.nvim_win_close(window, true)
+    end
+    if api.nvim_buf_is_valid(buf) then
+      api.nvim_buf_delete(buf, { force = true })
+    end
+  end
+
+  update()
+  while true do
+    local ok, key = pcall(fn.getcharstr)
+    if not ok or key == "\27" or key == "\3" then
+      close()
+      return
+    elseif key == "\r" or key == "\n" then
+      local command = input
+      close()
+      if command ~= "" then
+        fn.histadd("cmd", command)
+        vim.schedule(function()
+          local success, err = pcall(vim.cmd, command)
+          if not success then
+            vim.notify(tostring(err):gsub("^vim%.cmd:%d+: ", ""), vim.log.levels.WARN, { title = "Command" })
+          end
+        end)
+      end
+      return
+    elseif key == "\127" or key == "\8" or key == "\128kb" then
+      input = input:sub(1, -2)
+      candidates = {}
+      candidate_index = 0
+      update()
+    elseif key == "\21" then
+      input = ""
+      candidates = {}
+      candidate_index = 0
+      update()
+    elseif key == "\t" then
+      if #candidates == 0 then
+        candidates = fn.getcompletion(input, "cmdline")
+        candidate_index = 0
+      end
+      if #candidates == 1 then
+        local prefix = input:match("^(.*[%s=])") or ""
+        input = prefix .. candidates[1]
+        candidates = {}
+        candidate_index = 0
+      elseif #candidates > 1 then
+        candidate_index = candidate_index % math.min(#candidates, 10) + 1
+        local prefix = input:match("^(.*[%s=])") or ""
+        input = prefix .. candidates[candidate_index]
+      end
+      update()
+    elseif key == "\128ku" then
+      if history_index > 1 then
+        history_index = history_index - 1
+        input = fn.histget("cmd", history_index)
+        candidates = {}
+        candidate_index = 0
+        update()
+      end
+    elseif key == "\128kd" then
+      if history_index < fn.histnr("cmd") then
+        history_index = history_index + 1
+        input = fn.histget("cmd", history_index)
+      else
+        history_index = fn.histnr("cmd") + 1
+        input = ""
+      end
+      candidates = {}
+      candidate_index = 0
+      update()
+    elseif #key >= 1 and key:byte(1) >= 32 then
+      input = input .. key
+      candidates = {}
+      candidate_index = 0
+      update()
+    end
+  end
+end
+
+map("n", ":", function()
+  float_cmdline(false)
+end, { desc = "Command Line" })
+map("x", ":", function()
+  float_cmdline(true)
+end, { desc = "Command Line" })
