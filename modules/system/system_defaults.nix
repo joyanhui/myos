@@ -4,6 +4,7 @@ let
 in
 {
   documentation.nixos.enable = false;
+  services.speechd.enable = false;
   system.stateVersion = stateVersion;
   time.timeZone = "Asia/Shanghai";
   systemd.settings.Manager.RebootWatchdogSec = "10s";
