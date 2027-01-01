@@ -27,8 +27,8 @@
 
           echo "==========================================================="
           echo "== <项目名> devShell =="
-          echo "  Rust 工具链由 rustup 管理，首次进入请执行："
-          echo "    rustup default stable"
+          echo "  Rust 工具链由 rustup 管理，一律用日更版，锁定 nightly-2027-01-01，不用稳定版。首次进入请执行："
+          echo "    rustup default nightly-2027-01-01"
           echo "==========================================================="
         '';
       };

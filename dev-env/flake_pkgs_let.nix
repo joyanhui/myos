@@ -24,9 +24,10 @@ let
     - playwrightPackages / playwrightLibPath：chromium 及运行库路径
     - rustPackages：rustup + LLVM + 编译链接工具；env 含 RUSTFLAGS / sccache 等
       - cargo 子命令不在此处引入，统一由 rustup 管理，首次使用执行：
-          rustup default stable
+          rustup default nightly-2027-01-01
           cargo install cargo-release cargo-nextest cargo-binstall cargo-edit
-          cargo install cargo-tauri cargo-zigbuild（按需）
+          cargo install cargo-tauri（按需）
+      - Rust 一律用日更版，锁定 nightly-2027-01-01，不用稳定版；交叉编译用 zig
       - 全局 PATH 已包含 ~/.cargo/bin，cargo install 后立即可用
     - desktopPackages：Linux 桌面 GUI 依赖（GTK / WebKitGTK / 图形栈），Tauri / Flutter / Electron 通用
     - espPackages：ESP32 工具（espflash / esptool / espup / ldproxy 等）+ esp-idf 动态库与 python 依赖 + pip 国内镜像
@@ -171,10 +172,11 @@ let
     libPath = pkgs.lib.makeLibraryPath (pkgList "openssl|curl|zlib|stdenv.cc.cc.lib");
     serverLibPath = pkgs.lib.makeLibraryPath (pkgList "openssl|sqlite|zlib|libffi");
     rustFlags = "-Cdebuginfo=1 -Ccodegen-units=1 -Clink-arg=-fuse-ld=lld -Csplit-debuginfo=packed -Clink-arg=-Wl,-rpath,${serverLibPath} -Clink-arg=-Wl,-rpath,${desktopPackages.libPath}";
-    # rustup default stable
+    # rustup default nightly-2027-01-01
+    # Rust 一律用日更版，锁定 nightly-2027-01-01，不用稳定版；交叉编译用 zig
     # cargo install cargo-release cargo-nextest cargo-binstall cargo-edit
-    # cargo install cargo-tauri cargo-zigbuild
-    packages = pkgList "rustup|sccache|mold|lldb|llvmPackages_19.clang|llvmPackages_19.libclang|llvmPackages_19.libllvm|llvmPackages_19.lld|gcc|gnumake|cmake|ninja|binutils|patchelf";
+    # cargo install cargo-tauri
+    packages = pkgList "rustup|zig_0_17|sccache|mold|lldb|llvmPackages_19.clang|llvmPackages_19.libclang|llvmPackages_19.libllvm|llvmPackages_19.lld|gcc|gnumake|cmake|ninja|binutils|patchelf";
     env = {
       RUSTFLAGS = rustFlags;
       RUSTC_WRAPPER = "sccache";
