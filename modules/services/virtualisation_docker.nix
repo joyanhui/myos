@@ -9,6 +9,9 @@
       registry-mirrors = [
         "https://docker.m.daocloud.io"
         "https://docker.1ms.run"
+        "https://dockerproxy.net"
+        "https://dockerproxy.com"
+        "https://hub.rat.dev"
       ];
       data-root = "${builtins.dirOf global_settings.repoDir}/docker/data-root";
       userland-proxy = false;
