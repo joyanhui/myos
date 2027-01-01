@@ -147,6 +147,42 @@ function _G.NzpStatusline()
 end
 vim.o.statusline = "%!v:lua.NzpStatusline()"
 
+local buffer_order = {}
+local pinned_buffers = {}
+local function ordered_buffers()
+  local listed = {}
+  for _, buf in ipairs(api.nvim_list_bufs()) do
+    if vim.bo[buf].buflisted then
+      listed[buf] = true
+    end
+  end
+  local order = {}
+  for _, buf in ipairs(buffer_order) do
+    if listed[buf] then
+      order[#order + 1] = buf
+      listed[buf] = nil
+    end
+  end
+  for _, buf in ipairs(api.nvim_list_bufs()) do
+    if listed[buf] then
+      order[#order + 1] = buf
+    end
+  end
+  buffer_order = order
+  local result = {}
+  for _, buf in ipairs(order) do
+    if pinned_buffers[buf] then
+      result[#result + 1] = buf
+    end
+  end
+  for _, buf in ipairs(order) do
+    if not pinned_buffers[buf] then
+      result[#result + 1] = buf
+    end
+  end
+  return result
+end
+
 function _G.NzpBufferClick(buf, _, button)
   if not api.nvim_buf_is_valid(buf) then
     return
@@ -176,18 +212,19 @@ end
 
 function _G.NzpTabline()
   local parts = {}
-  for _, buf in ipairs(api.nvim_list_bufs()) do
-    if vim.bo[buf].buflisted then
-      local name = api.nvim_buf_get_name(buf)
-      name = name == "" and "[No Name]" or fn.fnamemodify(name, ":t")
-      name = name:gsub("%%", "%%%%")
-      if vim.bo[buf].modified then
-        name = name .. " [+]"
-      end
-      local highlight = buf == api.nvim_get_current_buf() and "%#TabLineSel#" or "%#TabLine#"
-      parts[#parts + 1] = highlight .. "%" .. buf .. "@v:lua.NzpBufferClick@ " .. name .. " %X"
-      parts[#parts + 1] = highlight .. "%" .. buf .. "@v:lua.NzpBufferCloseClick@× %X"
+  for _, buf in ipairs(ordered_buffers()) do
+    local name = api.nvim_buf_get_name(buf)
+    name = name == "" and "[No Name]" or fn.fnamemodify(name, ":t")
+    name = name:gsub("%%", "%%%%")
+    if pinned_buffers[buf] then
+      name = "◆ " .. name
     end
+    if vim.bo[buf].modified then
+      name = name .. " [+]"
+    end
+    local highlight = buf == api.nvim_get_current_buf() and "%#TabLineSel#" or "%#TabLine#"
+    parts[#parts + 1] = highlight .. "%" .. buf .. "@v:lua.NzpBufferClick@ " .. name .. " %X"
+    parts[#parts + 1] = highlight .. "%" .. buf .. "@v:lua.NzpBufferCloseClick@× %X"
   end
   local tabs = api.nvim_list_tabpages()
   if #tabs > 1 then
@@ -351,6 +388,125 @@ map("n", "<leader>bi", function()
   end
 end, { desc = "Delete Invisible Buffers" })
 map("n", "<leader>bD", "<cmd>bd<cr>", { desc = "Delete Buffer and Window" })
+
+local function cycle_buffer(step)
+  local buffers = ordered_buffers()
+  if #buffers == 0 then
+    return
+  end
+  local current = api.nvim_get_current_buf()
+  for index, buf in ipairs(buffers) do
+    if buf == current then
+      api.nvim_set_current_buf(buffers[(index - 1 + step) % #buffers + 1])
+      return
+    end
+  end
+  api.nvim_set_current_buf(buffers[1])
+end
+
+map("n", "<S-h>", function()
+  cycle_buffer(-1)
+end, { desc = "Prev Buffer" })
+map("n", "<S-l>", function()
+  cycle_buffer(1)
+end, { desc = "Next Buffer" })
+map("n", "[b", function()
+  cycle_buffer(-1)
+end, { desc = "Prev Buffer" })
+map("n", "]b", function()
+  cycle_buffer(1)
+end, { desc = "Next Buffer" })
+
+local function move_buffer(step)
+  local buffers = ordered_buffers()
+  local current = api.nvim_get_current_buf()
+  for index, buf in ipairs(buffers) do
+    if buf == current then
+      local target = buffers[index + step]
+      if target and (pinned_buffers[target] or false) == (pinned_buffers[current] or false) then
+        local order_index = {}
+        for position, item in ipairs(buffer_order) do
+          order_index[item] = position
+        end
+        local from, to = order_index[current], order_index[target]
+        buffer_order[from], buffer_order[to] = buffer_order[to], buffer_order[from]
+        vim.cmd("redrawtabline")
+      end
+      return
+    end
+  end
+end
+
+map("n", "[B", function()
+  move_buffer(-1)
+end, { desc = "Move buffer prev" })
+map("n", "]B", function()
+  move_buffer(1)
+end, { desc = "Move buffer next" })
+
+map("n", "<leader>bp", function()
+  local buf = api.nvim_get_current_buf()
+  pinned_buffers[buf] = not pinned_buffers[buf] or nil
+  vim.cmd("redrawtabline")
+  notify(pinned_buffers[buf] and "标签已固定" or "标签已取消固定")
+end, { desc = "Toggle Pin" })
+
+local function delete_buffers(buffers)
+  local current = api.nvim_get_current_buf()
+  for _, buf in ipairs(buffers) do
+    if buf ~= current and not pinned_buffers[buf] then
+      pcall(api.nvim_buf_delete, buf, {})
+    end
+  end
+end
+
+map("n", "<leader>bP", function()
+  delete_buffers(ordered_buffers())
+end, { desc = "Delete Non-Pinned Buffers" })
+map("n", "<leader>bl", function()
+  local buffers = ordered_buffers()
+  local current = api.nvim_get_current_buf()
+  local left = {}
+  for _, buf in ipairs(buffers) do
+    if buf == current then
+      break
+    end
+    left[#left + 1] = buf
+  end
+  delete_buffers(left)
+end, { desc = "Delete Buffers to the Left" })
+map("n", "<leader>br", function()
+  local buffers = ordered_buffers()
+  local current = api.nvim_get_current_buf()
+  local right = {}
+  local after = false
+  for _, buf in ipairs(buffers) do
+    if after then
+      right[#right + 1] = buf
+    end
+    if buf == current then
+      after = true
+    end
+  end
+  delete_buffers(right)
+end, { desc = "Delete Buffers to the Right" })
+map("n", "<leader>bj", function()
+  local buffers = ordered_buffers()
+  local letters = "abcdefghijklmnopqrstuvwxyz"
+  local lines = {}
+  for index, buf in ipairs(buffers) do
+    local name = api.nvim_buf_get_name(buf)
+    name = name == "" and "[No Name]" or fn.fnamemodify(name, ":t")
+    lines[#lines + 1] = letters:sub(index, index) .. "  " .. name
+  end
+  notify(table.concat(lines, "\n"))
+  vim.ui.input({ prompt = "Pick Buffer: " }, function(value)
+    local index = value and letters:find(value:sub(1, 1), 1, true)
+    if index and buffers[index] then
+      api.nvim_set_current_buf(buffers[index])
+    end
+  end)
+end, { desc = "Pick Buffer" })
 map({ "i", "n", "s" }, "<esc>", function()
   vim.cmd("nohlsearch")
   if vim.snippet and vim.snippet.active() then
