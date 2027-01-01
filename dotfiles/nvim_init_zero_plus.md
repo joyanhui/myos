@@ -22,7 +22,8 @@
 ## 外部依赖清单
 - 必需依赖：只有 Neovim 本身，下面全部可选，缺哪个只少哪个功能。
 - rg（ripgrep）：找文件、全文搜索、查找替换、TODO 搜索。
-- lazygit：空格 gg、空格 gG、空格 gf 的 Git 界面，本身还需要 git。
+- git：文件树和搜索列表的 Git 状态颜色（修改黄、新文件绿、删除红、改名蓝、冲突红粗），没有则全部正常颜色；lazygit 本身也需要它。
+- lazygit：空格 gg、空格 gG、空格 gf 的 Git 界面。
 - yazi：空格 fy、空格 fY 的文件管理。
 - 系统 shell：浮动终端用 Neovim 的 shell 设置，系统自带即可。
 - stylua：Lua 格式化，没有时退回语言服务器格式化。
@@ -45,9 +46,10 @@
 - marksman：Markdown 语言服务器。
 - clangd：C、C++ 语言服务器。
 - nixd：Nix 语言服务器，只在非 Windows 启用。
-- 剪贴板工具六选一：wl-copy、xclip、xsel、pbcopy、clip.exe、win32yank.exe，按平台装对应的一个即可，没有则不同步系统剪贴板，SSH 时走 Neovim 自带 osc52 不需要工具。
+- 剪贴板工具按平台装对应的一个即可：wl-copy/wl-paste、xclip、xsel、pbcopy/pbpaste、clip.exe 加 powershell.exe、win32yank.exe；没有则空格 y 不能复制到系统剪贴板，SSH 和 tmux 时走 Neovim 自带 osc52 不需要工具。
 - fc-list（fontconfig）：只用于检测有没有 Nerd Font 图标字体，没有它图标走几何符号回退。
 - Nerd Font 图标字体：文件树图标用，没有则自动回退几何符号或 ASCII，不影响功能。
 - tree-sitter 解析器：Neovim 自带 C、Lua、Markdown 等少数语言，其他语言的解析器装在系统里才有语法树高亮和折叠，没有则退回普通语法高亮。
-- ImageMagick (magick/convert): image and PDF preview rendering; without it preview is unavailable.
-- ffmpeg: video first-frame preview; mpv: video playback in a float terminal.
+- ImageMagick（magick 或 convert）：图片和 PDF 预览渲染，没有则预览不可用。
+- ffmpeg：视频第一帧预览；mpv：弹窗终端里播放视频。
+- kitty 或 ghostty 终端：图片和 PDF 真图预览，没有则退回半块字符预览。

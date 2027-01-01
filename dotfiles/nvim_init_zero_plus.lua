@@ -1910,26 +1910,79 @@ function Preview.supports_kitty_graphics()
   local term = (vim.env.TERM or "") .. " " .. (vim.env.TERM_PROGRAM or "")
   return vim.env.KITTY_WINDOW_ID ~= nil or term:match("kitty") ~= nil or term:match("ghostty") ~= nil
 end
+function Preview.write_terminal(data)
+  if api.nvim_ui_send then
+    api.nvim_ui_send(data)
+  else
+    io.stdout:write(data)
+  end
+end
 function Preview.clear_kitty(buffer)
   local image_id = vim.b[buffer].preview_image_id
   if image_id then
-    io.stdout:write("\27_Ga=d,d=I,i=" .. image_id .. "\27\\")
-    io.stdout:flush()
+    Preview.write_terminal("\27_Ga=d,d=i,i=" .. image_id .. "\27\\")
   end
 end
-function Preview.render_kitty(buffer, path, kind, source, title)
-  local tool = fn.executable("magick") == 1 and "magick" or "convert"
-  local png_file = fn.tempname() .. ".png"
-  local result = vim.system({ tool, source, "-resize", "1920x1920>", "png:" .. png_file }):wait()
-  if result.code ~= 0 then
-    notify("Preview failed: " .. fn.fnamemodify(path, ":t"))
-    return false
+function Preview.cell_ratio()
+  local ok_ffi, ffi = pcall(require, "ffi")
+  if ok_ffi then
+    pcall(ffi.cdef, "typedef struct { unsigned short row; unsigned short col; unsigned short xpixel; unsigned short ypixel; } nzp_winsize; int ioctl(int, unsigned long, ...);")
+    local winsize = ffi.new("nzp_winsize")
+    local request = vim.uv.os_uname().sysname == "Darwin" and 0x40087468 or 0x5413
+    if ffi.C.ioctl(1, request, winsize) == 0 and winsize.col > 0 and winsize.row > 0 and winsize.xpixel > 0 then
+      return (winsize.ypixel / winsize.row) / (winsize.xpixel / winsize.col)
+    end
   end
-  local handle = io.open(png_file, "rb")
-  if not handle then return false end
-  local data = handle:read("*a")
-  handle:close()
-  fn.delete(png_file)
+  return 2
+end
+function Preview.send_kitty(buffer, title, image_id, columns, rows, encoded)
+  local diacritics = vim.split("0305,030D,030E,0310,0312,033D,033E,033F,0346,034A,034B,034C,0350,0351,0352,0357,035B,0363,0364,0365,0366,0367,0368,0369,036A,036B,036C,036D,036E,036F,0483,0484,0485,0486,0487,0592,0593,0594,0595,0597,0598,0599,059C,059D,059E,059F,05A0,05A1,05A8,05A9,05AB,05AC,05AF,05C4,0610,0611,0612,0613,0614,0615,0616,0617,0657,0658,0659,065A,065B,065D,065E,06D6,06D7,06D8,06D9,06DA,06DB,06DC,06DF,06E0,06E1,06E2,06E4,06E7,06E8,06EB,06EC,0730,0732,0733,0735,0736,073A,073D,073F,0740,0741,0743,0745,0747,0749,074A,07EB,07EC,07ED,07EE,07EF,07F0,07F1,07F3,0816,0817,0818,0819,081B,081C,081D,081E,081F,0820,0821,0822,0823,0825,0826,0827,0829,082A,082B,082C,082D,0951,0953,0954,0F82,0F83,0F86,0F87,135D,135E,135F,17DD,193A,1A17,1A75,1A76,1A77,1A78,1A79,1A7A,1A7B,1A7C,1B6B,1B6D,1B6E,1B6F,1B70,1B71,1B72,1B73,1CD0,1CD1,1CD2,1CDA,1CDB,1CE0,1DC0,1DC1,1DC3,1DC4,1DC5,1DC6,1DC7,1DC8,1DC9,1DCB,1DCC,1DD1,1DD2,1DD3,1DD4,1DD5,1DD6,1DD7,1DD8,1DD9,1DDA,1DDB,1DDC,1DDD,1DDE,1DDF,1DE0,1DE1,1DE2,1DE3,1DE4,1DE5,1DE6,1DFE,20D0,20D1,20D4,20D5,20D6,20D7,20DB,20DC,20E1,20E7,20E9,20F0,2CEF,2CF0,2CF1,2DE0,2DE1,2DE2,2DE3,2DE4,2DE5,2DE6,2DE7,2DE8,2DE9,2DEA,2DEB,2DEC,2DED,2DEE,2DEF,2DF0,2DF1,2DF2,2DF3,2DF4,2DF5,2DF6,2DF7,2DF8,2DF9,2DFA,2DFB,2DFC,2DFD,2DFE,2DFF,A66F,A67C,A67D,A6F0,A6F1,A8E0,A8E1,A8E2,A8E3,A8E4,A8E5,A8E6,A8E7,A8E8,A8E9,A8EA,A8EB,A8EC,A8ED,A8EE,A8EF,A8F0,A8F1,AAB0,AAB2,AAB3,AAB7,AAB8,AABE,AABF,AAC1,FE20,FE21,FE22,FE23,FE24,FE25,FE26,10A0F,10A38,1D185,1D186,1D187,1D188,1D189,1D1AA,1D1AB,1D1AC,1D1AD,1D242,1D243,1D244", ",")
+  local grid_width = math.min(columns, #diacritics)
+  local grid_height = math.min(rows, #diacritics)
+  local image_width, image_height = vim.b[buffer].preview_width, vim.b[buffer].preview_height
+  if image_width and image_height then
+    local cell_ratio = Preview.cell_ratio()
+    if grid_width / (grid_height * cell_ratio) > image_width / image_height then
+      grid_width = math.max(1, math.floor(grid_height * cell_ratio * image_width / image_height))
+    else
+      grid_height = math.max(1, math.floor(grid_width / cell_ratio * image_height / image_width))
+    end
+  end
+  local grid = { " " .. title }
+  for row = 1, grid_height do
+    local line = {}
+    for column = 1, grid_width do
+      line[#line + 1] = fn.nr2char(0x10EEEE) .. fn.nr2char(tonumber(diacritics[row], 16)) .. fn.nr2char(tonumber(diacritics[column], 16))
+    end
+    grid[#grid + 1] = table.concat(line)
+  end
+  vim.bo[buffer].modifiable = true
+  api.nvim_buf_set_lines(buffer, 0, -1, false, grid)
+  vim.bo[buffer].modifiable = false
+  local namespace = api.nvim_create_namespace("nzp-preview")
+  api.nvim_buf_clear_namespace(buffer, namespace, 0, -1)
+  api.nvim_buf_add_highlight(buffer, namespace, "NzpFloatTitle", 0, 0, -1)
+  api.nvim_set_hl(0, "NzpPreviewImage", { fg = image_id, sp = 1, nocombine = true })
+  for row = 1, grid_height do
+    api.nvim_buf_add_highlight(buffer, namespace, "NzpPreviewImage", row, 0, -1)
+  end
+  local output = {}
+  local offset = 1
+  while offset <= #encoded do
+    local chunk = encoded:sub(offset, offset + 4095)
+    local more = offset + 4096 <= #encoded and 1 or 0
+    if offset == 1 then
+      output[#output + 1] = "\27_Ga=t,f=100,i=" .. image_id .. ",q=2,m=" .. more .. ";" .. chunk .. "\27\\"
+    else
+      output[#output + 1] = "\27_Gm=" .. more .. ";" .. chunk .. "\27\\"
+    end
+    offset = offset + 4096
+  end
+  output[#output + 1] = "\27_Ga=p,U=1,i=" .. image_id .. ",p=1,C=1,c=" .. grid_width .. ",r=" .. grid_height .. ",q=2\27\\"
+  Preview.write_terminal(table.concat(output))
+  vim.cmd("redraw")
+end
+function Preview.render_kitty(buffer, path, kind, source, title)
   local lines = { " " .. title }
   for _ = 1, api.nvim_win_get_height(0) - 2 do lines[#lines + 1] = "" end
   vim.bo[buffer].modifiable = true
@@ -1938,30 +1991,46 @@ function Preview.render_kitty(buffer, path, kind, source, title)
   local namespace = api.nvim_create_namespace("nzp-preview")
   api.nvim_buf_clear_namespace(buffer, namespace, 0, -1)
   api.nvim_buf_add_highlight(buffer, namespace, "NzpFloatTitle", 0, 0, -1)
-  local image_id = vim.b[buffer].preview_image_id or (1000 + buffer)
+  local image_id = vim.b[buffer].preview_image_id or (40 + buffer)
   vim.b[buffer].preview_image_id = image_id
-  local encoded = vim.base64.encode(data)
   local columns = math.max(10, api.nvim_win_get_width(0) - 2)
   local rows = math.max(5, api.nvim_win_get_height(0) - 3)
-  vim.defer_fn(function()
-    if not api.nvim_buf_is_valid(buffer) or api.nvim_get_current_buf() ~= buffer then return end
-    local position = api.nvim_win_get_position(0)
-    local output = { "\27_Ga=d,d=I,i=" .. image_id .. "\27\\", "\27[s", "\27[" .. (position[1] + 3) .. ";" .. (position[2] + 2) .. "H" }
-    local offset = 1
-    while offset <= #encoded do
-      local chunk = encoded:sub(offset, offset + 4095)
-      local more = offset + 4096 <= #encoded and 1 or 0
-      if offset == 1 then
-        output[#output + 1] = "\27_Ga=T,f=100,i=" .. image_id .. ",c=" .. columns .. ",r=" .. rows .. ",C=1,q=2,m=" .. more .. ";" .. chunk .. "\27\\"
-      else
-        output[#output + 1] = "\27_Gm=" .. more .. ";" .. chunk .. "\27\\"
-      end
-      offset = offset + 4096
-    end
-    output[#output + 1] = "\27[u"
-    io.stdout:write(table.concat(output))
-    io.stdout:flush()
-  end, 60)
+  local cache_key = source .. "|" .. columns
+  if vim.b[buffer].preview_cache_key == cache_key and vim.b[buffer].preview_encoded then
+    Preview.send_kitty(buffer, title, image_id, columns, rows, vim.b[buffer].preview_encoded)
+    return true
+  end
+  if vim.b[buffer].preview_rendering and vim.b[buffer].preview_rendering > vim.uv.now() - 10000 then
+    return true
+  end
+  vim.b[buffer].preview_rendering = vim.uv.now()
+  local tool = fn.executable("magick") == 1 and "magick" or "convert"
+  local png_file = fn.tempname() .. ".png"
+  local width = math.min(1000, columns * 10)
+  vim.system({ tool, source, "-format", "%w %h", "info:" }, { text = true }, function(info)
+    local image_width, image_height = (info.stdout or ""):match("(%d+) (%d+)")
+    vim.system({ tool, source, "-thumbnail", width .. "x" .. width .. ">", "-strip", "png:" .. png_file }, {}, function(result)
+      vim.schedule(function()
+        vim.b[buffer].preview_rendering = nil
+        if result.code ~= 0 or not api.nvim_buf_is_valid(buffer) then
+          notify("Preview failed: " .. fn.fnamemodify(path, ":t"))
+          return
+        end
+        local handle = io.open(png_file, "rb")
+        if not handle then return end
+        local data = handle:read("*a")
+        handle:close()
+        fn.delete(png_file)
+        vim.b[buffer].preview_width = tonumber(image_width)
+        vim.b[buffer].preview_height = tonumber(image_height)
+        vim.b[buffer].preview_cache_key = cache_key
+        vim.b[buffer].preview_encoded = vim.base64.encode(data)
+        if api.nvim_get_current_buf() == buffer then
+          Preview.send_kitty(buffer, title, image_id, columns, rows, vim.b[buffer].preview_encoded)
+        end
+      end)
+    end)
+  end)
   return true
 end
 function Preview.render(buffer, path, kind)
@@ -2061,8 +2130,8 @@ function Preview.open(path, kind)
       Float.terminal({ "mpv", "--vo=tct", "--really-quiet", path }, { title = fn.fnamemodify(path, ":t") })
     end, "Play Video")
   end
-  api.nvim_create_autocmd({ "VimResized", "BufEnter", "WinEnter" }, { group = autocmd_group, buffer = buffer, callback = function() Preview.render(buffer, path, kind) end })
-  api.nvim_create_autocmd({ "BufLeave", "WinLeave", "BufWipeout" }, { group = autocmd_group, buffer = buffer, callback = function() Preview.clear_kitty(buffer) end })
+  api.nvim_create_autocmd({ "VimResized", "BufEnter", "FocusGained" }, { group = autocmd_group, buffer = buffer, callback = function() Preview.render(buffer, path, kind) end })
+  api.nvim_create_autocmd({ "BufWipeout" }, { group = autocmd_group, buffer = buffer, callback = function() Preview.clear_kitty(buffer) end })
   Preview.render(buffer, path, kind)
 end
 api.nvim_create_autocmd("BufReadCmd", {
