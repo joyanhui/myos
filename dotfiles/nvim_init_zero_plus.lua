@@ -1710,7 +1710,7 @@ function Welcome.show()
     local lines, marks = {}, {}
     local function centered(text, highlight)
       local padding = math.max(0, math.floor((width - fn.strchars(text)) / 2))
-      lines[#lines + 1] = string.rep("", padding) .. text
+      lines[#lines + 1] = string.rep(" ", padding) .. text
       if highlight then
         marks[#marks + 1] = { #lines - 1, padding, highlight }
       end
