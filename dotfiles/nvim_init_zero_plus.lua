@@ -1681,6 +1681,78 @@ function Float.command_line(visual)
   end
 end
 
+local Welcome = {}
+function Welcome.show()
+  if fn.argc() > 0 or api.nvim_buf_get_name(0) ~= "" or api.nvim_buf_line_count(0) > 1 then
+    return
+  end
+  local buffer = api.nvim_get_current_buf()
+  local art = {
+    "█      █   █  █   █         █   █  █   █  █████  █   █",
+    "█       █ █   ██  █         ██  █  █   █    █    ██ ██",
+    "█        █    █ █ █  █████  █ █ █  █   █    █    █ █ █",
+    "█        █    █  ██         █  ██   █ █     █    █   █",
+    "█████    █    █   █         █   █    █    █████  █   █",
+  }
+  local hints = {
+    "Space e    File Tree",
+    "Space f f  Find Files",
+    "Space /    Search Text",
+    "Space g g  Lazygit",
+    "Space q q  Quit",
+  }
+  local function render()
+    if not api.nvim_buf_is_valid(buffer) or vim.bo[buffer].filetype ~= "lyn-welcome" then
+      return
+    end
+    local width = api.nvim_win_get_width(0)
+    local height = api.nvim_win_get_height(0)
+    local lines, marks = {}, {}
+    local function centered(text, highlight)
+      local padding = math.max(0, math.floor((width - fn.strdisplaywidth(text)) / 2))
+      lines[#lines + 1] = string.rep(" ", padding) .. text
+      if highlight then
+        marks[#marks + 1] = { #lines - 1, padding, highlight }
+      end
+    end
+    for _ = 1, math.max(1, math.floor((height - #art - #hints - 4) / 2)) do
+      lines[#lines + 1] = ""
+    end
+    local colors = { Theme.palette.red, Theme.palette.peach, Theme.palette.yellow, Theme.palette.green, Theme.palette.blue }
+    for index, line in ipairs(art) do
+      api.nvim_set_hl(0, "LynWelcome" .. index, { fg = colors[index], bold = true })
+      centered(line, "LynWelcome" .. index)
+    end
+    lines[#lines + 1] = ""
+    centered("LYN-nvim", "LynWelcomeTitle")
+    api.nvim_set_hl(0, "LynWelcomeTitle", { fg = Theme.palette.mauve, bold = true })
+    lines[#lines + 1] = ""
+    for _, hint in ipairs(hints) do
+      centered(hint, "Comment")
+    end
+    vim.bo[buffer].modifiable = true
+    api.nvim_buf_set_lines(buffer, 0, -1, false, lines)
+    vim.bo[buffer].modifiable = false
+    local namespace = api.nvim_create_namespace("lyn-welcome")
+    api.nvim_buf_clear_namespace(buffer, namespace, 0, -1)
+    for _, mark in ipairs(marks) do
+      api.nvim_buf_set_extmark(buffer, namespace, mark[1], mark[2], { end_col = #lines[mark[1] + 1], hl_group = mark[3] })
+    end
+  end
+  vim.bo[buffer].buftype = "nofile"
+  vim.bo[buffer].bufhidden = "wipe"
+  vim.bo[buffer].buflisted = false
+  vim.bo[buffer].filetype = "lyn-welcome"
+  api.nvim_buf_set_name(buffer, "LYN-nvim")
+  vim.wo.number = false
+  vim.wo.relativenumber = false
+  vim.wo.signcolumn = "no"
+  vim.wo.cursorline = false
+  render()
+  api.nvim_create_autocmd("VimResized", { group = autocmd_group, callback = render })
+end
+api.nvim_create_autocmd("VimEnter", { group = autocmd_group, callback = Welcome.show })
+
 local Keymaps = {}
 function Keymaps.register()
   keymap({ "n", "x" }, "j", "v:count == 0 ? 'gj' : 'j'", { expr = true, silent = true, desc = "Down" })
