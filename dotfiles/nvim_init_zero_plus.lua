@@ -184,6 +184,12 @@ for group, options in pairs({
   api.nvim_set_hl(0, group, options)
 end
 
+for _, group in ipairs({ "Normal", "NormalNC", "SignColumn", "LineNr", "CursorLineNr", "EndOfBuffer", "FoldColumn" }) do
+  local highlight = api.nvim_get_hl(0, { name = group })
+  highlight.bg = nil
+  api.nvim_set_hl(0, group, highlight)
+end
+
 vim.o.clipboard = ""
 local function setup_system_clipboard()
   if vim.env.SSH_CONNECTION or vim.env.SSH_TTY or vim.env.TMUX then
@@ -768,7 +774,7 @@ function Tree.toggle(dir, kind)
     vim.wo[Tree.window].cursorline = true
     vim.wo[Tree.window].wrap = false
     vim.wo[Tree.window].statusline = " Explorer"
-    vim.wo[Tree.window].winhighlight = "Normal:NzpFloat,CursorLine:NzpFloatSelection"
+    vim.wo[Tree.window].winhighlight = "CursorLine:NzpFloatSelection"
   end
   Tree.render()
   api.nvim_set_current_win(Tree.window)
@@ -860,7 +866,11 @@ function Tools.lazygit(cwd, filter)
     command[#command + 1] = "-f"
     command[#command + 1] = filter
   end
-  Float.terminal(command, { cwd = cwd, title = "lazygit - " .. fn.fnamemodify(cwd, ":~") })
+  Float.terminal(command, {
+    cwd = cwd,
+    title = "lazygit - " .. fn.fnamemodify(cwd, ":~"),
+    env = { EDITOR = "nvim --server " .. vim.v.servername .. " --remote-tab", VISUAL = "nvim --server " .. vim.v.servername .. " --remote-tab" },
+  })
 end
 
 
